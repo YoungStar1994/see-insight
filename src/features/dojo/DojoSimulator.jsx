@@ -1,30 +1,45 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { RefreshCw, Send } from 'lucide-react';
+import { simulateChat } from '../decoder/api/openRouterService';
 
 const DojoSimulator = () => {
     const [messages, setMessages] = useState([
         { id: 1, sender: 'bot', text: '我是模拟的“控制型伴侣”人格。你可以试着向我提出你想周末自己出去玩。看我会怎么回应你。', persona: 'Control Freak' }
     ]);
     const [input, setInput] = useState('');
+    const [isTyping, setIsTyping] = useState(false);
     const messagesEndRef = useRef(null);
 
-    const handleSend = () => {
-        if (!input.trim()) return;
-        const newMsg = { id: Date.now(), sender: 'user', text: input };
-        setMessages(prev => [...prev, newMsg]);
-        setInput('');
+    const handleSend = async () => {
+        if (!input.trim() || isTyping) return;
 
-        // 模拟对方回应
-        setTimeout(() => {
-            const botResponses = [
-                "行啊，你去呗。反正我一个人在家也没事，就算无聊死也没关系。",
-                "你最近是不是不想看到我？为什么总想往外跑？",
-                "我本来计划这周末给你做大餐的... 算了，你的朋友比我重要。",
-                "你要去可以，但是必须在晚上9点前回来，且每小时给我发个定位。"
-            ];
-            const randomRes = botResponses[Math.floor(Math.random() * botResponses.length)];
-            setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'bot', text: randomRes }]);
-        }, 1000);
+        const userMsg = { id: Date.now(), sender: 'user', text: input };
+        const updatedMessages = [...messages, userMsg];
+
+        setMessages(updatedMessages);
+        setInput('');
+        setIsTyping(true);
+
+        try {
+            // 获取 AI 回复
+            const aiResponseText = await simulateChat(input, messages, "Control Freak");
+
+            const botMsg = {
+                id: Date.now() + 1,
+                sender: 'bot',
+                text: aiResponseText
+            };
+            setMessages(prev => [...prev, botMsg]);
+        } catch (error) {
+            console.error("Dojo AI Error:", error);
+            const errorMsg = {
+                id: Date.now() + 1,
+                sender: 'bot',
+                text: "（连接中断）抱歉，我刚才走神了。请检查网络后再试一次。",
+                isError: true
+            };
+            setMessages(prev => [...prev, errorMsg]);
+        } finally {
+            setIsTyping(false);
+        }
     };
 
     useEffect(() => {
@@ -68,13 +83,23 @@ const DojoSimulator = () => {
                                 </div>
                             )}
                             <div className={`max-w-[85%] md:max-w-[70%] rounded-2xl p-4 text-sm leading-relaxed shadow-lg backdrop-blur-sm ${msg.sender === 'user'
-                                    ? 'bg-purple-600 text-white rounded-br-none bg-gradient-to-br from-purple-600 to-indigo-600 border border-purple-500/50'
-                                    : 'bg-slate-800/80 text-gray-200 rounded-bl-none border border-slate-700/50'
+                                ? 'bg-purple-600 text-white rounded-br-none bg-gradient-to-br from-purple-600 to-indigo-600 border border-purple-500/50'
+                                : 'bg-slate-800/80 text-gray-200 rounded-bl-none border border-slate-700/50'
                                 }`}>
                                 {msg.text}
                             </div>
                         </div>
                     ))}
+                    {isTyping && (
+                        <div className="flex justify-start animate-fade-in-up">
+                            <div className="w-8 h-8 rounded-full bg-slate-700 flex-shrink-0 mr-3 mt-1 flex items-center justify-center">
+                                <span className="text-[10px] font-bold text-gray-400">...</span>
+                            </div>
+                            <div className="bg-slate-800/80 text-gray-400 rounded-2xl rounded-bl-none p-4 text-sm border border-slate-700/50 flex items-center">
+                                <span className="animate-pulse">对方正在输入...</span>
+                            </div>
+                        </div>
+                    )}
                     <div ref={messagesEndRef} />
                 </div>
 
