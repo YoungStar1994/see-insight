@@ -1,5 +1,5 @@
 <script setup>
-import { Eye, Shield, LayoutDashboard, Menu, X } from 'lucide-vue-next';
+import { Eye, Shield, LayoutDashboard, Menu, X, BrainCircuit } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 defineProps({
@@ -11,75 +11,125 @@ defineEmits(['update:activeTab']);
 const isMobileMenuOpen = ref(false);
 
 const navigation = [
-  { id: 'decoder', name: '关系透镜', icon: Eye },
+  { id: 'decoder', name: '关系透镜', icon: BrainCircuit },
   { id: 'dojo', name: '社交演练场', icon: Shield },
-  { id: 'dashboard', name: '数据看板', icon: LayoutDashboard },
+  { id: 'dashboard', name: '趋势看板', icon: LayoutDashboard },
 ];
 </script>
 
 <template>
-  <div class="min-h-screen flex text-slate-200">
+  <div class="min-h-screen flex text-slate-100 selection:bg-purple-500/30">
     <!-- Desktop Sidebar -->
-    <aside class="hidden md:flex flex-col w-64 glass-card m-4 border-r-0 fixed h-[calc(100vh-2rem)]">
-      <div class="p-6">
-        <h1 class="text-2xl font-bold text-gradient tracking-tight flex items-center gap-2">
-          <Eye class="text-blue-400" />
-          See Insight
+    <aside class="hidden md:flex flex-col w-72 glass-card m-4 border-white/5 fixed h-[calc(100vh-2rem)] z-40 transition-all duration-500 overflow-hidden">
+      <div class="p-8">
+        <h1 class="text-2xl font-black text-gradient tracking-tighter flex items-center gap-2 group cursor-default">
+          <div class="p-2 bg-gradient-to-br from-purple-600 to-indigo-600 rounded-lg shadow-lg shadow-purple-900/40 relative overflow-hidden">
+            <BrainCircuit class="text-white w-6 h-6 relative z-10" />
+            <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-500"></div>
+          </div>
+          洞察者
         </h1>
+        <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-2 ml-12">Insight System</p>
       </div>
       
-      <nav class="flex-1 px-4 space-y-2 mt-4">
+      <nav class="flex-1 px-4 space-y-3 mt-4">
         <button
           v-for="item in navigation"
           :key="item.id"
           @click="$emit('update:activeTab', item.id)"
           :class="[
-            'w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group',
+            'w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all duration-500 group relative overflow-hidden',
             activeTab === item.id 
-              ? 'bg-blue-600/20 text-blue-400 shadow-[0_0_20px_rgba(37,99,235,0.15)]' 
-              : 'hover:bg-white/5 text-slate-400 hover:text-slate-200'
+              ? 'text-white shadow-xl bg-gradient-to-r from-purple-600/20 to-indigo-600/20 shadow-purple-900/20' 
+              : 'text-slate-400 hover:text-slate-100 hover:bg-white/5'
           ]"
         >
-          <component :is="item.icon" :size="20" :class="activeTab === item.id ? 'animate-pulse' : 'group-hover:scale-110 transition-transform'" />
-          <span class="font-medium">{{ item.name }}</span>
+          <!-- Active Indicator Backdrop -->
+          <div v-if="activeTab === item.id" class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-purple-500 to-indigo-500"></div>
+          
+          <component 
+            :is="item.icon" 
+            :size="22" 
+            :class="[
+              'transition-all duration-500 z-10',
+              activeTab === item.id ? 'text-purple-400 scale-110 drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]' : 'group-hover:scale-110'
+            ]" 
+          />
+          <span class="font-semibold z-10 flex-1 text-left">{{ item.name }}</span>
+          
+          <div v-if="activeTab === item.id" class="absolute inset-0 bg-gradient-to-r from-purple-600/10 to-transparent animate-pulse-slow"></div>
         </button>
       </nav>
 
-      <div class="p-4 mt-auto">
-        <div class="p-4 glass-card bg-white/5 text-xs text-slate-500 text-center">
-          v2.0.0-vue Beta
+      <div class="p-6 mt-auto">
+        <div class="p-4 rounded-xl border border-white/5 bg-slate-900/30 text-[10px] text-slate-500 font-medium flex items-center justify-between">
+          <span>SECURE PROTOCOL</span>
+          <div class="flex items-center gap-1">
+            <div class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
+            <span>v2.1</span>
+          </div>
         </div>
       </div>
     </aside>
 
     <!-- Mobile Header -->
-    <header class="md:hidden fixed top-0 left-0 right-0 h-16 glass-card rounded-none border-t-0 border-x-0 z-50 flex items-center justify-between px-6">
-      <h1 class="text-xl font-bold text-gradient">See Insight</h1>
-      <button @click="isMobileMenuOpen = !isMobileMenuOpen" class="p-2 text-slate-400">
+    <header class="md:hidden fixed top-0 left-0 right-0 h-20 glass-card rounded-none border-t-0 border-x-0 z-50 flex items-center justify-between px-6">
+      <div class="flex items-center gap-2">
+         <BrainCircuit class="text-purple-500" :size="24" />
+         <h1 class="text-xl font-black text-gradient tracking-tighter">洞察者</h1>
+      </div>
+      <button @click="isMobileMenuOpen = !isMobileMenuOpen" class="p-2.5 glass-card rounded-xl text-slate-300 active:scale-95 transition-all">
         <Menu v-if="!isMobileMenuOpen" />
         <X v-else />
       </button>
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1 flex flex-col md:ml-72 min-h-screen p-4 md:p-8 mt-16 md:mt-0 transition-all duration-500">
-      <slot></slot>
+    <main class="flex-1 flex flex-col md:ml-80 min-h-screen p-4 md:p-8 mt-24 md:mt-4 transition-all duration-700">
+      <div class="max-w-7xl mx-auto w-full">
+        <slot></slot>
+      </div>
     </main>
 
     <!-- Mobile Bottom Nav -->
-    <nav class="md:hidden fixed bottom-4 left-4 right-4 h-16 glass-card flex items-center justify-around px-2 z-50">
+    <nav class="md:hidden fixed bottom-6 left-6 right-6 h-20 glass-card rounded-3xl flex items-center justify-around px-2 z-50 border-white/10 shadow-2xl">
       <button
         v-for="item in navigation"
         :key="item.id"
         @click="$emit('update:activeTab', item.id)"
         :class="[
-          'flex flex-col items-center gap-1 p-2 rounded-lg transition-colors',
-          activeTab === item.id ? 'text-blue-400' : 'text-slate-500'
+          'flex flex-col items-center gap-1.5 p-3 rounded-2xl transition-all duration-500 active:scale-90',
+          activeTab === item.id ? 'text-purple-400 bg-purple-500/10' : 'text-slate-500 hover:text-slate-300'
         ]"
       >
-        <component :is="item.icon" :size="20" />
-        <span class="text-[10px] font-medium">{{ item.name }}</span>
+        <component :is="item.icon" :size="24" :class="activeTab === item.id ? 'drop-shadow-[0_0_8px_rgba(168,85,247,0.4)]' : ''" />
+        <span class="text-[10px] font-bold uppercase tracking-tighter">{{ item.name }}</span>
       </button>
     </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div v-show="isMobileMenuOpen" class="md:hidden fixed inset-0 bg-slate-950/80 backdrop-blur-xl z-40 animate-fade-in">
+      <div class="flex flex-col items-center justify-center h-full gap-8">
+        <button
+          v-for="item in navigation"
+          :key="item.id"
+          @click="$emit('update:activeTab', item.id); isMobileMenuOpen = false"
+          class="text-3xl font-black tracking-tighter hover:text-gradient transition-all"
+        >
+          {{ item.name }}
+        </button>
+      </div>
+    </div>
   </div>
 </template>
+
+<style scoped>
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+</style>
