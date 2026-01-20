@@ -36,6 +36,7 @@
 - **样式系统**：[Tailwind CSS 4](https://tailwindcss.com/) (含 Glassmorphism 毛玻璃特效)
 - **图标库**：[Lucide Vue Next](https://lucide.dev/)
 - **AI 引擎**：[OpenRouter](https://openrouter.ai/) (集成 **DeepSeek-V3** 模型)
+- **文档说明**：[DeepSeek API 接入说明](file:///Users/yangxing/vscode_project/See/DEEPSEEK_API_GUIDE.md)
 - **部署**：Docker + Nginx
 
 ---
