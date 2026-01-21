@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">See Insight</string>
+    <string name="title_activity_main">See Insight</string>
+    <string name="package_name">com.see.insight</string>
+    <string name="custom_url_scheme">com.see.insight</string>
+</resources>
