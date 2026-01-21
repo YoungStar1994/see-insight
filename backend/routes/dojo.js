@@ -28,7 +28,7 @@ const SYSTEM_PROMPT = `你现在是一个名为"社交演练场"的模拟系统�
 
 始终使用简体中文回答。`;
 
-router.post('/chat',
+router.post('/',
     body('messages')
         .isArray({ min: 1, max: 100 }).withMessage('消息历史必须是 1-100 条的数组'),
     body('messages.*.role')

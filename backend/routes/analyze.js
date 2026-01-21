@@ -36,7 +36,7 @@ const SYSTEM_PROMPT = `你是一个顶级的社交洞察专家和心理分析师
 - emotions 中的 color 可选: red (警示), orange (中度), safe (绿色), pink (情感)。
 - 请始终使用简体中文回答。`;
 
-router.post('/analyze',
+router.post('/',
     body('content')
         .notEmpty().withMessage('内容不能为空')
         .isLength({ max: 10000 }).withMessage('内容长度不能超过 10000 字符'),
