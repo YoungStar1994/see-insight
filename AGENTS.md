@@ -85,19 +85,22 @@ frontend/android/          # Native Android project
 
 ### Testing
 
-Testing frameworks are now configured:
+Testing frameworks are configured and ready:
 
 **Frontend (Vitest):**
 ```bash
 cd frontend
 npm run test                    # Run tests in watch mode
 npm run test:run                # Run tests once
+npm run test:coverage           # Generate coverage report
 ```
 
 **Backend (Jest):**
 ```bash
 cd backend
 npm test                        # Run all tests
+npm run test:watch              # Run tests in watch mode
+npm run test:coverage           # Generate coverage report
 ```
 
 ## Linting
@@ -243,6 +246,8 @@ backend/
 | POST | /api/analyze | Conversation analysis | 0.7 |
 | POST | /api/dojo/chat | Practice ground chat | 0.8 |
 | GET | /health | Health check | N/A |
+
+完整的 API 文档请参阅 [API_DOCUMENTATION.md](../API_DOCUMENTATION.md)。
 
 ## Environment Variables
 

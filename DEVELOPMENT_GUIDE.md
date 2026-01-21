@@ -380,28 +380,786 @@ npm test                  # 运行所有测试
 
 如果应用运行缓慢，可以考虑以下优化措施：使用 Chrome DevTools 的 Performance 面板分析性能瓶颈；检查是否有不必要的重新渲染，使用 Vue 的 `computed` 和 `watch` 优化状态管理；图片资源进行压缩和懒加载；构建时启用代码分割，按路由或功能模块拆分 bundle；对于复杂的计算，考虑使用 Web Worker 在后台线程执行。
 
+## 性能优化
+
+### 前端性能优化
+
+#### 1. 代码分割与懒加载
+
+**路由懒加载**：
+项目已配置路由懒加载，使用动态导入语法：
+
+```javascript
+const routes = [
+  {
+    path: '/decoder',
+    name: 'decoder',
+    component: () => import('@/features/decoder/DecoderView.vue')
+  }
+]
+```
+
+**按需导入组件**：
+对于大型组件，使用异步组件：
+
+```javascript
+import { defineAsyncComponent } from 'vue'
+
+const HeavyComponent = defineAsyncComponent(() =>
+  import('@/components/HeavyComponent.vue')
+)
+```
+
+#### 2. 资源优化
+
+**图片优化**：
+- 使用现代图片格式（WebP, AVIF）
+- 实现图片懒加载
+- 使用 `loading="lazy"` 属性
+
+```vue
+<img
+  src="/api/image.jpg"
+  alt="描述"
+  loading="lazy"
+  decoding="async"
+/>
+```
+
+**字体优化**：
+- 使用 `font-display: swap` 防止闪烁
+- 仅加载实际使用的字符集
+
+#### 3. 状态管理优化
+
+**计算属性缓存**：
+使用 `computed` 替代方法调用，Vue 会自动缓存结果：
+
+```javascript
+// 不好 - 每次调用都重新计算
+const getFilteredItems = () => {
+  return items.value.filter(item => item.active)
+}
+
+// 好 - 自动缓存
+const filteredItems = computed(() => {
+  return items.value.filter(item => item.active)
+})
+```
+
+**响应式数据优化**：
+- 避免深层响应式，使用 `shallowRef` 或 `shallowReactive`
+- 对于大型列表，使用虚拟滚动
+
+#### 4. 构建优化
+
+Vite 自动执行以下优化：
+- Tree Shaking - 移除未使用的代码
+- Code Splitting - 自动代码分割
+- Minification - 代码压缩
+- CSS 优化 - 移除未使用的 CSS
+
+**自定义构建配置**：
+```javascript
+// vite.config.js
+export default defineConfig({
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vue-vendor': ['vue', 'vue-router', 'pinia'],
+          'ui-vendor': ['lucide-vue-next']
+        }
+      }
+    },
+    chunkSizeWarningLimit: 1000
+  }
+})
+```
+
+### 后端性能优化
+
+#### 1. API 响应优化
+
+**请求超时配置**：
+```javascript
+const axios = require('axios');
+
+const apiClient = axios.create({
+  baseURL: process.env.OPENROUTER_API_BASE_URL,
+  timeout: 30000,  // 30 秒超时
+  headers: {
+    'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`
+  }
+});
+```
+
+**并发请求控制**：
+使用限制器控制并发请求数量：
+
+```javascript
+const pLimit = require('p-limit');
+
+const limit = pLimit(5);  // 最多 5 个并发请求
+
+async function batchRequests(requests) {
+  return Promise.all(
+    requests.map(request => limit(() => makeRequest(request)))
+  );
+}
+```
+
+#### 2. 缓存策略
+
+**内存缓存**：
+对于不经常变化的数据，使用内存缓存：
+
+```javascript
+const NodeCache = require('node-cache');
+const cache = new NodeCache({ stdTTL: 600 });  // 10 分钟缓存
+
+async function getCachedAnalysis(content) {
+  const cacheKey = `analysis:${hash(content)}`;
+  const cached = cache.get(cacheKey);
+
+  if (cached) {
+    return cached;
+  }
+
+  const result = await performAnalysis(content);
+  cache.set(cacheKey, result);
+  return result;
+}
+```
+
+**响应头缓存**：
+设置 HTTP 缓存头：
+
+```javascript
+app.use(express.static('dist', {
+  maxAge: '1y',  // 静态资源缓存 1 年
+  etag: true,
+  lastModified: true
+}));
+```
+
+#### 3. 日志优化
+
+**生产环境日志配置**：
+```javascript
+if (process.env.NODE_ENV === 'production') {
+  app.use(morgan('combined', {
+    skip: (req, res) => res.statusCode < 400  // 仅记录错误请求
+  }));
+}
+```
+
+### 性能监控
+
+#### 1. 前端性能监控
+
+使用 Web Vitals 监控核心指标：
+
+```javascript
+import { onCLS, onFID, onLCP } from 'web-vitals';
+
+onCLS(console.log);  // Cumulative Layout Shift
+onFID(console.log);  // First Input Delay
+onLCP(console.log);  // Largest Contentful Paint
+```
+
+#### 2. 后端性能监控
+
+记录 API 响应时间：
+
+```javascript
+app.use((req, res, next) => {
+  const start = Date.now();
+
+  res.on('finish', () => {
+    const duration = Date.now() - start;
+    console.log(`${req.method} ${req.path} - ${res.statusCode} (${duration}ms)`);
+  });
+
+  next();
+});
+```
+
+---
+
+## 部署指南
+
+### 前端部署
+
+#### 1. 静态托管部署
+
+**构建生产版本**：
+```bash
+npm run build
+```
+
+**部署到 Vercel**：
+```bash
+npm install -g vercel
+vercel --prod
+```
+
+**部署到 Netlify**：
+```bash
+npm install -g netlify-cli
+netlify deploy --prod --dir=frontend/dist
+```
+
+**部署到 GitHub Pages**：
+```bash
+# vite.config.js 中配置 base
+base: '/repository-name/'
+
+npm run build
+
+# 将 frontend/dist 目录推送到 gh-pages 分支
+```
+
+#### 2. Nginx 配置示例
+
+```nginx
+server {
+    listen 80;
+    server_name your-domain.com;
+
+    root /var/www/see-insight/frontend/dist;
+    index index.html;
+
+    # SPA 路由支持
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # 静态资源缓存
+    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # Gzip 压缩
+    gzip on;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
+
+    # 代理 API 请求
+    location /api/ {
+        proxy_pass http://localhost:3001;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+```
+
+### 后端部署
+
+#### 1. Docker 部署
+
+**创建 Dockerfile**：
+```dockerfile
+FROM node:20-alpine
+
+WORKDIR /app
+
+# 复制后端代码
+COPY backend/package*.json ./
+RUN npm ci --only=production
+
+COPY backend/ ./
+
+# 复制环境变量（生产环境应使用环境变量注入）
+COPY .env .env
+
+EXPOSE 3001
+
+CMD ["node", "index.js"]
+```
+
+**创建 docker-compose.yml**：
+```yaml
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+```
+
+**构建和运行**：
+```bash
+docker-compose up -d
+```
+
+#### 2. PM2 进程管理
+
+**安装 PM2**：
+```bash
+npm install -g pm2
+```
+
+**创建 ecosystem.config.js**：
+```javascript
+module.exports = {
+  apps: [{
+    name: 'see-insight-backend',
+    script: './backend/index.js',
+    instances: 'max',
+    exec_mode: 'cluster',
+    env: {
+      NODE_ENV: 'production',
+      PORT: 3001
+    },
+    error_file: './logs/error.log',
+    out_file: './logs/out.log',
+    log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+    merge_logs: true
+  }]
+};
+```
+
+**启动服务**：
+```bash
+pm2 start ecosystem.config.js
+pm2 save
+pm2 startup
+```
+
+#### 3. 环境变量配置
+
+**生产环境 .env 文件**：
+```env
+NODE_ENV=production
+PORT=3001
+OPENROUTER_API_KEY=your_production_api_key
+```
+
+**使用 systemd 管理**：
+```ini
+[Unit]
+Description=See Insight Backend
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/see-insight/backend
+ExecStart=/usr/bin/node index.js
+Restart=always
+Environment=NODE_ENV=production
+EnvironmentFile=/var/www/see-insight/.env
+
+[Install]
+WantedBy=multi-user.target
+```
+
+#### 4. 反向代理配置
+
+**Nginx 配置**：
+```nginx
+upstream backend {
+    server 127.0.0.1:3001;
+}
+
+server {
+    listen 80;
+    server_name your-domain.com;
+
+    # API 请求代理
+    location /api/ {
+        proxy_pass http://backend;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # 健康检查
+    location /health {
+        proxy_pass http://backend;
+        access_log off;
+    }
+}
+```
+
+#### 5. SSL/HTTPS 配置
+
+**使用 Let's Encrypt**：
+```bash
+sudo apt-get install certbot python3-certbot-nginx
+sudo certbot --nginx -d your-domain.com
+```
+
+**自动续期**：
+```bash
+sudo certbot renew --dry-run
+```
+
+### 持续集成/持续部署 (CI/CD)
+
+#### GitHub Actions 配置示例
+
+**创建 .github/workflows/deploy.yml**：
+```yaml
+name: Deploy to Production
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        run: npm run install:all
+      - name: Run tests
+        run: |
+          cd frontend && npm run test:run
+          cd ../backend && npm test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Build frontend
+        run: |
+          cd frontend
+          npm install
+          npm run build
+      - name: Deploy to server
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd /var/www/see-insight
+            git pull origin main
+            npm run install:all
+            npm run build
+            pm2 restart all
+```
+
+### 监控和日志
+
+#### 1. 应用监控
+
+使用 PM2 监控面板：
+```bash
+pm2 monit
+```
+
+#### 2. 日志管理
+
+**日志轮转**：
+```bash
+# 安装 logrotate
+sudo apt-get install logrotate
+
+# 创建配置文件 /etc/logrotate.d/see-insight
+/var/www/see-insight/logs/*.log {
+    daily
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0644 www-data www-data
+}
+```
+
+#### 3. 错误追踪
+
+考虑集成错误追踪服务：
+- Sentry: https://sentry.io/
+- Rollbar: https://rollbar.com/
+
+---
+
+## 测试指南
+
+### 测试框架配置
+
+#### 前端测试 (Vitest)
+
+**已配置的测试框架**：
+- Vitest: 测试运行器
+- happy-dom: DOM 模拟环境
+- @vue/test-utils: Vue 组件测试工具
+
+**配置文件** (vite.config.js):
+```javascript
+test: {
+  environment: 'happy-dom',
+  include: ['src/**/*.test.{js,ts}'],
+  coverage: {
+    provider: 'v8',
+    reporter: ['text', 'json', 'html']
+  }
+}
+```
+
+**运行测试**：
+```bash
+cd frontend
+npm run test              # 监听模式
+npm run test:run          # 运行一次
+npm run test:coverage     # 生成覆盖率报告
+```
+
+#### 后端测试 (Jest)
+
+**已配置的测试框架**：
+- Jest: 测试运行器
+- supertest: HTTP 测试工具
+
+**配置文件** (backend/jest.config.js):
+```javascript
+module.exports = {
+  testEnvironment: 'node',
+  testMatch: ['**/*.test.js'],
+  collectCoverageFrom: [
+    '**/*.js',
+    '!**/node_modules/**',
+    '!**/dist/**'
+  ],
+  coverageDirectory: 'coverage',
+  verbose: true
+};
+```
+
+**运行测试**：
+```bash
+cd backend
+npm test                  # 运行所有测试
+npm run test:watch         # 监听模式
+npm run test:coverage      # 生成覆盖率报告
+```
+
+### 测试最佳实践
+
+#### 1. 单元测试
+
+**测试纯函数和工具函数**：
+```javascript
+// utils/formatDate.test.js
+import { formatDate } from './formatDate';
+
+describe('formatDate', () => {
+  it('应该正确格式化日期', () => {
+    const date = new Date('2024-01-21');
+    expect(formatDate(date)).toBe('2024-01-21');
+  });
+
+  it('应该处理无效输入', () => {
+    expect(formatDate(null)).toBe('Invalid Date');
+  });
+});
+```
+
+#### 2. 组件测试
+
+**测试 Vue 组件**：
+```javascript
+// components/Button.test.js
+import { mount } from '@vue/test-utils';
+import Button from './Button.vue';
+
+describe('Button', () => {
+  it('应该正确渲染', () => {
+    const wrapper = mount(Button, {
+      props: { label: 'Click me' }
+    });
+    expect(wrapper.text()).toContain('Click me');
+  });
+
+  it('应该触发点击事件', async () => {
+    const wrapper = mount(Button);
+    await wrapper.trigger('click');
+    expect(wrapper.emitted('click')).toBeTruthy();
+  });
+});
+```
+
+#### 3. 集成测试
+
+**测试 API 端点**：
+```javascript
+// __tests__/api.test.js
+const request = require('supertest');
+const app = require('../index');
+
+describe('POST /api/analyze', () => {
+  it('应该返回有效的分析结果', async () => {
+    const response = await request(app)
+      .post('/api/analyze')
+      .send({ content: '测试对话内容' })
+      .expect('Content-Type', /json/)
+      .expect(200);
+
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.result).toBeDefined();
+  });
+
+  it('应该拒绝空内容', async () => {
+    const response = await request(app)
+      .post('/api/analyze')
+      .send({ content: '' })
+      .expect(400);
+
+    expect(response.body.success).toBe(false);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
+});
+```
+
+#### 4. 测试覆盖率目标
+
+**建议的覆盖率标准**：
+- 语句覆盖率: > 80%
+- 分支覆盖率: > 75%
+- 函数覆盖率: > 85%
+- 行覆盖率: > 80%
+
+**生成覆盖率报告**：
+```bash
+# 前端
+cd frontend && npm run test:coverage
+
+# 后端
+cd backend && npm run test:coverage
+```
+
+### 测试工具和技巧
+
+#### 1. Mock 外部依赖
+
+**Mock API 调用**：
+```javascript
+// Vitest 中使用 vi.fn()
+import { vi } from 'vitest';
+
+vi.mock('@/services/api', () => ({
+  analyze: vi.fn(() => Promise.resolve({ data: { result: {} } }))
+}));
+```
+
+**Mock 模块**：
+```javascript
+// Jest 中使用 jest.mock()
+jest.mock('../services/openRouter', () => ({
+  chatCompletion: jest.fn().mockResolvedValue({ data: {} })
+}));
+```
+
+#### 2. 异步测试
+
+**处理异步操作**：
+```javascript
+it('应该正确处理异步操作', async () => {
+  const result = await fetchData();
+  expect(result).toBeDefined();
+});
+```
+
+**使用回调**：
+```javascript
+it('应该调用回调', (done) => {
+  fetchData((data) => {
+    expect(data).toBeDefined();
+    done();
+  });
+});
+```
+
+#### 3. 测试快照
+
+**组件快照测试**：
+```javascript
+it('应该匹配快照', () => {
+  const wrapper = mount(Component);
+  expect(wrapper.html()).toMatchSnapshot();
+});
+```
+
+### 持续集成测试
+
+**在 CI 中自动运行测试**：
+```yaml
+# .github/workflows/test.yml
+name: Tests
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        run: npm run install:all
+      - name: Run frontend tests
+        run: cd frontend && npm run test:run
+      - name: Run backend tests
+        run: cd backend && npm test
+      - name: Upload coverage
+        uses: codecov/codecov-action@v3
+```
+
+---
+
 ## 资源链接
 
 以下是开发过程中可能需要参考的官方文档和资源：
 
-Vue 3 官方文档（中文）：https://cn.vuejs.org/
+- Vue 3 官方文档（中文）: https://cn.vuejs.org/
+- Vite 官方文档: https://vite.dev/
+- Tailwind CSS 4 官方文档: https://tailwindcss.com/
+- Express 5 官方文档: https://expressjs.com/
+- OpenRouter API 文档: https://openrouter.ai/docs
+- Capacitor 官方文档: https://capacitorjs.com/docs
+- DeepSeek API 接入说明: 项目根目录的 `DEEPSEEK_API_GUIDE.md` 文件
+- AGENTS.md: 项目根目录的 `AGENTS.md` 文件，为 AI 代理提供开发指导
+- API 文档: 项目根目录的 `API_DOCUMENTATION.md` 文件
 
-Vite 官方文档：https://vite.dev/
-
-Tailwind CSS 4 官方文档：https://tailwindcss.com/
-
-Express 5 官方文档：https://expressjs.com/
-
-OpenRouter API 文档：https://openrouter.ai/docs
-
-Capacitor 官方文档：https://capacitorjs.com/docs
-
-DeepSeek API 接入说明：项目根目录的 `DEEPSEEK_API_GUIDE.md` 文件
-
-AGENTS.md：项目根目录的 `AGENTS.md` 文件，为 AI 代理提供开发指导
+---
 
 ## 结语
 
 See Insight 是一个功能完整的全栈项目，涵盖了前端界面、后端服务、AI 集成、移动端打包和部署等多个方面。通过遵循本指南中的规范和流程，您可以高效地参与项目开发，产出高质量的代码。
 
 如果您在开发过程中遇到本文档未涵盖的问题，欢迎查看项目现有的代码寻找参考，或在 GitHub 上提交 Issue 寻求帮助。项目的成功离不开社区的贡献，期待您的参与！
+

@@ -185,6 +185,7 @@ npm test                  # 运行所有测试
 ## 📚 文档
 
 - [开发指南](DEVELOPMENT_GUIDE.md) - 详细的开发流程说明
+- [API 文档](API_DOCUMENTATION.md) - 完整的 API 接口文档
 - [AGENTS.md](AGENTS.md) - AI 代理开发规范
 - [API 接入说明](DEEPSEEK_API_GUIDE.md) - DeepSeek API 配置
 
