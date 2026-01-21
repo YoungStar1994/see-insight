@@ -16,27 +16,45 @@ See Insight 是一款 AI 驱动的社交关系深度分析与演练平台，致�
 
 ### 根目录结构
 
-项目的根目录包含了多个重要的配置文件和子目录。`frontend/` 目录包含 Vue 3 前端应用的完整源代码，这是用户界面的主要实现部分。`backend/` 目录包含 Express 后端服务的代码，负责处理 API 请求和业务逻辑。`dist/` 目录是前端构建输出的目标位置，存放生产环境可用的静态文件。`AGENTS.md` 文件为 AI 代理提供开发指导，说明项目的代码规范和工作流程。`.env` 文件用于存储敏感的环境变量，如 API 密钥。`Dockerfile` 和 `nginx.conf` 文件用于容器化部署配置。`package.json` 是 npm 项目的根配置文件，定义了跨前后端的脚本命令。
+项目的根目录包含了多个重要的配置文件和子目录。`frontend/` 目录包含 Vue 3 前端应用的完整源代码。`backend/` 目录包含 Express 后端服务的代码。`dist/` 目录是前端构建输出的目标位置。`AGENTS.md` 文件为 AI 代理提供开发指导。`.env` 文件用于存储敏感的环境变量。`package.json` 是 npm 项目的根配置文件，定义了跨前后端的脚本命令。
 
 ### 前端目录结构
 
-前端应用采用模块化的目录结构，将不同类型的代码组织在对应的目录中。`frontend/src/` 是源代码的主目录，包含了所有应用代码。`frontend/src/components/` 目录存放可复用的 UI 组件，这些组件应该遵循单一职责原则，每个组件只负责一个特定的功能或视觉元素。组件使用 Vue 3 的 `<script setup>` 语法，这是官方推荐的 Composition API 写法，能够让代码更加简洁和易于维护。
+前端应用采用模块化的目录结构，将不同类型的代码组织在对应的目录中。`frontend/src/` 是源代码的主目录，包含了所有应用代码。
 
-`frontend/src/layouts/` 目录存放页面布局组件，目前项目使用 `MainLayout.vue` 作为主布局，包含了侧边栏、顶部导航和移动端底部导航等通用 UI 元素。布局组件负责页面的整体结构，不同页面会共享这些布局。
+`frontend/src/features/` 目录是功能模块的核心区域，采用特性驱动的组织方式。每个功能模块（如 dashboard、decoder、dojo）都有自己的子目录，包含视图组件、子组件目录和 API 服务文件。这种组织方式使得相关代码保持紧密耦合，便于维护和理解。例如，`decoder/` 目录下包含 `DecoderView.vue` 视图文件、`components/` 子组件目录和 API 调用逻辑。
 
-`frontend/src/features/` 目录是功能模块的核心区域，采用特性驱动的组织方式。每个功能模块（如 dashboard、decoder、dojo）都有自己的子目录，包含视图组件和 API 服务文件。这种组织方式使得相关代码保持紧密耦合，便于维护和理解。例如，`dojo/` 目录下包含 `DojoSimulator.vue` 视图文件和 `api/` 子目录中的 API 调用逻辑。
+`frontend/src/router/` 目录存放 Vue Router 路由配置，定义了应用的路由结构和导航逻辑。
 
-`frontend/src/utils/` 目录存放工具函数，这些函数应该是纯函数，可以在项目的任何地方复用。目前项目中有一个 `cn.js` 文件，用于处理 Tailwind CSS 类名的条件组合。
+`frontend/src/stores/` 目录存放 Pinia 状态管理文件，包括应用状态、解码器状态和演练场状态等。
 
-`frontend/src/assets/` 目录存放静态资源，如图片、字体等构建时需要处理的资源文件。
+`frontend/src/services/` 目录存放统一管理的 API 服务层，封装了与后端的所有 HTTP 通信。
 
-`frontend/android/` 目录是通过 Capacitor 生成的原声 Android 项目，用于将 Web 应用打包为移动端应用。这个目录下的代码主要由 Capacitor 工具管理，开发者通常不需要直接修改。
+`frontend/src/components/` 目录存放可复用的 UI 组件，这些组件遵循单一职责原则。组件使用 Vue 3 的 `<script setup>` 语法，这是官方推荐的 Composition API 写法。
+
+`frontend/src/layouts/` 目录存放页面布局组件，使用 `MainLayout.vue` 作为主布局，包含侧边栏、顶部导航和移动端底部导航等通用 UI 元素。
+
+`frontend/src/utils/` 目录存放工具函数，这些函数应该是纯函数，可以在项目的任何地方复用。
+
+`frontend/src/assets/` 目录存放静态资源，如图片、字体等。
+
+`frontend/android/` 目录是通过 Capacitor 生成的原生 Android 项目，用于将 Web 应用打包为移动端应用。
 
 ### 后端目录结构
 
-后端服务采用简洁的目录结构，所有代码都放在 `backend/` 目录下。`backend/index.js` 是应用的入口文件，负责初始化 Express 服务器、配置中间件和注册路由。`backend/package.json` 定义了后端的依赖和脚本。
+后端服务采用模块化的目录结构，将不同职责的代码组织在对应的目录中。`backend/index.js` 是应用的入口文件，负责初始化 Express 服务器、配置中间件和注册路由。
 
-虽然代码结构简单，但遵循了良好的工程实践。路由处理逻辑可以直接在 `index.js` 中实现，也可以按功能拆分为独立的路由文件（放在 `routes/` 目录）、中间件（放在 `middleware/` 目录）和业务逻辑服务（放在 `services/` 目录）。这种可扩展的设计允许项目在复杂度增加时进行合理的代码拆分。
+`backend/routes/` 目录存放路由处理文件，按功能模块划分。`routes/analyze.js` 处理对话分析接口，`routes/dojo.js` 处理社交演练场接口。路由文件负责接收 HTTP 请求、参数验证和调用业务逻辑。
+
+`backend/services/` 目录存放业务逻辑服务，`services/openRouter.js` 封装了与 OpenRouter AI API 的所有交互，包括请求构建、响应解析和错误处理。
+
+`backend/middleware/` 目录存放中间件，`middleware/errorHandler.js` 提供全局错误处理，`middleware/rateLimiter.js` 实现请求速率限制，防止 API 滥用。
+
+`backend/validators/` 目录存放输入验证规则，`validators/schemas.js` 使用 express-validator 定义各接口的参数验证逻辑。
+
+`backend/utils/` 目录存放工具函数，`utils/response.js` 提供统一的响应格式封装，确保 API 响应结构一致性。
+
+`backend/__tests__/` 目录存放后端测试文件，使用 Jest 测试框架编写单元测试和集成测试。
 
 ## 开发环境搭建
 
@@ -118,13 +136,37 @@ Glassmorphism（毛玻璃）效果是项目的标志性设计风格，通过 Tai
 
 移动端特有的 UI 元素，如底部导航栏，使用 `hidden md:hidden` 和 `md:hidden` 类名组合来控制显示逻辑。底部导航栏在移动设备上显示，在桌面设备上隐藏（因为桌面端使用侧边栏）。
 
+### 状态管理（Pinia）
+
+项目使用 Pinia 作为状态管理解决方案。Pinia 是 Vue 官方推荐的状态管理库，相比 Vuex 更加简洁和类型友好。
+
+项目的状态存储位于 `frontend/src/stores/` 目录，包含以下 store：
+- `app.js` - 管理应用级状态，如当前激活的 Tab
+- `decoder.js` - 管理关系透镜功能的状态，包括分析历史、当前结果
+- `dojo.js` - 管理社交演练场的状态，包括聊天消息、用户输入
+
+Pinia store 使用 defineStore 函数定义，支持使用 Vue 3 的 Composition API 风格的写法。每个 store 应该专注于一个特定的功能域，状态应该具有清晰的更新逻辑。
+
+状态持久化通过 watch 函数实现自动同步到 localStorage，确保用户在刷新页面后状态不会丢失。
+
+### 路由系统（Vue Router）
+
+项目使用 Vue Router 4 进行客户端路由管理。路由配置位于 `frontend/src/router/index.js` 文件。
+
+路由定义遵循以下规范：
+- 使用懒加载语法（动态导入）按需加载页面组件，减少首屏加载时间
+- 路由路径使用 kebab-case 风格，如 `/decoder`、`/dojo`、`/dashboard`
+- 路由命名使用 camelCase，与路径对应，如 `decoder`、`dojo`、`dashboard`
+
+页面组件通过 RouterView 组件渲染，布局组件（如 MainLayout）包裹 RouterView 提供统一的页面结构。
+
 ### API 服务封装
 
-前端通过 API 服务文件与后端通信。所有 API 调用都封装在 `frontend/src/features/[feature]/api/` 目录下的服务文件中。这种封装使得 API 逻辑与 UI 逻辑分离，便于维护和测试。
+前端通过统一的服务层与后端通信。所有 API 调用封装在 `frontend/src/services/api.js` 文件中。这种封装使得 API 逻辑与 UI 逻辑分离，便于维护和测试。
 
-API 服务使用 `fetch` 或 `axios` 库发送 HTTP 请求。建议统一使用 `fetch` 以保持代码一致性。请求应该包含适当的错误处理，将错误信息转换为用户友好的消息或结构化的错误对象。
+API 服务使用 `fetch` 库发送 HTTP 请求。请求应该包含适当的错误处理，将错误信息转换为用户友好的消息或结构化的错误对象。
 
-API 服务文件的命名采用 camelCase 风格，如 `openRouterService.js`、`analysisService.js`。导出的函数应该清晰命名，如 `analyzeConversation()`、`sendChatMessage()`。
+API 服务文件的命名采用 camelCase 风格，如 `api.js`。导出的函数应该清晰命名，如 `analyzeApi.analyze()`、`dojoApi.sendMessage()`。
 
 ## 后端开发指南
 
@@ -230,23 +272,6 @@ npm run preview
 
 预览服务器会在本地启动，模拟生产环境的静态文件服务，用于最终验证构建结果。
 
-### Docker 部署
-
-项目提供了 Docker 配置文件，支持容器化部署。Dockerfile 定义了多阶段构建过程：第一阶段使用 Node.js 镜像构建前端；第二阶段使用 Nginx 镜像作为运行环境，复制构建产物和 Nginx 配置。这种方式构建的镜像体积小、启动快、安全性高。
-
-构建和运行 Docker 容器：
-
-```bash
-docker build -t see-insight .
-docker run -d -p 8080:80 --name see-container see-insight
-```
-
-容器运行后，应用可以通过 `http://localhost:8080` 访问。Nginx 配置支持 Gzip 压缩静态资源、设置长期缓存策略、处理 SPA 路由重定向到 index.html。
-
-### Nginx 配置说明
-
-项目的 Nginx 配置（`nginx.conf`）包含以下关键设置：Gzip 压缩启用了多种资源类型的压缩，有效减少传输大小；静态资源的缓存策略设置了 1 年的长期缓存，通过文件内容哈希命名实现缓存更新；SPA 路由支持通过 `try_files` 指令将所有路径请求重定向到 `index.html`，由前端路由接管；安全头通过 `X-Frame-Options`、`X-Content-Type-Options` 等头增强安全性。
-
 ## 代码规范与质量
 
 ### 代码风格指南
@@ -273,21 +298,39 @@ AI API 调用必须通过后端代理，前端代码不能直接调用 OpenRoute
 
 ### 测试框架
 
-目前项目未配置测试框架，但建议在未来开发中添加测试以保证代码质量。前端可以安装 Vitest 作为测试框架，它与 Vite 深度集成，配置简单。后端可以安装 Jest 和 Supertest，Jest 是功能全面的测试框架，Supertest 用于测试 HTTP API 端点。
+项目已配置完整的测试框架：
 
-添加测试框架后，可以使用以下命令运行测试：
+**前端测试 (Vitest)**
+- 测试框架：Vitest
+- DOM 模拟：happy-dom
+- 组件测试：@vue/test-utils
+- 配置文件：`vite.config.js` 中的 test 配置
 
+**后端测试 (Jest)**
+- 测试框架：Jest
+- API 测试：supertest
+- 配置文件：`backend/jest.config.js`
+
+### 运行测试
+
+**前端测试：**
 ```bash
-npm test                       # 运行所有测试
-npm test -- --run              # Vitest 立即执行模式
-npm test --single-test <file>  # 运行单个测试文件
+cd frontend
+npm run test              # 监听模式
+npm run test:run          # 运行后端测试：**
+```bash
+cd backend
+npm test                  # 运行所有测试
 ```
 
 ### 推荐的测试策略
 
-测试应该覆盖项目的关键功能。对话分析功能的测试应该验证各种输入格式的处理、AI 响应的解析、错误情况的处理。API 端点的测试应该验证请求验证、响应格式、状态码返回。组件的测试应该验证渲染结果、交互响应和状态更新。
+测试应该覆盖项目的关键一次
+```
 
-测试应该包含单元测试和集成测试。单元测试验证单个函数或组件的行为，集成测试验证多个组件或模块的协作。端到端测试可以模拟用户操作，验证完整的用户流程。
+**功能。对话分析功能的测试应该验证各种输入格式的处理、AI 响应的解析、错误情况的处理。API 端点的测试应该验证请求验证、响应格式、状态码返回。组件的测试应该验证渲染结果、交互响应和状态更新。
+
+测试应该包含单元测试和集成测试。单元测试验证单个函数或组件的行为，集成测试验证多个组件或模块的协作。
 
 ## 开发工具与效率
 

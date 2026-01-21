@@ -1,21 +1,24 @@
 <script setup>
-import { ref, nextTick, onMounted } from 'vue';
+import { ref, nextTick, onMounted, computed } from 'vue';
 import { 
   Shield, Sparkles, Send, Loader2, RefreshCcw, 
-  MessageSquare, Target, Zap, ChevronRight, User, AlertTriangle
+  MessageSquare, Target, Zap, ChevronRight, User, AlertTriangle, AlertCircle
 } from 'lucide-vue-next';
+import { dojoApi } from '@/services/api';
+import { useDojoStore } from '@/stores/dojo';
+
+const dojoStore = useDojoStore();
 
 const chatContainer = ref(null);
-const messages = ref([
-  { 
-    role: 'assistant', 
-    content: '你怎么又不接我电话？我不是说了吗，我有急事找你，你现在做事怎么一点交代都没有？', 
-    feedback: null 
-  }
-]);
-const isTyping = ref(false);
-const userInput = ref('');
 const showFeedback = ref(true);
+const error = ref(null);
+
+const messages = computed(() => dojoStore.messages);
+const isTyping = computed(() => dojoStore.isTyping);
+const userInput = computed({
+  get: () => dojoStore.userInput,
+  set: (val) => dojoStore.setUserInput(val)
+});
 
 const scrollToBottom = async () => {
   await nextTick();
@@ -28,12 +31,13 @@ const handleSend = async () => {
   if (!userInput.value.trim() || isTyping.value) return;
 
   const currentInput = userInput.value;
-  userInput.value = '';
+  dojoStore.setUserInput('');
   
-  messages.value.push({ role: 'user', content: currentInput });
+  dojoStore.addMessage({ role: 'user', content: currentInput });
   await scrollToBottom();
   
-  isTyping.value = true;
+  dojoStore.setTyping(true);
+  error.value = null;
 
   try {
     const chatHistory = messages.value.map(m => ({
@@ -41,41 +45,24 @@ const handleSend = async () => {
       content: m.content
     }));
 
-    const response = await fetch('/api/dojo/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: chatHistory })
-    });
-
-    if (!response.ok) throw new Error('演练场能量不足，请稍后再试');
-
-    const data = await response.json();
-    messages.value.push({
+    const data = await dojoApi.sendMessage(chatHistory);
+    
+    dojoStore.addMessage({
       role: 'assistant',
       content: data.reply,
       feedback: data.feedback
     });
   } catch (err) {
-    messages.value.push({
-      role: 'assistant',
-      content: `[系统错误]: ${err.message}`,
-      isError: true
-    });
+    error.value = err.message;
+    console.error('[Dojo] 发送失败:', err.message);
   } finally {
-    isTyping.value = false;
+    dojoStore.setTyping(false);
     await scrollToBottom();
   }
 };
 
 const resetDojo = () => {
-  messages.value = [
-    { 
-      role: 'assistant', 
-      content: '你怎么又不接我电话？我不是说了吗，我有急事找你，你现在做事怎么一点交代都没有？', 
-      feedback: null 
-    }
-  ];
-  userInput.value = '';
+  dojoStore.resetDojo();
 };
 
 const getScoreColor = (score) => {
@@ -185,6 +172,11 @@ onMounted(scrollToBottom);
 
       <!-- Input Bar - Fixed at bottom -->
       <div class="flex-shrink-0 p-3 md:p-6 bg-slate-950/80 border-t border-white/5 backdrop-blur-xl">
+        <!-- Error Display -->
+        <div v-if="error" class="mb-3 p-3 bg-risk-high/10 border border-risk-high/20 rounded-lg flex items-center gap-2">
+          <AlertCircle :size="16" class="text-risk-high" />
+          <span class="text-sm text-risk-high">{{ error }}</span>
+        </div>
         <form @submit.prevent="handleSend" class="flex gap-2 md:gap-4">
           <input 
             v-model="userInput"

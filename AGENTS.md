@@ -33,13 +33,6 @@ npm run dev:backend            # Backend only: http://localhost:3001
 npm run build                  # Build frontend to dist/
 ```
 
-### Docker Deployment
-
-```bash
-docker build -t see-app .
-docker run -d -p 8080:80 --name see-container see-app
-```
-
 ### Android App (Capacitor)
 
 This project uses Capacitor to package the Vue web app as a native Android application.
@@ -92,15 +85,19 @@ frontend/android/          # Native Android project
 
 ### Testing
 
-No test framework is currently configured. To add tests:
-- Frontend: Install Vitest (`npm install -D vitest`)
-- Backend: Install Jest + Supertest (`npm install -D jest supertest`)
+Testing frameworks are now configured:
 
-After installation, run tests with:
+**Frontend (Vitest):**
 ```bash
-npm test                       # Run all tests
-npm test -- --run              # Vitest run mode
-npm test --single-test <file>  # Run single test file
+cd frontend
+npm run test                    # Run tests in watch mode
+npm run test:run                # Run tests once
+```
+
+**Backend (Jest):**
+```bash
+cd backend
+npm test                        # Run all tests
 ```
 
 ## Linting
@@ -217,14 +214,26 @@ frontend/
 │   ├── layouts/          # Page layouts
 │   ├── features/         # Feature-based modules
 │   │   └── [feature]/    # Feature: view + api
+│   ├── router/           # Vue Router configuration
+│   ├── stores/           # Pinia stores
+│   ├── services/         # API services
 │   ├── utils/            # Utility functions
 │   └── assets/           # Static assets
 ├── android/              # Native Android project
 backend/
 ├── index.js              # Main entry point
 ├── routes/               # Route handlers
+│   ├── analyze.js        # Conversation analysis endpoint
+│   └── dojo.js           # Practice ground endpoint
 ├── middleware/           # Custom middleware
-└── services/             # Business logic
+│   ├── errorHandler.js   # Global error handling
+│   └── rateLimiter.js    # Rate limiting
+├── services/             # Business logic
+│   └── openRouter.js     # OpenRouter API service
+├── validators/           # Request validation
+│   └── schemas.js        # Validation schemas
+└── utils/                # Utility functions
+    └── response.js       # Response wrapper
 ```
 
 ## API Endpoints

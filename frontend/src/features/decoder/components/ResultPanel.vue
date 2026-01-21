@@ -1,0 +1,133 @@
+<script setup>
+import { computed } from 'vue';
+import { Sparkles, Scale, Flame, AlertTriangle, TrendingUp, HeartHandshake } from 'lucide-vue-next';
+
+const props = defineProps({
+  result: Object
+});
+
+const getEmotionColorClass = (color) => {
+  const colors = {
+    red: 'bg-risk-high shadow-[0_0_12px_rgba(239,68,68,0.4)]',
+    orange: 'bg-risk-mid shadow-[0_0_12px_rgba(249,115,22,0.4)]',
+    safe: 'bg-safe shadow-[0_0_12px_rgba(34,197,94,0.4)]',
+    pink: 'bg-emotion shadow-[0_0_12px_rgba(236,72,153,0.4)]'
+  };
+  return colors[color] || colors.orange;
+};
+
+const powerStatus = computed(() => {
+  if (!props.result?.powerBalance) return null;
+  const { user, opponent } = props.result.powerBalance;
+  if (user > opponent) return { text: '高位', color: 'text-safe', bg: 'bg-safe/20' };
+  if (user < opponent) return { text: '低位', color: 'text-risk-high', bg: 'bg-risk-high/20' };
+  return { text: '均衡', color: 'text-risk-mid', bg: 'bg-risk-mid/20' };
+});
+</script>
+
+<template>
+  <div v-if="result" class="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div v-if="result.emotions" class="glass-card p-6">
+      <h3 class="text-sm font-black uppercase text-slate-500 tracking-widest mb-4 flex items-center gap-2">
+        <Flame :size="16" class="text-orange-500" /> 情绪光谱
+      </h3>
+      <div class="space-y-3">
+        <div
+          v-for="emotion in result.emotions"
+          :key="emotion.label"
+          class="flex items-center gap-4"
+        >
+          <span class="w-24 text-sm text-slate-400">{{ emotion.label }}</span>
+          <div class="flex-1 h-3 bg-slate-800 rounded-full overflow-hidden">
+            <div
+              :class="['h-full rounded-full', getEmotionColorClass(emotion.color)]"
+              :style="{ width: `${emotion.value}%` }"
+            ></div>
+          </div>
+          <span class="w-12 text-right text-sm font-mono" :class="getEmotionColorClass(emotion.color)">
+            {{ emotion.value }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="result.powerBalance" class="glass-card p-6">
+      <h3 class="text-sm font-black uppercase text-slate-500 tracking-widest mb-4 flex items-center gap-2">
+        <Scale :size="16" class="text-blue-500" /> 权力天平
+      </h3>
+      <div class="flex items-center gap-6">
+        <div class="flex-1 text-center">
+          <div class="text-3xl font-black text-slate-200">{{ result.powerBalance.user }}</div>
+          <div class="text-xs text-slate-500 mt-1">你的位置</div>
+        </div>
+        <div :class="['px-4 py-2 rounded-xl font-black', powerStatus?.bg, powerStatus?.color]">
+          {{ powerStatus?.text }}
+        </div>
+        <div class="flex-1 text-center">
+          <div class="text-3xl font-black text-slate-200">{{ result.powerBalance.opponent }}</div>
+          <div class="text-xs text-slate-500 mt-1">对方位置</div>
+        </div>
+      </div>
+      <p v-if="result.powerBalance.reason" class="text-sm text-slate-400 text-center mt-4 italic">
+        "{{ result.powerBalance.reason }}"
+      </p>
+    </div>
+
+    <div v-if="result.flags && result.flags.length" class="glass-card p-6">
+      <h3 class="text-sm font-black uppercase text-slate-500 tracking-widest mb-4 flex items-center gap-2">
+        <AlertTriangle :size="16" class="text-red-500" /> 风险雷达
+      </h3>
+      <div class="flex flex-wrap gap-2">
+        <span
+          v-for="(flag, idx) in result.flags"
+          :key="idx"
+          class="px-3 py-1.5 bg-risk-high/10 border border-risk-high/20 rounded-lg text-xs font-medium text-risk-high"
+        >
+          {{ flag.type }}
+        </span>
+      </div>
+      <p v-if="result.flags[0]?.description" class="text-sm text-slate-400 mt-3">
+        {{ result.flags[0].description }}
+      </p>
+    </div>
+
+    <div v-if="result.strategies" class="glass-card p-6">
+      <h3 class="text-sm font-black uppercase text-slate-500 tracking-widest mb-4 flex items-center gap-2">
+        <TrendingUp :size="16" class="text-green-500" /> 应对策略
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 bg-slate-900/50 rounded-xl border border-safe/20">
+          <div class="flex items-center gap-2 mb-2">
+            <HeartHandshake :size="14" class="text-safe" />
+            <span class="text-xs font-bold text-safe uppercase">温和策略</span>
+          </div>
+          <p class="text-sm text-slate-300">{{ result.strategies.soft }}</p>
+        </div>
+        <div class="p-4 bg-slate-900/50 rounded-xl border border-purple-500/20">
+          <div class="flex items-center gap-2 mb-2">
+            <Shield :size="14" class="text-purple-400" />
+            <span class="text-xs font-bold text-purple-400 uppercase">坚定策略</span>
+          </div>
+          <p class="text-sm text-slate-300">{{ result.strategies.firm }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="result.analysisSummary" class="glass-card p-6 bg-gradient-to-br from-purple-500/10 to-indigo-500/10 border-purple-500/20">
+      <h3 class="text-sm font-black uppercase text-slate-500 tracking-widest mb-3 flex items-center gap-2">
+        <Sparkles :size="16" class="text-purple-400" /> 综合研判
+      </h3>
+      <p class="text-lg font-medium text-white leading-relaxed">
+        {{ result.analysisSummary }}
+      </p>
+    </div>
+  </div>
+</template>
+
+<script>
+import { Scale, Flame, AlertTriangle, TrendingUp, HeartHandshake, Shield } from 'lucide-vue-next';
+
+export default {
+  components: { Scale, Flame, AlertTriangle, TrendingUp, HeartHandshake, Shield }
+};
+</script>

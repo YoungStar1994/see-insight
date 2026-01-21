@@ -1,20 +1,31 @@
 <script setup>
 import { Eye, Shield, LayoutDashboard, Menu, X, BrainCircuit } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+import { useAppStore } from '@/stores/app';
 
-defineProps({
-  activeTab: String
-});
-
-defineEmits(['update:activeTab']);
+const router = useRouter();
+const route = useRoute();
+const appStore = useAppStore();
 
 const isMobileMenuOpen = ref(false);
 
 const navigation = [
-  { id: 'decoder', name: '关系透镜', icon: BrainCircuit },
-  { id: 'dojo', name: '社交演练场', icon: Shield },
-  { id: 'dashboard', name: '趋势看板', icon: LayoutDashboard },
+  { id: 'decoder', name: '关系透镜', icon: BrainCircuit, path: '/decoder' },
+  { id: 'dojo', name: '社交演练场', icon: Shield, path: '/dojo' },
+  { id: 'dashboard', name: '趋势看板', icon: LayoutDashboard, path: '/dashboard' },
 ];
+
+const activeTab = computed({
+  get: () => appStore.activeTab,
+  set: (val) => appStore.setTab(val)
+});
+
+const navigateTo = (path) => {
+  appStore.setTab(path.replace('/', '') || 'decoder');
+  router.push(path);
+  isMobileMenuOpen.value = false;
+};
 </script>
 
 <template>
@@ -36,7 +47,7 @@ const navigation = [
         <button
           v-for="item in navigation"
           :key="item.id"
-          @click="$emit('update:activeTab', item.id)"
+          @click="navigateTo(item.path)"
           :class="[
             'w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all duration-500 group relative overflow-hidden',
             activeTab === item.id 
@@ -96,7 +107,7 @@ const navigation = [
       <button
         v-for="item in navigation"
         :key="item.id"
-        @click="$emit('update:activeTab', item.id)"
+        @click="navigateTo(item.path)"
         :class="[
           'flex flex-col items-center gap-1.5 p-3 rounded-2xl transition-all duration-500 active:scale-90',
           activeTab === item.id ? 'text-purple-400 bg-purple-500/10' : 'text-slate-500 hover:text-slate-300'
@@ -113,7 +124,7 @@ const navigation = [
         <button
           v-for="item in navigation"
           :key="item.id"
-          @click="$emit('update:activeTab', item.id); isMobileMenuOpen = false"
+          @click="navigateTo(item.path)"
           class="text-3xl font-black tracking-tighter hover:text-gradient transition-all"
         >
           {{ item.name }}
