@@ -1,0 +1,364 @@
+# See Insight - 详细开发指南
+
+本文档为 See Insight 项目提供全面的开发指导，涵盖项目结构、开发流程、代码规范、API 集成和部署等各个方面。无论您是刚加入项目的新成员，还是需要复习开发细节的资深开发者，本指南都将为您提供必要的参考信息。
+
+## 项目概述与背景
+
+See Insight 是一款 AI 驱动的社交关系深度分析与演练平台，致力于帮助用户解码社交对话背后的潜台词，并在安全的虚拟环境中进行社交口才演练。项目采用前后端分离架构，前端使用 Vue 3 + Vite 构建现代化的响应式界面，后端使用 Express 5 提供 API 服务，AI 能力通过 OpenRouter API 集成 DeepSeek-V3 模型实现。
+
+项目的核心价值在于将复杂的人工智能分析能力与用户友好的界面相结合，让普通用户也能轻松获得专业的社交分析服务。通过关系透镜功能，用户可以上传对话截图或输入对话文本，获得深度分析结果，包括情感识别、意图推断、权力关系评估和风险预警。神回复建议功能则根据分析结果，为用户提供多种风格的回应方案选择。社交演练场功能则提供了角色扮演式的对话练习环境，AI 会扮演不同性格特征的角色与用户进行实时互动，并给予评分和反馈。数据仪表盘功能则追踪用户的使用记录和成长轨迹，帮助用户可视化自己的社交能力提升过程。
+
+项目采用 MIT 开源许可证，欢迎社区贡献。您可以在 GitHub 上找到项目的完整源代码，任何形式的贡献都是受欢迎的，包括但不限于修复 Bug、增加新功能、优化文档、改进用户体验等。
+
+## 项目结构详解
+
+项目的目录结构经过精心设计，以确保代码的组织性和可维护性。理解这个结构是高效开发的第一步。
+
+### 根目录结构
+
+项目的根目录包含了多个重要的配置文件和子目录。`frontend/` 目录包含 Vue 3 前端应用的完整源代码，这是用户界面的主要实现部分。`backend/` 目录包含 Express 后端服务的代码，负责处理 API 请求和业务逻辑。`dist/` 目录是前端构建输出的目标位置，存放生产环境可用的静态文件。`AGENTS.md` 文件为 AI 代理提供开发指导，说明项目的代码规范和工作流程。`.env` 文件用于存储敏感的环境变量，如 API 密钥。`Dockerfile` 和 `nginx.conf` 文件用于容器化部署配置。`package.json` 是 npm 项目的根配置文件，定义了跨前后端的脚本命令。
+
+### 前端目录结构
+
+前端应用采用模块化的目录结构，将不同类型的代码组织在对应的目录中。`frontend/src/` 是源代码的主目录，包含了所有应用代码。`frontend/src/components/` 目录存放可复用的 UI 组件，这些组件应该遵循单一职责原则，每个组件只负责一个特定的功能或视觉元素。组件使用 Vue 3 的 `<script setup>` 语法，这是官方推荐的 Composition API 写法，能够让代码更加简洁和易于维护。
+
+`frontend/src/layouts/` 目录存放页面布局组件，目前项目使用 `MainLayout.vue` 作为主布局，包含了侧边栏、顶部导航和移动端底部导航等通用 UI 元素。布局组件负责页面的整体结构，不同页面会共享这些布局。
+
+`frontend/src/features/` 目录是功能模块的核心区域，采用特性驱动的组织方式。每个功能模块（如 dashboard、decoder、dojo）都有自己的子目录，包含视图组件和 API 服务文件。这种组织方式使得相关代码保持紧密耦合，便于维护和理解。例如，`dojo/` 目录下包含 `DojoSimulator.vue` 视图文件和 `api/` 子目录中的 API 调用逻辑。
+
+`frontend/src/utils/` 目录存放工具函数，这些函数应该是纯函数，可以在项目的任何地方复用。目前项目中有一个 `cn.js` 文件，用于处理 Tailwind CSS 类名的条件组合。
+
+`frontend/src/assets/` 目录存放静态资源，如图片、字体等构建时需要处理的资源文件。
+
+`frontend/android/` 目录是通过 Capacitor 生成的原声 Android 项目，用于将 Web 应用打包为移动端应用。这个目录下的代码主要由 Capacitor 工具管理，开发者通常不需要直接修改。
+
+### 后端目录结构
+
+后端服务采用简洁的目录结构，所有代码都放在 `backend/` 目录下。`backend/index.js` 是应用的入口文件，负责初始化 Express 服务器、配置中间件和注册路由。`backend/package.json` 定义了后端的依赖和脚本。
+
+虽然代码结构简单，但遵循了良好的工程实践。路由处理逻辑可以直接在 `index.js` 中实现，也可以按功能拆分为独立的路由文件（放在 `routes/` 目录）、中间件（放在 `middleware/` 目录）和业务逻辑服务（放在 `services/` 目录）。这种可扩展的设计允许项目在复杂度增加时进行合理的代码拆分。
+
+## 开发环境搭建
+
+### 系统要求
+
+开发 See Insight 项目需要安装以下软件：
+
+Node.js 版本应在 18.0 以上，推荐使用 20.x LTS 版本以获得最佳兼容性。项目已配置使用 npm 作为包管理器，同时也支持使用 yarn 或 pnpm。macOS 用户推荐使用 Homebrew 管理 Node.js 版本，Windows 用户可以从 Node.js 官网下载安装包，Linux 用户可以使用包管理器或 NodeSource 仓库进行安装。
+
+Git 版本控制工具是必需的，用于代码版本管理和团队协作。建议使用 Git 2.0 以上版本。代码编辑器方面，推荐使用 VS Code，并安装官方推荐的 Vue 扩展、Tailwind CSS IntelliSense 和 ESLint 扩展，这些扩展能够提供智能代码补全、语法高亮和实时错误检查。
+
+### 依赖安装
+
+项目提供了便捷的脚本来安装所有依赖。在项目根目录运行以下命令：
+
+```bash
+npm run install:all
+```
+
+这个命令会依次安装根目录、前端和后端的依赖。如果需要分别安装某个部分的依赖，可以进入对应目录运行 `npm install`。前端依赖包括 Vue 3 框架、Vite 构建工具、Tailwind CSS 样式库、Lucide 图标库等。后端依赖包括 Express Web 框架、Axios HTTP 客户端、Helmet 安全中间件、CORS 跨域中间件和 Morgan HTTP 日志中间件。
+
+### 环境变量配置
+
+在项目根目录创建 `.env` 文件，添加以下环境变量：
+
+```env
+OPENROUTER_API_KEY=your_api_key_here
+PORT=3001
+```
+
+`OPENROUTER_API_KEY` 是调用 OpenRouter API 的密钥，需要在 OpenRouter 官网注册并获取。`PORT` 是后端服务器的监听端口，默认为 3001。请确保 `.env` 文件不会被提交到版本控制系统，因为它包含敏感信息。项目根目录的 `.gitignore` 文件已正确配置以排除此文件。
+
+### 启动开发服务器
+
+开发时需要同时运行前端和后端服务器。项目提供了便捷的命令来同时启动两者：
+
+```bash
+npm run dev
+```
+
+这个命令使用 `concurrently` 工具并行启动两个开发服务器。前端服务器运行在 `http://localhost:5173`，后端服务器运行在 `http://localhost:3001`。前端开发服务器支持热模块替换（HMR），修改代码后会自动刷新浏览器，无需手动刷新。
+
+如果只需要运行前端或后端，可以使用单独的命令：
+
+```bash
+npm run dev:frontend   # 仅前端
+npm run dev:backend    # 仅后端
+```
+
+前端开发服务器还配置了代理，将 `/api` 请求转发到后端服务器，解决了跨域问题。这意味着在开发时，前端代码中可以直接使用相对路径如 `/api/analyze` 来调用后端 API。
+
+## 前端开发指南
+
+### Vue 3 组件开发规范
+
+项目强制使用 `<script setup>` 语法编写 Vue 组件，这是 Vue 3 推荐的写法，相比传统的 Options API 更加简洁和直观。使用 `<script setup>` 时，组件的顶层变量和方法会自动暴露给模板，无需显式返回。Props 使用 `defineProps` 宏定义，事件使用 `defineEmits` 宏定义，响应式状态使用 `ref` 或 `reactive` 创建。
+
+组件文件应该遵循单一职责原则，每个组件只负责一个明确的功能。UI 展示组件应该专注于视觉呈现，业务逻辑应该抽取到 composables 或 API 服务中。这种分离使得代码更易于测试和维护。
+
+组件的命名采用 PascalCase 风格，如 `UserProfile.vue`、`ChatMessage.vue`、`AnalysisResult.vue`。文件名应该清晰表达组件的用途，避免使用缩写或模糊的命名。
+
+### 组合式函数（Composables）
+
+项目使用组合式函数来封装和复用组件逻辑。Composables 是使用 Vue 3 Composition API 创建的可复用函数，通常以 `use` 前缀命名，如 `useChatApi.js`、`useAnalysis.js`。这些函数封装了特定的业务逻辑和状态，可以在多个组件之间共享。
+
+Composables 应该遵循以下设计原则：保持函数的小型和专注，每个 composable 只负责一个特定的功能；使用具名的导出函数，便于 IDE 自动补全和类型推断；处理异步操作时返回 Promise 或使用回调模式；妥善处理错误情况，不要静默失败。
+
+### 样式与 Tailwind CSS
+
+项目使用 Tailwind CSS 4 作为样式框架，配合 `@tailwindcss/vite` 插件使用。Tailwind CSS 提供了大量的实用工具类，可以直接在 HTML 中组合使用，无需编写自定义 CSS。
+
+项目还使用了 `clsx` 和 `tailwind-merge` 两个工具库来处理动态类名。`clsx` 用于根据条件组合类名，`tailwind-merge` 用于合并具有相同属性的类名，确保后定义的类名优先级更高。
+
+Glassmorphism（毛玻璃）效果是项目的标志性设计风格，通过 Tailwind 的 `backdrop-blur` 和 `bg-opacity` 工具类实现。例如，一个典型的毛玻璃卡片使用以下类名组合：`glass-card`（自定义类名，定义背景和边框）、`backdrop-blur-xl`（强模糊效果）、`bg-white/5`（半透明白色背景）。
+
+### 响应式设计
+
+项目需要同时支持桌面端和移动端设备。Tailwind CSS 的响应式前缀（如 `md:`、`lg:`）用于在不同屏幕尺寸下应用不同的样式。项目的断点设置遵循标准：默认样式面向移动设备，`md:` 对应平板设备（768px 以上），`lg:` 对应桌面设备（1024px 以上），`xl:` 对应大屏设备（1280px 以上）。
+
+移动端特有的 UI 元素，如底部导航栏，使用 `hidden md:hidden` 和 `md:hidden` 类名组合来控制显示逻辑。底部导航栏在移动设备上显示，在桌面设备上隐藏（因为桌面端使用侧边栏）。
+
+### API 服务封装
+
+前端通过 API 服务文件与后端通信。所有 API 调用都封装在 `frontend/src/features/[feature]/api/` 目录下的服务文件中。这种封装使得 API 逻辑与 UI 逻辑分离，便于维护和测试。
+
+API 服务使用 `fetch` 或 `axios` 库发送 HTTP 请求。建议统一使用 `fetch` 以保持代码一致性。请求应该包含适当的错误处理，将错误信息转换为用户友好的消息或结构化的错误对象。
+
+API 服务文件的命名采用 camelCase 风格，如 `openRouterService.js`、`analysisService.js`。导出的函数应该清晰命名，如 `analyzeConversation()`、`sendChatMessage()`。
+
+## 后端开发指南
+
+### Express 5 基础
+
+后端使用 Express 5 框架，这是一个简洁灵活的 Node.js Web 应用框架。Express 的核心概念包括路由、中间件和请求处理函数。路由定义了 URL 路径与处理函数之间的映射关系，中间件是处理请求和响应的函数链，请求处理函数是最终处理业务逻辑的函数。
+
+项目的入口文件 `backend/index.js` 负责创建 Express 应用实例、配置中间件、注册路由和启动服务器。中间件的顺序很重要，因为它们按顺序执行。典型的中间件配置顺序是：Helmet 安全中间件 → CORS 跨域中间件 → Morgan 日志中间件 → JSON 解析中间件 → 路由处理 → 错误处理。
+
+### 路由设计
+
+项目的 API 路由遵循 RESTful 设计原则。已定义的端点包括：
+
+`POST /api/analyze` 端点接收对话内容，返回深度分析结果，包括潜文本、情感、权力平衡、策略建议等字段。请求体应该包含对话历史或待分析的文本。响应格式必须符合 AI API 的 JSON 对象模式要求。
+
+`POST /api/dojo/chat` 端点是社交演练场的聊天接口，接收用户消息，返回 AI 角色的回复和即时反馈。反馈包含评分、分析和改进建议，帮助用户提升社交技能。
+
+`GET /health` 端点是健康检查接口，用于负载均衡器和容器编排系统验证服务的运行状态。
+
+### 错误处理
+
+后端实现了统一的错误处理机制。所有异步操作都包裹在 try-catch 块中，捕获的异常被转换为结构化的错误响应。错误响应包含 HTTP 状态码和人类可读的错误消息，不包含敏感信息如 API 密钥或内部实现细节。
+
+HTTP 状态码的使用遵循标准规范：400 表示客户端请求错误（如参数缺失或格式错误），401 表示未授权访问，403 表示禁止访问，404 表示资源不存在，500 表示服务器内部错误。日志记录使用 Morgan 中间件，自动记录所有 HTTP 请求的详细信息，包括请求方法、URL、状态码和响应时间。
+
+### AI API 集成
+
+后端通过 OpenRouter API 调用 DeepSeek 模型进行 AI 分析。所有 AI 相关请求都通过后端代理，确保 API 密钥不会暴露给前端。请求使用 `response_format: { type: "json_object" }` 参数，确保 AI 返回有效的 JSON 格式。
+
+与 AI API 的交互遵循以下流程：验证输入参数 → 构建包含系统提示和用户消息的请求体 → 发送 POST 请求到 OpenRouter API → 解析响应并提取 JSON 数据 → 返回结构化响应给前端。系统提示定义了 AI 的角色、行为规范和输出格式要求，确保 AI 生成的内容符合项目需求。
+
+## API 集成说明
+
+### OpenRouter API 配置
+
+OpenRouter 是一个聚合多个 AI 模型服务的平台，提供统一的 API 接口访问不同提供商的模型。项目使用 DeepSeek-V3 模型作为默认模型。API 密钥需要在 OpenRouter 官网注册获取，并设置到 `.env` 文件的 `OPENROUTER_API_KEY` 变量中。
+
+API 请求的格式遵循 OpenRouter 的标准规范。请求头需要包含 `Authorization: Bearer YOUR_API_KEY`，请求体需要包含 `model` 字段指定使用的模型、`messages` 字段包含对话历史、`response_format` 字段指定响应格式。完整的中请示例可以在项目根目录的 `DEEPSEEK_API_GUIDE.md` 文件中找到。
+
+### 对话分析 API
+
+`POST /api/analyze` 接口是对话分析功能的核心。请求需要包含对话历史，格式为消息数组，每个消息包含 `role`（"user" 或 "assistant"）和 `content`（消息内容）。响应包含以下字段：`subtext`（潜文本分析）、`emotions`（检测到的情感列表）、`powerBalance`（权力关系分析）、`flags`（风险标志列表）、`strategies`（建议策略）、`analysisSummary`（综合分析摘要）。
+
+这个接口的温度参数设置为 0.7，在创造性和一致性之间取得平衡。温度值越高，输出越随机和创造性；温度值越低，输出越确定和一致。
+
+### 社交演练场 API
+
+`POST /api/dojo/chat` 接口支持社交演练场的实时对话功能。与分析接口类似，请求包含对话历史。响应包含 `reply`（AI 角色的回复）和 `feedback`（即时反馈）。反馈对象包含 `score`（评分，0-100）、`analysis`（分析文本）和 `suggestion`（改进建议）。
+
+这个接口的温度参数设置为 0.8，略高于分析接口，使对话更加自然和富有变化。AI 角色根据系统提示中定义的人格特征进行回复，模拟真实社交场景中的不同性格类型。
+
+## 移动端开发
+
+### Capacitor 集成
+
+项目使用 Capacitor 将 Vue Web 应用打包为原生 Android 应用。Capacitor 是 Ionic 团队开发的跨平台框架，提供 Web 到原生的桥接能力。与其他方案相比，Capacitor 的优势在于保持了 Web 开发的灵活性，同时提供了原生应用的体验。
+
+Capacitor 项目通过以下命令初始化：
+
+```bash
+cd frontend
+npm install @capacitor/core @capacitor/cli @capacitor/android
+npx cap init "See Insight" com.see.insight --web-dir dist
+npx cap add android
+```
+
+初始化后，每次更新 Web 代码都需要执行构建和同步操作：
+
+```bash
+npm run build
+npx cap sync
+```
+
+### Android 开发工作流
+
+开发移动端功能时的工作流程如下：首先在开发服务器上开发和测试 Vue 代码；然后构建生产版本并同步到 Android 项目；在 Android Studio 中打开项目进行测试；完成测试后，构建 APK 文件进行分发。
+
+构建调试 APK 的步骤：在 Android Studio 中连接设备或启动模拟器；点击工具栏的绿色运行按钮（▶️）安装调试 APK；查看 logcat 输出进行调试。构建正式版 APK 的步骤：选择菜单 Build → Generate Signed Bundle/APK...；选择 APK 选项；创建或选择签名密钥库；选择 release 变体；等待构建完成并在指定位置获取 APK 文件。
+
+### 移动端适配注意事项
+
+将 Web 应用打包为 Android 应用时，需要注意一些适配问题。屏幕尺寸和分辨率差异需要在 CSS 中使用响应式类名处理。触摸交互需要确保点击目标足够大（至少 44x44 像素）。输入框在移动端可能需要特殊处理，如防止自动缩放和调整软键盘弹出行为。原生导航栏的处理需要为底部固定元素留出空间。
+
+项目已经对社交演练场等页面进行了移动端适配优化，包括调整内边距、字体大小、隐藏不必要的元素等。如果发现新的适配问题，可以按照以下思路解决：检查元素是否使用 `flex-shrink-0` 防止被压缩；检查容器是否正确使用 `flex-1` 填充剩余空间；检查固定定位的元素是否正确处理安全区域。
+
+## 构建与部署
+
+### 前端构建
+
+前端生产构建使用以下命令：
+
+```bash
+npm run build
+```
+
+这个命令会调用 Vite 的构建功能，生成优化的静态文件。构建产物输出到 `frontend/dist/` 目录，包含压缩后的 JavaScript 和 CSS 文件、优化的图片资源，以及 `index.html` 入口文件。构建过程会自动处理代码分割、Tree Shaking 和资源内联等优化。
+
+构建完成后，可以预览构建结果：
+
+```bash
+npm run preview
+```
+
+预览服务器会在本地启动，模拟生产环境的静态文件服务，用于最终验证构建结果。
+
+### Docker 部署
+
+项目提供了 Docker 配置文件，支持容器化部署。Dockerfile 定义了多阶段构建过程：第一阶段使用 Node.js 镜像构建前端；第二阶段使用 Nginx 镜像作为运行环境，复制构建产物和 Nginx 配置。这种方式构建的镜像体积小、启动快、安全性高。
+
+构建和运行 Docker 容器：
+
+```bash
+docker build -t see-insight .
+docker run -d -p 8080:80 --name see-container see-insight
+```
+
+容器运行后，应用可以通过 `http://localhost:8080` 访问。Nginx 配置支持 Gzip 压缩静态资源、设置长期缓存策略、处理 SPA 路由重定向到 index.html。
+
+### Nginx 配置说明
+
+项目的 Nginx 配置（`nginx.conf`）包含以下关键设置：Gzip 压缩启用了多种资源类型的压缩，有效减少传输大小；静态资源的缓存策略设置了 1 年的长期缓存，通过文件内容哈希命名实现缓存更新；SPA 路由支持通过 `try_files` 指令将所有路径请求重定向到 `index.html`，由前端路由接管；安全头通过 `X-Frame-Options`、`X-Content-Type-Options` 等头增强安全性。
+
+## 代码规范与质量
+
+### 代码风格指南
+
+项目遵循一致的代码风格规范，以确保代码的可读性和可维护性。Vue 组件使用 `<script setup>` 语法和 Composition API。JavaScript 代码使用 camelCase 命名变量和函数，使用 PascalCase 命名组件和类，使用 UPPER_SNAKE_CASE 命名常量。
+
+导入语句按以下顺序组织：首先导入 Node.js 内置模块，然后导入第三方包，最后导入本地相对路径模块。这种顺序使得导入关系一目了然，便于理解代码的依赖关系。
+
+文件命名采用描述性的名称，使用适当的命名风格：组件文件使用 PascalCase（如 `UserProfile.vue`），JavaScript 文件使用 camelCase（如 `openRouterService.js`），配置文件使用 kebab-case（如 `vite.config.js`）。
+
+### 错误处理规范
+
+所有异步操作都必须包含适当的错误处理。使用 try-catch 块捕获异步函数中的异常，将错误信息记录到日志并返回用户友好的错误响应。错误响应不应该暴露敏感信息，如 API 密钥、文件路径或内部实现细节。
+
+输入验证应该在处理函数的开头进行。验证所有必要参数的存在和格式，拒绝不合法的请求并返回 400 状态码和错误描述。这种防御性编程实践能够及早发现错误，减少调试时间。
+
+### API 安全
+
+API 密钥和其他敏感信息必须存储在环境变量中，绝不应该硬编码在源代码中。所有包含敏感信息的文件（如 `.env`）必须添加到 `.gitignore` 中，防止提交到版本控制。
+
+AI API 调用必须通过后端代理，前端代码不能直接调用 OpenRouter API。这种架构设计确保了 API 密钥的安全，因为密钥只存在于后端服务器，不会传输到客户端。
+
+## 测试指南
+
+### 测试框架
+
+目前项目未配置测试框架，但建议在未来开发中添加测试以保证代码质量。前端可以安装 Vitest 作为测试框架，它与 Vite 深度集成，配置简单。后端可以安装 Jest 和 Supertest，Jest 是功能全面的测试框架，Supertest 用于测试 HTTP API 端点。
+
+添加测试框架后，可以使用以下命令运行测试：
+
+```bash
+npm test                       # 运行所有测试
+npm test -- --run              # Vitest 立即执行模式
+npm test --single-test <file>  # 运行单个测试文件
+```
+
+### 推荐的测试策略
+
+测试应该覆盖项目的关键功能。对话分析功能的测试应该验证各种输入格式的处理、AI 响应的解析、错误情况的处理。API 端点的测试应该验证请求验证、响应格式、状态码返回。组件的测试应该验证渲染结果、交互响应和状态更新。
+
+测试应该包含单元测试和集成测试。单元测试验证单个函数或组件的行为，集成测试验证多个组件或模块的协作。端到端测试可以模拟用户操作，验证完整的用户流程。
+
+## 开发工具与效率
+
+### VS Code 配置
+
+项目推荐使用 VS Code 作为开发编辑器。推荐的扩展包括：Vue - Official (Volar)，提供 Vue 组件的语法高亮、代码补全和类型支持；Tailwind CSS IntelliSense，提供 Tailwind CSS 类名的自动补全和预览；ESLint，实时检测代码质量问题并提供修复建议。
+
+项目根目录的 `.vscode/extensions.json` 文件列出了推荐的扩展，VS Code 会提示安装这些扩展。`.vscode/settings.json` 可以配置编辑器的行为，如格式化规则、保存时自动修复等。
+
+### Git 工作流
+
+项目使用 Git 进行版本控制。建议的工作流程是：从主分支创建功能分支；在功能分支上进行开发，定期提交有意义的提交信息；完成开发后创建 Pull Request 进行代码审查；审查通过后合并到主分支。
+
+提交信息应该清晰描述变更的内容和原因。遵循 conventional commits 规范，使用 `feat:` 表示新功能、`fix:` 表示修复 bug、`docs:` 表示文档更新、`refactor:` 表示代码重构等前缀。
+
+### 常用开发命令
+
+以下是开发过程中常用的命令总结：
+
+安装依赖：`npm run install:all`
+
+启动开发服务器：`npm run dev` 或分别使用 `npm run dev:frontend` 和 `npm run dev:backend`
+
+构建生产版本：`npm run build`
+
+同步到 Android：`cd frontend && npx cap sync`
+
+在 Android Studio 中打开：`cd frontend && npx cap open android`
+
+清理构建产物：`rm -rf frontend/dist`
+
+## 常见问题解答
+
+### API 调用失败
+
+如果遇到 API 调用失败的问题，首先检查 `.env` 文件中的 `OPENROUTER_API_KEY` 是否正确且未过期。然后检查网络连接是否能够访问 OpenRouter API。查看后端服务器的日志输出，获取详细的错误信息。常见的错误原因包括 API 密钥无效、网络超时、请求格式错误等。
+
+### 构建失败
+
+如果前端构建失败，检查 Node.js 版本是否符合要求（18.0 以上）。清理 node_modules 目录并重新安装依赖：`rm -rf frontend/node_modules && cd frontend && npm install`。查看构建输出的错误信息，定位具体的失败原因。常见的错误包括依赖版本冲突、语法错误、导入路径错误等。
+
+### 移动端显示问题
+
+如果在 Android 应用中发现显示问题，首先确认已经执行了 `npm run build && npx cap sync` 来同步最新的 Web 资源。检查 CSS 中的响应式类名是否正确应用。在 Android Studio 中查看 logcat 输出，检查是否有 JavaScript 错误。Capacitor 提供了一些原生插件来处理移动端特有的问题，如状态栏颜色、软键盘处理等。
+
+### 性能优化建议
+
+如果应用运行缓慢，可以考虑以下优化措施：使用 Chrome DevTools 的 Performance 面板分析性能瓶颈；检查是否有不必要的重新渲染，使用 Vue 的 `computed` 和 `watch` 优化状态管理；图片资源进行压缩和懒加载；构建时启用代码分割，按路由或功能模块拆分 bundle；对于复杂的计算，考虑使用 Web Worker 在后台线程执行。
+
+## 资源链接
+
+以下是开发过程中可能需要参考的官方文档和资源：
+
+Vue 3 官方文档（中文）：https://cn.vuejs.org/
+
+Vite 官方文档：https://vite.dev/
+
+Tailwind CSS 4 官方文档：https://tailwindcss.com/
+
+Express 5 官方文档：https://expressjs.com/
+
+OpenRouter API 文档：https://openrouter.ai/docs
+
+Capacitor 官方文档：https://capacitorjs.com/docs
+
+DeepSeek API 接入说明：项目根目录的 `DEEPSEEK_API_GUIDE.md` 文件
+
+AGENTS.md：项目根目录的 `AGENTS.md` 文件，为 AI 代理提供开发指导
+
+## 结语
+
+See Insight 是一个功能完整的全栈项目，涵盖了前端界面、后端服务、AI 集成、移动端打包和部署等多个方面。通过遵循本指南中的规范和流程，您可以高效地参与项目开发，产出高质量的代码。
+
+如果您在开发过程中遇到本文档未涵盖的问题，欢迎查看项目现有的代码寻找参考，或在 GitHub 上提交 Issue 寻求帮助。项目的成功离不开社区的贡献，期待您的参与！
