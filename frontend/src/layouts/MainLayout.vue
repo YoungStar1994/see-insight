@@ -3,12 +3,29 @@ import { Eye, Shield, LayoutDashboard, Menu, X, BrainCircuit } from 'lucide-vue-
 import { ref, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAppStore } from '@/stores/app';
+import ChatOverlay from '@/plugins/ChatOverlay';
 
 const router = useRouter();
 const route = useRoute();
 const appStore = useAppStore();
 
 const isMobileMenuOpen = ref(false);
+const isOverlayActive = ref(false);
+
+const toggleOverlay = async () => {
+  try {
+    if (isOverlayActive.value) {
+      await ChatOverlay.stop();
+      isOverlayActive.value = false;
+    } else {
+      await ChatOverlay.start();
+      isOverlayActive.value = true;
+    }
+  } catch (error) {
+    console.error('Failed to toggle overlay:', error);
+    alert('无法启动分析服务: ' + error.message);
+  }
+};
 
 const navigation = [
   { id: 'decoder', name: '关系透镜', icon: BrainCircuit, path: '/decoder' },
@@ -72,7 +89,16 @@ const navigateTo = (path) => {
         </button>
       </nav>
 
-      <div class="p-6 mt-auto">
+      <div class="p-6 mt-auto space-y-4">
+        <button
+          @click="toggleOverlay"
+          class="w-full py-3 rounded-xl font-bold text-sm tracking-wide transition-all duration-300 flex items-center justify-center gap-2 shadow-lg"
+          :class="isOverlayActive ? 'bg-red-500/20 text-red-400 border border-red-500/50 hover:bg-red-500/30' : 'bg-purple-600 hover:bg-purple-500 text-white shadow-purple-900/40'"
+        >
+          <component :is="isOverlayActive ? X : Eye" :size="18" />
+          {{ isOverlayActive ? '停止分析' : '开启悬浮分析' }}
+        </button>
+
         <div class="p-4 rounded-xl border border-white/5 bg-slate-900/30 text-[10px] text-slate-500 font-medium flex items-center justify-between">
           <span>SECURE PROTOCOL</span>
           <div class="flex items-center gap-1">
@@ -128,6 +154,17 @@ const navigateTo = (path) => {
           class="text-3xl font-black tracking-tighter hover:text-gradient transition-all"
         >
           {{ item.name }}
+        </button>
+
+        <div class="w-16 h-1 bg-white/10 rounded-full my-4"></div>
+
+        <button
+          @click="toggleOverlay(); isMobileMenuOpen = false"
+          class="px-8 py-4 rounded-xl font-bold text-lg tracking-wide transition-all duration-300 flex items-center gap-3 shadow-lg"
+          :class="isOverlayActive ? 'bg-red-500/20 text-red-400 border border-red-500/50' : 'bg-purple-600 text-white shadow-purple-900/40'"
+        >
+          <component :is="isOverlayActive ? X : Eye" :size="24" />
+          {{ isOverlayActive ? '停止分析' : '开启悬浮分析' }}
         </button>
       </div>
     </div>
