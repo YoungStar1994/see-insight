@@ -24,6 +24,8 @@ See Insight 是一款 AI 驱动的社交关系深度分析与演练平台，致�
 
 `frontend/src/features/` 目录是功能模块的核心区域，采用特性驱动的组织方式。每个功能模块（如 dashboard、decoder、dojo）都有自己的子目录，包含视图组件、子组件目录和 API 服务文件。这种组织方式使得相关代码保持紧密耦合，便于维护和理解。例如，`decoder/` 目录下包含 `DecoderView.vue` 视图文件、`components/` 子组件目录和 API 调用逻辑。
 
+`frontend/src/views/` 目录存放通用页面，如 `LoginView.vue`。
+
 `frontend/src/router/` 目录存放 Vue Router 路由配置，定义了应用的路由结构和导航逻辑。
 
 `frontend/src/stores/` 目录存放 Pinia 状态管理文件，包括应用状态、解码器状态和演练场状态等。
@@ -86,6 +88,18 @@ PORT=3001
 ```
 
 `OPENROUTER_API_KEY` 是调用 OpenRouter API 的密钥，需要在 OpenRouter 官网注册并获取。`PORT` 是后端服务器的监听端口，默认为 3001。请确保 `.env` 文件不会被提交到版本控制系统，因为它包含敏感信息。项目根目录的 `.gitignore` 文件已正确配置以排除此文件。
+
+### 前端环境变量配置
+
+在 `frontend` 目录下，您可以创建 `.env.development` 文件来配置开发环境：
+
+```env
+# API 基础地址（Android 开发时需改为本机局域网 IP）
+VITE_API_BASE_URL=http://localhost:9080/insight
+
+# 是否使用模拟数据（true: 使用前端 Mock，不依赖后端；false: 连接真实后端）
+VITE_USE_MOCK=true
+```
 
 ### 启动开发服务器
 
@@ -159,6 +173,15 @@ Pinia store 使用 defineStore 函数定义，支持使用 Vue 3 的 Composition
 - 路由命名使用 camelCase，与路径对应，如 `decoder`、`dojo`、`dashboard`
 
 页面组件通过 RouterView 组件渲染，布局组件（如 MainLayout）包裹 RouterView 提供统一的页面结构。
+
+### 认证与授权
+
+前端实现了完整的认证流程，包括：
+- **手机号登录**：集成图形验证码校验，防止恶意请求。
+- **第三方登录**：支持微信登录（目前为模拟）。
+- **游客模式**：允许用户以游客身份快速体验。
+
+认证状态通过 `stores/user.js` 管理，Token 持久化存储在 localStorage 中。API 请求会自动携带 Token（需在 axios 拦截器中配置）。
 
 ### API 服务封装
 
@@ -251,6 +274,19 @@ npx cap sync
 将 Web 应用打包为 Android 应用时，需要注意一些适配问题。屏幕尺寸和分辨率差异需要在 CSS 中使用响应式类名处理。触摸交互需要确保点击目标足够大（至少 44x44 像素）。输入框在移动端可能需要特殊处理，如防止自动缩放和调整软键盘弹出行为。原生导航栏的处理需要为底部固定元素留出空间。
 
 项目已经对社交演练场等页面进行了移动端适配优化，包括调整内边距、字体大小、隐藏不必要的元素等。如果发现新的适配问题，可以按照以下思路解决：检查元素是否使用 `flex-shrink-0` 防止被压缩；检查容器是否正确使用 `flex-1` 填充剩余空间；检查固定定位的元素是否正确处理安全区域。
+
+### Android 网络配置
+
+在真机或模拟器上调试时，`localhost` 指向的是 Android 设备本身，而不是您的开发电脑。因此，无法直接使用 `http://localhost:3001` 访问后端 API。
+
+**解决方案：**
+1. 获取开发电脑的局域网 IP 地址（例如 `192.168.1.100`）。
+2. 修改 `frontend/.env.development` 文件：
+   ```env
+   VITE_API_BASE_URL=http://192.168.1.100:3001/insight
+   VITE_USE_MOCK=false
+   ```
+3. 重新运行 `npm run dev`（前端服务需要监听 0.0.0.0 或指定 Host）。
 
 ## 构建与部署
 

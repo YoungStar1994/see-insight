@@ -175,7 +175,81 @@ Content-Type: application/json
 
 ---
 
-### 3. 健康检查接口
+### 3. 认证接口
+
+提供用户注册、登录及验证码服务。
+
+**基础路径**: `/api/auth`
+
+#### 3.1 获取图形验证码
+
+获取用于短信发送前的图形验证码，防止恶意刷短信。
+
+**端点**: `GET /api/auth/captcha`
+
+**响应示例**:
+```json
+{
+  "success": true,
+  "timestamp": "2024-01-21T10:00:00.000Z",
+  "data": {
+    "key": "captcha-uuid-key",
+    "image": "data:image/svg+xml;base64,..."
+  }
+}
+```
+
+#### 3.2 发送短信验证码
+
+**端点**: `POST /api/auth/send-code`
+
+**请求体**:
+```json
+{
+  "phone": "13800138000",
+  "captchaCode": "1234",
+  "captchaKey": "captcha-uuid-key"
+}
+```
+
+#### 3.3 手机号登录/注册
+
+**端点**: `POST /api/auth/login`
+
+**请求体**:
+```json
+{
+  "phone": "13800138000",
+  "code": "123456"
+}
+```
+
+**响应示例**:
+```json
+{
+  "success": true,
+  "data": {
+    "token": "jwt-token-string",
+    "user": {
+      "id": 1,
+      "name": "User 8000",
+      "avatar": "url"
+    }
+  }
+}
+```
+
+#### 3.4 微信登录
+
+**端点**: `POST /api/auth/wechat-login`
+
+#### 3.5 游客登录
+
+**端点**: `POST /api/auth/guest-login`
+
+---
+
+### 4. 健康检查接口
 
 检查服务的运行状态，用于负载均衡器和容器编排系统验证服务可用性。
 
