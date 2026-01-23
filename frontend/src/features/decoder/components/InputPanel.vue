@@ -45,7 +45,7 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
 
     <textarea
       v-model="localInput"
-      placeholder="输入社交素材，AI 将深度解码潜台词..."
+      placeholder="输入对话内容，获取改善关系的沟通指引..."
       class="w-full h-40 bg-slate-900/50 border border-white/5 rounded-2xl p-6 text-slate-200 placeholder:text-slate-600 focus:ring-2 ring-purple-500/30 transition-all resize-none"
     ></textarea>
 

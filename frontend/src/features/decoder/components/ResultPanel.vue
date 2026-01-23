@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { Sparkles, Scale, Flame, AlertTriangle, TrendingUp, HeartHandshake } from 'lucide-vue-next';
+import { Sparkles, Scale, Flame, AlertTriangle, TrendingUp, HeartHandshake, Lightbulb } from 'lucide-vue-next';
 
 const props = defineProps({
   result: Object
@@ -19,8 +19,8 @@ const getEmotionColorClass = (color) => {
 const powerStatus = computed(() => {
   if (!props.result?.powerBalance) return null;
   const { user, opponent } = props.result.powerBalance;
-  if (user > opponent) return { text: '高位', color: 'text-safe', bg: 'bg-safe/20' };
-  if (user < opponent) return { text: '低位', color: 'text-risk-high', bg: 'bg-risk-high/20' };
+  if (user > opponent) return { text: '主导', color: 'text-safe', bg: 'bg-safe/20' };
+  if (user < opponent) return { text: '配合', color: 'text-risk-high', bg: 'bg-risk-high/20' };
   return { text: '均衡', color: 'text-risk-mid', bg: 'bg-risk-mid/20' };
 });
 </script>
@@ -53,19 +53,19 @@ const powerStatus = computed(() => {
 
     <div v-if="result.powerBalance" class="glass-card p-6">
       <h3 class="text-sm font-black uppercase text-slate-500 tracking-widest mb-4 flex items-center gap-2">
-        <Scale :size="16" class="text-blue-500" /> 权力天平
+        <Scale :size="16" class="text-blue-500" /> 互动平衡
       </h3>
       <div class="flex items-center gap-6">
         <div class="flex-1 text-center">
           <div class="text-3xl font-black text-slate-200">{{ result.powerBalance.user }}</div>
-          <div class="text-xs text-slate-500 mt-1">你的位置</div>
+          <div class="text-xs text-slate-500 mt-1">你的状态</div>
         </div>
         <div :class="['px-4 py-2 rounded-xl font-black', powerStatus?.bg, powerStatus?.color]">
           {{ powerStatus?.text }}
         </div>
         <div class="flex-1 text-center">
           <div class="text-3xl font-black text-slate-200">{{ result.powerBalance.opponent }}</div>
-          <div class="text-xs text-slate-500 mt-1">对方位置</div>
+          <div class="text-xs text-slate-500 mt-1">对方状态</div>
         </div>
       </div>
       <p v-if="result.powerBalance.reason" class="text-sm text-slate-400 text-center mt-4 italic">
@@ -75,7 +75,7 @@ const powerStatus = computed(() => {
 
     <div v-if="result.flags && result.flags.length" class="glass-card p-6">
       <h3 class="text-sm font-black uppercase text-slate-500 tracking-widest mb-4 flex items-center gap-2">
-        <AlertTriangle :size="16" class="text-red-500" /> 风险雷达
+        <Lightbulb :size="16" class="text-yellow-500" /> 关注焦点
       </h3>
       <div class="flex flex-wrap gap-2">
         <span
@@ -93,20 +93,20 @@ const powerStatus = computed(() => {
 
     <div v-if="result.strategies" class="glass-card p-6">
       <h3 class="text-sm font-black uppercase text-slate-500 tracking-widest mb-4 flex items-center gap-2">
-        <TrendingUp :size="16" class="text-green-500" /> 应对策略
+        <TrendingUp :size="16" class="text-green-500" /> 建设性回应
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="p-4 bg-slate-900/50 rounded-xl border border-safe/20">
           <div class="flex items-center gap-2 mb-2">
             <HeartHandshake :size="14" class="text-safe" />
-            <span class="text-xs font-bold text-safe uppercase">温和策略</span>
+            <span class="text-xs font-bold text-safe uppercase">共情连接</span>
           </div>
           <p class="text-sm text-slate-300">{{ result.strategies.soft }}</p>
         </div>
         <div class="p-4 bg-slate-900/50 rounded-xl border border-purple-500/20">
           <div class="flex items-center gap-2 mb-2">
             <Shield :size="14" class="text-purple-400" />
-            <span class="text-xs font-bold text-purple-400 uppercase">坚定策略</span>
+            <span class="text-xs font-bold text-purple-400 uppercase">边界维护</span>
           </div>
           <p class="text-sm text-slate-300">{{ result.strategies.firm }}</p>
         </div>
@@ -115,7 +115,7 @@ const powerStatus = computed(() => {
 
     <div v-if="result.analysisSummary" class="glass-card p-6 bg-gradient-to-br from-purple-500/10 to-indigo-500/10 border-purple-500/20">
       <h3 class="text-sm font-black uppercase text-slate-500 tracking-widest mb-3 flex items-center gap-2">
-        <Sparkles :size="16" class="text-purple-400" /> 综合研判
+        <Sparkles :size="16" class="text-purple-400" /> 关系发展指引
       </h3>
       <p class="text-lg font-medium text-white leading-relaxed">
         {{ result.analysisSummary }}
@@ -125,9 +125,9 @@ const powerStatus = computed(() => {
 </template>
 
 <script>
-import { Scale, Flame, AlertTriangle, TrendingUp, HeartHandshake, Shield } from 'lucide-vue-next';
+import { Scale, Flame, AlertTriangle, TrendingUp, HeartHandshake, Shield, Lightbulb } from 'lucide-vue-next';
 
 export default {
-  components: { Scale, Flame, AlertTriangle, TrendingUp, HeartHandshake, Shield }
+  components: { Scale, Flame, AlertTriangle, TrendingUp, HeartHandshake, Shield, Lightbulb }
 };
 </script>

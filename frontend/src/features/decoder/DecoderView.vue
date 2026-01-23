@@ -73,8 +73,8 @@ const loadFromHistory = (item) => {
 };
 
 const presets = [
-  { label: 'PUA 场景', text: '"我这都是为了你好，除了我还有谁能忍受你这种脾气？"' },
-  { label: '道德绑架', text: '"你要是不帮我这个忙，我真的不知道该怎么办了，我在你心里就这么不重要吗？"' }
+  { label: '高压沟通示例', text: '"我这都是为了你好，除了我还有谁能忍受你这种脾气？"' },
+  { label: '情感施压示例', text: '"你要是不帮我这个忙，我真的不知道该怎么办了，我在你心里就这么不重要吗？"' }
 ];
 </script>
 
@@ -84,7 +84,7 @@ const presets = [
       <h2 class="text-4xl font-black text-white flex items-center gap-4">
         关系透镜 <Sparkles class="text-purple-400 w-8 h-8 animate-pulse" />
       </h2>
-      <p class="text-slate-400 text-lg">输入社交素材，AI 深度解码潜台词与情绪黑盒</p>
+      <p class="text-slate-400 text-lg">深度解读沟通信号，助力关系健康发展</p>
     </header>
 
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
