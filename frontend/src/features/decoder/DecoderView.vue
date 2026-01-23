@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Sparkles, MessageSquareQuote } from 'lucide-vue-next';
+import { Sparkles, MessageSquareQuote, AlertTriangle } from 'lucide-vue-next';
 import { analyzeApi } from '@/services/api';
 import { useDecoderStore } from '@/stores/decoder';
 import InputPanel from './components/InputPanel.vue';
@@ -97,6 +97,11 @@ const presets = [
           @startAudio="startAudioSimulation"
           @startImage="startImageSimulation"
         />
+
+        <div v-if="decoderStore.error" class="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+          <AlertTriangle :size="20" />
+          <span>{{ decoderStore.error }}</span>
+        </div>
 
         <ResultPanel :result="decoderStore.currentResult" />
       </div>
