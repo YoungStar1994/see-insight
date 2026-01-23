@@ -81,10 +81,10 @@ const presets = [
 <template>
   <div class="max-w-7xl mx-auto w-full flex flex-col gap-8 pb-20 animate-in fade-in slide-in-from-bottom-8 duration-1000">
     <header class="flex flex-col gap-3">
-      <h2 class="text-4xl font-black text-white flex items-center gap-4">
-        关系透镜 <Sparkles class="text-purple-400 w-8 h-8 animate-pulse" />
+      <h2 class="text-2xl sm:text-4xl font-black text-white flex items-center gap-2 sm:gap-4">
+        关系透镜 <Sparkles class="text-purple-400 w-6 h-6 sm:w-8 sm:h-8 animate-pulse" />
       </h2>
-      <p class="text-slate-400 text-lg">深度解读沟通信号，助力关系健康发展</p>
+      <p class="text-slate-400 text-sm sm:text-lg">深度解读沟通信号，助力关系健康发展</p>
     </header>
 
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
