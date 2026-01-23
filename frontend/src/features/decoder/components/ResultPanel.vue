@@ -40,10 +40,10 @@ const powerStatus = computed(() => {
           :key="emotion.label"
           class="flex items-center gap-3 sm:gap-4"
         >
-          <span class="w-16 sm:w-24 text-xs sm:text-sm text-slate-400 truncate">{{ emotion.label }}</span>
-          <div class="flex-1 h-2 sm:h-3 bg-slate-800 rounded-full overflow-hidden">
+          <span class="w-16 sm:w-24 text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">{{ emotion.label }}</span>
+          <div class="flex-1 h-2 sm:h-3 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
             <div
-              :class="['h-full rounded-full', getEmotionColorClass(emotion.color)]"
+              :class="['h-full rounded-full transition-all duration-1000', getEmotionColorClass(emotion.color)]"
               :style="{ width: `${emotion.value}%` }"
             ></div>
           </div>
@@ -60,18 +60,18 @@ const powerStatus = computed(() => {
       </h3>
       <div class="flex items-center justify-between gap-2 sm:gap-6">
         <div class="flex-1 text-center">
-          <div class="text-2xl sm:text-3xl font-black text-slate-200">{{ result.powerBalance.user }}</div>
+          <div class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-200">{{ result.powerBalance.user }}</div>
           <div class="text-[10px] sm:text-xs text-slate-500 mt-1">你的状态</div>
         </div>
-        <div :class="['px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-black text-sm sm:text-base whitespace-nowrap', powerStatus?.bg, powerStatus?.color]">
+        <div :class="['px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-black text-sm sm:text-base whitespace-nowrap transition-colors duration-300', powerStatus?.bg, powerStatus?.color]">
           {{ powerStatus?.text }}
         </div>
         <div class="flex-1 text-center">
-          <div class="text-2xl sm:text-3xl font-black text-slate-200">{{ result.powerBalance.opponent }}</div>
+          <div class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-200">{{ result.powerBalance.opponent }}</div>
           <div class="text-[10px] sm:text-xs text-slate-500 mt-1">对方状态</div>
         </div>
       </div>
-      <p v-if="result.powerBalance.reason" class="text-xs sm:text-sm text-slate-400 text-center mt-3 sm:mt-4 italic">
+      <p v-if="result.powerBalance.reason" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 text-center mt-3 sm:mt-4 italic">
         "{{ result.powerBalance.reason }}"
       </p>
     </div>
@@ -89,7 +89,7 @@ const powerStatus = computed(() => {
           {{ flag.type }}
         </span>
       </div>
-      <p v-if="result.flags[0]?.description" class="text-xs sm:text-sm text-slate-400 mt-2 sm:mt-3">
+      <p v-if="result.flags[0]?.description" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2 sm:mt-3">
         {{ result.flags[0].description }}
       </p>
     </div>
@@ -99,28 +99,28 @@ const powerStatus = computed(() => {
         <TrendingUp :size="16" class="text-green-500" /> 建设性回应
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-        <div class="p-3 sm:p-4 bg-slate-900/50 rounded-xl border border-safe/20">
+        <div class="p-3 sm:p-4 bg-white/50 dark:bg-slate-900/50 rounded-xl border border-safe/20 shadow-sm dark:shadow-none transition-colors duration-300">
           <div class="flex items-center gap-2 mb-2">
             <HeartHandshake :size="14" class="text-safe" />
             <span class="text-[10px] sm:text-xs font-bold text-safe uppercase">共情连接</span>
           </div>
-          <p class="text-xs sm:text-sm text-slate-300">{{ result.strategies.soft }}</p>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300">{{ result.strategies.soft }}</p>
         </div>
-        <div class="p-3 sm:p-4 bg-slate-900/50 rounded-xl border border-purple-500/20">
+        <div class="p-3 sm:p-4 bg-white/50 dark:bg-slate-900/50 rounded-xl border border-purple-500/20 shadow-sm dark:shadow-none transition-colors duration-300">
           <div class="flex items-center gap-2 mb-2">
-            <Shield :size="14" class="text-purple-400" />
-            <span class="text-[10px] sm:text-xs font-bold text-purple-400 uppercase">边界维护</span>
+            <Shield :size="14" class="text-purple-600 dark:text-purple-400" />
+            <span class="text-[10px] sm:text-xs font-bold text-purple-600 dark:text-purple-400 uppercase">边界维护</span>
           </div>
-          <p class="text-xs sm:text-sm text-slate-300">{{ result.strategies.firm }}</p>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300">{{ result.strategies.firm }}</p>
         </div>
       </div>
     </div>
 
-    <div v-if="result.analysisSummary" class="glass-card p-4 sm:p-6 bg-gradient-to-br from-purple-500/10 to-indigo-500/10 border-purple-500/20">
+    <div v-if="result.analysisSummary" class="glass-card p-4 sm:p-6 bg-gradient-to-br from-purple-500/10 to-indigo-500/10 border-purple-500/20 shadow-xl shadow-purple-900/10 dark:shadow-purple-900/30">
       <h3 class="text-xs sm:text-sm font-black uppercase text-slate-500 tracking-widest mb-2 sm:mb-3 flex items-center gap-2">
-        <Sparkles :size="16" class="text-purple-400" /> 关系发展指引
+        <Sparkles :size="16" class="text-purple-600 dark:text-purple-400" /> 关系发展指引
       </h3>
-      <p class="text-base sm:text-lg font-medium text-white leading-relaxed">
+      <p class="text-base sm:text-lg font-medium text-slate-900 dark:text-white leading-relaxed">
         {{ result.analysisSummary }}
       </p>
     </div>

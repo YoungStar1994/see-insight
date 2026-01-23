@@ -114,11 +114,11 @@ onMounted(scrollToBottom);
         >
           <!-- Message Bubble -->
           <div 
-            class="max-w-[90%] md:max-w-[80%] p-4 md:p-5 rounded-2xl relative group"
+            class="max-w-[90%] md:max-w-[80%] p-4 md:p-5 rounded-2xl relative group transition-all"
             :class="[
               msg.role === 'user' 
                 ? 'bg-gradient-to-br from-indigo-600 to-purple-700 text-white shadow-xl shadow-indigo-900/20' 
-                : 'bg-slate-900/80 border border-white/5 text-slate-200'
+                : 'bg-white/70 dark:bg-slate-900/80 border border-slate-200 dark:border-white/5 text-slate-900 dark:text-slate-200 shadow-sm backdrop-blur-md'
             ]"
           >
             <!-- Avatar/Icon -->
@@ -136,7 +136,7 @@ onMounted(scrollToBottom);
           <!-- Feedback Module (AI Assistant only) -->
           <div 
             v-if="msg.feedback" 
-            class="w-full md:w-[85%] glass-card p-4 md:p-6 bg-slate-950/40 border-slate-800/50 animate-in zoom-in-95 duration-500"
+            class="w-full md:w-[85%] glass-card p-4 md:p-6 bg-white/40 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800/50 animate-in zoom-in-95 duration-500"
           >
             <div class="flex items-center justify-between mb-3 md:mb-4 pb-3 md:pb-4 border-b border-white/5">
               <div class="flex items-center gap-2">
@@ -163,15 +163,15 @@ onMounted(scrollToBottom);
         </div>
 
         <!-- Typing Indicator -->
-        <div v-if="isTyping" class="flex gap-2 p-4 bg-slate-900/40 rounded-xl w-fit animate-pulse">
-           <div class="w-2 h-2 rounded-full bg-slate-700"></div>
-           <div class="w-2 h-2 rounded-full bg-slate-600"></div>
-           <div class="w-2 h-2 rounded-full bg-slate-700"></div>
+        <div v-if="isTyping" class="flex gap-2 p-4 bg-white/40 dark:bg-slate-900/40 backdrop-blur-md border border-slate-200 dark:border-transparent rounded-xl w-fit animate-pulse">
+           <div class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-700"></div>
+           <div class="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-600"></div>
+           <div class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-700"></div>
         </div>
       </div>
 
       <!-- Input Bar - Fixed at bottom -->
-      <div class="flex-shrink-0 p-3 md:p-6 bg-slate-950/80 border-t border-white/5 backdrop-blur-xl">
+      <div class="flex-shrink-0 p-3 md:p-6 bg-white/40 dark:bg-slate-950/80 border-t border-slate-200 dark:border-white/5 backdrop-blur-xl transition-colors">
         <!-- Error Display -->
         <div v-if="error" class="mb-3 p-3 bg-risk-high/10 border border-risk-high/20 rounded-lg flex items-center gap-2">
           <AlertCircle :size="16" class="text-risk-high" />
@@ -182,7 +182,7 @@ onMounted(scrollToBottom);
             v-model="userInput"
             type="text" 
             placeholder="输入你的回复..."
-            class="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 md:px-6 py-3 md:py-4 text-sm md:text-base text-white placeholder:text-slate-600 focus:ring-2 ring-blue-500/30 transition-all outline-none"
+            class="flex-1 bg-white/60 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-3 md:px-6 py-3 md:py-4 text-sm md:text-base text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:ring-2 ring-blue-500/30 transition-all outline-none shadow-inner dark:shadow-none"
             :disabled="isTyping"
           />
           <button 

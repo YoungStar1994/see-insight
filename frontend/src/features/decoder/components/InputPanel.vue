@@ -36,7 +36,7 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
 
 <template>
   <div class="glass-card p-4 sm:p-6 space-y-4">
-    <div class="flex p-1 bg-slate-900/50 rounded-xl border border-white/5 w-fit mx-auto sm:mx-0">
+    <div class="flex p-1 bg-slate-200/50 dark:bg-slate-900/50 backdrop-blur-md rounded-xl border border-slate-200 dark:border-white/5 w-fit mx-auto sm:mx-0 transition-colors duration-300">
       <button
         v-for="mode in inputModes"
         :key="mode.id"
@@ -45,8 +45,8 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
         :class="cn(
           'flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-all duration-300',
           activeInputMode === mode.id
-            ? 'bg-purple-500/20 text-purple-400'
-            : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
+            ? 'bg-white dark:bg-purple-500/20 text-purple-600 dark:text-purple-400 shadow-sm dark:shadow-none'
+            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-white/5'
         )"
       >
         <component :is="mode.icon" :size="16" />
@@ -58,7 +58,7 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
       v-model="localInput"
       data-testid="input-textarea"
       placeholder="输入对话内容，获取改善关系的沟通指引..."
-      class="w-full h-32 sm:h-40 bg-slate-900/50 border border-white/5 rounded-2xl p-4 sm:p-6 text-slate-200 placeholder:text-slate-600 focus:ring-2 ring-purple-500/30 transition-all resize-none text-sm sm:text-base"
+      class="w-full h-32 sm:h-40 bg-white/40 dark:bg-slate-900/50 border border-slate-200 dark:border-white/5 backdrop-blur-xl rounded-2xl p-4 sm:p-6 text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:ring-2 ring-purple-500/30 transition-all resize-none text-sm sm:text-base outline-none shadow-inner dark:shadow-none"
     ></textarea>
 
     <div class="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-0">

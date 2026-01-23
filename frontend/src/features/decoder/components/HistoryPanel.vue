@@ -40,13 +40,13 @@ const formatTime = (timestamp) => {
         v-for="item in history"
         :key="item.id"
         @click="$emit('select', item)"
-        class="w-full text-left p-3 rounded-xl bg-slate-900/50 hover:bg-slate-800/50 border border-white/5 hover:border-white/10 transition-all group"
+        class="w-full text-left p-3 rounded-xl bg-white/40 dark:bg-slate-900/50 hover:bg-white/60 dark:hover:bg-slate-800/50 border border-slate-200 dark:border-white/5 hover:border-slate-300 dark:hover:border-white/10 transition-all group backdrop-blur-md"
       >
         <div class="flex items-start justify-between gap-2">
-          <p class="text-sm text-slate-300 line-clamp-2 flex-1">
+          <p class="text-sm text-slate-700 dark:text-slate-300 line-clamp-2 flex-1">
             {{ item.preview || item.content?.substring(0, 50) }}...
           </p>
-          <span class="text-[10px] text-slate-600 whitespace-nowrap">
+          <span class="text-[10px] text-slate-400 dark:text-slate-600 whitespace-nowrap">
             {{ formatTime(item.timestamp) }}
           </span>
         </div>

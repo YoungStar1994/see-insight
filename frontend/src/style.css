@@ -28,35 +28,61 @@
   line-height: 1.5;
   font-weight: 400;
 
-  color-scheme: dark;
-  color: rgba(255, 255, 255, 0.92);
-  background-color: var(--color-slate-950);
-
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  /* Light Mode Defaults - Optimized for Readability and Vibrancy */
+  color-scheme: light;
+  --bg-page: #f1f5f9; /* slate-100 - Slightly richer base */
+  --text-primary: #0f172a; /* slate-900 */
+  --glass-surface: rgba(255, 255, 255, 0.75); /* Balanced transparency */
+  --glass-border: rgba(255, 255, 255, 0.4); /* Stronger white highlight for glass edge */
+  --bg-gradient-start: rgba(147, 51, 234, 0.12); /* More visible purple */
+  --bg-gradient-end: rgba(79, 70, 229, 0.10); /* More visible indigo */
+  --bg-gradient-center: rgba(255, 255, 255, 0.8);
+}
+
+:root.dark {
+  /* Dark Mode Overrides - Restoring Original Colors */
+  color-scheme: dark;
+  --bg-page: var(--color-slate-950);
+  --text-primary: rgba(255, 255, 255, 0.92);
+  --glass-surface: rgba(15, 23, 42, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --bg-gradient-start: rgba(147, 51, 234, 0.15);
+  --bg-gradient-end: rgba(79, 70, 229, 0.12);
+  --bg-gradient-center: rgba(15, 23, 42, 1);
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background-color: var(--color-slate-950);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
   background-image: 
-    radial-gradient(circle at 0% 0%, rgba(147, 51, 234, 0.15) 0%, transparent 40%),
-    radial-gradient(circle at 100% 100%, rgba(79, 70, 229, 0.12) 0%, transparent 40%),
-    radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 1) 0%, transparent 100%);
+    radial-gradient(circle at 0% 0%, var(--bg-gradient-start) 0%, transparent 40%),
+    radial-gradient(circle at 100% 100%, var(--bg-gradient-end) 0%, transparent 40%),
+    radial-gradient(circle at 50% 50%, var(--bg-gradient-center) 0%, transparent 100%);
   background-attachment: fixed;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* 玻璃卡片 */
 .glass-card {
-  background: var(--color-glass-surface);
+  background: var(--glass-surface);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--color-glass-border);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05); /* Softer shadow for light mode */
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+:root.dark .glass-card {
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  border: 1px solid var(--glass-border);
 }
 
 /* 渐变文本 */
