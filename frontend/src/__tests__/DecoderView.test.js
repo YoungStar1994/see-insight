@@ -57,7 +57,7 @@ describe('DecoderView.vue', () => {
 
         expect(analyzeApi.analyze).toHaveBeenCalledWith('test input');
         expect(store.addToHistory).toHaveBeenCalled();
-        // expect(store.setAnalyzing).toHaveBeenCalledWith(false); // Validating final state might be tricky with store actions if not fully stubbed or if logic is simple
+        expect(store.setAnalyzing).toHaveBeenCalledWith(false);
     });
 
     it('handles analysis error', async () => {
@@ -80,7 +80,7 @@ describe('DecoderView.vue', () => {
         await new Promise(process.nextTick);
 
         expect(store.setError).toHaveBeenCalledWith('API Failure');
-        // expect(store.setAnalyzing).toHaveBeenCalledWith(false); 
+        expect(store.setAnalyzing).toHaveBeenCalledWith(false);
     });
 
     it('clears history', async () => {
@@ -115,7 +115,9 @@ describe('DecoderView.vue', () => {
         await wrapper.findComponent(InputPanel).vm.$emit('startAudio');
 
         vi.advanceTimersByTime(3000);
+        await wrapper.vm.$nextTick();
 
+        expect(wrapper.findComponent(InputPanel).props('inputContent')).toContain('（带着哭腔）你怎么总是这么晚才回消息？');
         expect(store.setAnalyzing).toHaveBeenCalledWith(true);
         vi.useRealTimers();
     });
@@ -135,7 +137,9 @@ describe('DecoderView.vue', () => {
         await wrapper.findComponent(InputPanel).vm.$emit('startImage');
 
         vi.advanceTimersByTime(2500);
+        await wrapper.vm.$nextTick();
 
+        expect(wrapper.findComponent(InputPanel).props('inputContent')).toContain('A: 明晚一起吃个饭？');
         expect(store.setAnalyzing).toHaveBeenCalledWith(true);
         vi.useRealTimers();
     });

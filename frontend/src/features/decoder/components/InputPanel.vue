@@ -41,6 +41,7 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
         v-for="mode in inputModes"
         :key="mode.id"
         @click="$emit('update:activeInputMode', mode.id)"
+        :data-testid="`mode-btn-${mode.id}`"
         :class="cn(
           'flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-all duration-300',
           activeInputMode === mode.id
@@ -55,6 +56,7 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
 
     <textarea
       v-model="localInput"
+      data-testid="input-textarea"
       placeholder="输入对话内容，获取改善关系的沟通指引..."
       class="w-full h-32 sm:h-40 bg-slate-900/50 border border-white/5 rounded-2xl p-4 sm:p-6 text-slate-200 placeholder:text-slate-600 focus:ring-2 ring-purple-500/30 transition-all resize-none text-sm sm:text-base"
     ></textarea>
@@ -69,6 +71,7 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
           v-if="activeInputMode === 'audio'"
           @click="$emit('startAudio')"
           :disabled="isAnalyzing"
+          data-testid="action-btn-audio"
           class="flex-1 sm:flex-none px-4 sm:px-6 py-2 sm:py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all active:scale-95 disabled:opacity-50 flex justify-center"
         >
           <Mic :size="20" :class="{ 'animate-pulse': isAnalyzing }" />
@@ -77,6 +80,7 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
           v-if="activeInputMode === 'image'"
           @click="$emit('startImage')"
           :disabled="isAnalyzing"
+          data-testid="action-btn-image"
           class="flex-1 sm:flex-none px-4 sm:px-6 py-2 sm:py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all active:scale-95 disabled:opacity-50 flex justify-center"
         >
           <ImageIcon :size="20" :class="{ 'animate-pulse': isAnalyzing }" />
@@ -84,6 +88,7 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
         <button
           @click="$emit('analyze')"
           :disabled="!canSubmit || isAnalyzing"
+          data-testid="analyze-btn"
           class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 sm:px-8 py-2 sm:py-3 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl text-white font-black shadow-lg shadow-purple-900/30 hover:shadow-purple-900/50 transition-all active:scale-95 disabled:opacity-50 disabled:grayscale whitespace-nowrap"
         >
           <Loader2 v-if="isAnalyzing" :size="20" class="animate-spin" />
