@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { Type, Mic, Image as ImageIcon, Send, Loader2, Sparkles } from 'lucide-vue-next';
+import { cn } from '@/utils/cn';
 
 const props = defineProps({
   inputContent: String,
@@ -31,12 +32,12 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
         v-for="mode in inputModes"
         :key="mode.id"
         @click="$emit('update:activeInputMode', mode.id)"
-        :class="[
+        :class="cn(
           'flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-all duration-300',
           activeInputMode === mode.id
             ? 'bg-purple-500/20 text-purple-400'
             : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
-        ]"
+        )"
       >
         <component :is="mode.icon" :size="16" />
         <span class="text-xs sm:text-sm font-medium">{{ mode.label }}</span>
