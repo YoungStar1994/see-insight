@@ -3,7 +3,10 @@ import { computed } from 'vue';
 import { Sparkles, Scale, Flame, AlertTriangle, TrendingUp, HeartHandshake, Lightbulb } from 'lucide-vue-next';
 
 const props = defineProps({
-  result: Object
+  result: {
+    type: Object,
+    default: null
+  }
 });
 
 const getEmotionColorClass = (color) => {

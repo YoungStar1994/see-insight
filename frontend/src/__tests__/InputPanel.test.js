@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { createTestingPinia } from '@pinia/testing';
 import InputPanel from '../features/decoder/components/InputPanel.vue';
@@ -12,7 +12,9 @@ describe('InputPanel.vue', () => {
         activeInputMode: 'text'
       },
       global: {
-        plugins: [createTestingPinia()]
+        plugins: [createTestingPinia({
+          createSpy: vi.fn,
+        })]
       }
     });
     expect(wrapper.text()).toContain('文字');
@@ -26,10 +28,12 @@ describe('InputPanel.vue', () => {
         activeInputMode: 'text'
       },
       global: {
-        plugins: [createTestingPinia()]
+        plugins: [createTestingPinia({
+          createSpy: vi.fn,
+        })]
       }
     });
-    
+
     await wrapper.find('textarea').setValue('test message');
     expect(wrapper.emitted()['update:inputContent'][0]).toEqual(['test message']);
   });
@@ -42,11 +46,14 @@ describe('InputPanel.vue', () => {
         activeInputMode: 'text'
       },
       global: {
-        plugins: [createTestingPinia()]
+        plugins: [createTestingPinia({
+          createSpy: vi.fn,
+        })]
       }
     });
-    
-    const button = wrapper.find('button[type="submit"]');
+
+    const buttons = wrapper.findAll('button');
+    const button = buttons[buttons.length - 1]; // The 'Analyze' button constitutes the last button
     expect(button.attributes('disabled')).toBeDefined();
   });
 });

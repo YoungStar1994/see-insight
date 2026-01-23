@@ -4,9 +4,18 @@ import { Type, Mic, Image as ImageIcon, Send, Loader2, Sparkles } from 'lucide-v
 import { cn } from '@/utils/cn';
 
 const props = defineProps({
-  inputContent: String,
-  isAnalyzing: Boolean,
-  activeInputMode: String
+  inputContent: {
+    type: String,
+    default: ''
+  },
+  isAnalyzing: {
+    type: Boolean,
+    default: false
+  },
+  activeInputMode: {
+    type: String,
+    default: 'text'
+  }
 });
 
 const emit = defineEmits(['update:inputContent', 'analyze', 'startAudio', 'startImage']);

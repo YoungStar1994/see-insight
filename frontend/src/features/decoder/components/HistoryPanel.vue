@@ -2,7 +2,10 @@
 import { Trash2, History } from 'lucide-vue-next';
 
 const props = defineProps({
-  history: Array
+  history: {
+    type: Array,
+    default: () => []
+  }
 });
 
 const emit = defineEmits(['clear', 'select']);
