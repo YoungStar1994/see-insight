@@ -24,7 +24,7 @@ npm run install:all
 ```bash
 npm run dev                    # Run both frontend and backend
 npm run dev:frontend           # Frontend only: http://localhost:5173
-npm run dev:backend            # Backend only: http://localhost:3001
+npm run dev:backend            # Backend only: http://localhost:9080
 ```
 
 ### Production Build
@@ -140,7 +140,7 @@ All AI responses must use JSON object mode:
 }
 ```
 
-Required response structure for `/api/analyze`:
+Required response structure for `/insight/analyze`:
 ```json
 {
   "subtext": "string",
@@ -152,7 +152,7 @@ Required response structure for `/api/analyze`:
 }
 ```
 
-Required response structure for `/api/dojo/chat`:
+Required response structure for `/insight/dojo/chat`:
 ```json
 {
   "reply": "string",
@@ -243,9 +243,9 @@ backend/
 
 | Method | Endpoint | Description | Temperature |
 |--------|----------|-------------|-------------|
-| POST | /api/analyze | Conversation analysis | 0.7 |
-| POST | /api/dojo/chat | Practice ground chat | 0.8 |
-| GET | /health | Health check | N/A |
+| POST | /insight/analyze | Conversation analysis | 0.7 |
+| POST | /insight/dojo/chat | Practice ground chat | 0.8 |
+| GET | /insight/health | Health check | N/A |
 
 完整的 API 文档请参阅 [API_DOCUMENTATION.md](../API_DOCUMENTATION.md)。
 
@@ -255,7 +255,7 @@ Create `.env` file in root directory:
 
 ```env
 OPENROUTER_API_KEY=your_api_key_here
-PORT=3001
+PORT=9080
 ```
 
 ## VS Code Extensions

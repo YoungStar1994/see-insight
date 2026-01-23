@@ -91,7 +91,7 @@ cd see-insight
 在根目录下创建 `.env` 文件：
 ```env
 OPENROUTER_API_KEY=你的API密钥
-PORT=3001
+PORT=9080
 NODE_ENV=development
 ```
 
