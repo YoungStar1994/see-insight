@@ -23,7 +23,7 @@ const routes = [
   {
     path: '/login',
     name: 'login',
-    component: () => import('@/views/LoginView.vue'),
+    component: () => import('@/features/auth/LoginView.vue'),
     meta: { hideLayout: true }
   },
   {
