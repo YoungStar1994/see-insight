@@ -4,55 +4,30 @@ import { useRouter } from 'vue-router';
 import { authService } from '../services/auth';
 import { useUserStore } from '../stores/user';
 import { useToast } from '../composables/useToast';
+import { useCountdown } from '../composables/useCountdown';
+import { useCaptcha } from '../composables/useCaptcha';
 
 const router = useRouter();
 const userStore = useUserStore();
+const { success, error: toastError } = useToast();
+const { countdown, startCountdown } = useCountdown();
+const { captchaCode, captchaImage, captchaKey, refreshCaptcha } = useCaptcha();
 
 const phone = ref('');
 const code = ref('');
 const agree = ref(false);
 const loading = ref(false);
-const countdown = ref(0);
-let timer = null;
 
 const isValidPhone = computed(() => {
   return /^1[3-9]\d{9}$/.test(phone.value);
 });
 
-const startCountdown = () => {
-  countdown.value = 60;
-  timer = setInterval(() => {
-    countdown.value--;
-    if (countdown.value <= 0) {
-      clearInterval(timer);
-    }
-  }, 1000);
-};
-
-const captchaCode = ref('');
-const captchaImage = ref('');
-const captchaKey = ref('');
-
 // Fetch captcha when phone becomes valid
-
 watch(isValidPhone, (newVal) => {
     if (newVal) {
         refreshCaptcha();
     }
 });
-
-const refreshCaptcha = async () => {
-    try {
-        const res = await authService.getCaptcha();
-        captchaImage.value = res.data.image;
-        captchaKey.value = res.data.key;
-        captchaCode.value = ''; // clear input on refresh
-    } catch (error) {
-        console.error('Failed to fetch captcha', error);
-    }
-};
-
-const { success, error: toastError } = useToast();
 
 const handleSendCode = async () => {
   if (!isValidPhone.value) return;
