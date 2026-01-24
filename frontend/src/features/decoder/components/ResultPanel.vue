@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { Sparkles, Scale, Flame, AlertTriangle, TrendingUp, HeartHandshake, Lightbulb } from 'lucide-vue-next';
+import { Sparkles, Scale, Flame, AlertTriangle, TrendingUp, HeartHandshake, Lightbulb, Shield } from 'lucide-vue-next';
 
 const props = defineProps({
   result: {
@@ -127,10 +127,4 @@ const powerStatus = computed(() => {
   </div>
 </template>
 
-<script>
-import { Scale, Flame, AlertTriangle, TrendingUp, HeartHandshake, Shield, Lightbulb } from 'lucide-vue-next';
 
-export default {
-  components: { Scale, Flame, AlertTriangle, TrendingUp, HeartHandshake, Shield, Lightbulb }
-};
-</script>

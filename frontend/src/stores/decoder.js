@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 
 export const useDecoderStore = defineStore('decoder', () => {
   const history = ref(JSON.parse(localStorage.getItem('see_insight_history') || '[]'));
@@ -7,9 +7,9 @@ export const useDecoderStore = defineStore('decoder', () => {
   const isAnalyzing = ref(false);
   const error = ref(null);
 
-  watch(history, (val) => {
-    localStorage.setItem('see_insight_history', JSON.stringify(val));
-  }, { deep: true });
+  const syncToLocalStorage = () => {
+    localStorage.setItem('see_insight_history', JSON.stringify(history.value));
+  };
 
   const addToHistory = (result) => {
     const item = {
@@ -20,11 +20,13 @@ export const useDecoderStore = defineStore('decoder', () => {
     };
     history.value.unshift(item);
     currentResult.value = result;
+    syncToLocalStorage();
   };
 
   const clearHistory = () => {
     history.value = [];
     currentResult.value = null;
+    syncToLocalStorage();
   };
 
   const setAnalyzing = (value) => {

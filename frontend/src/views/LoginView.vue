@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { authService } from '../services/auth';
 import { useUserStore } from '../stores/user';
+import { useToast } from '../composables/useToast';
 
 const router = useRouter();
 const userStore = useUserStore();
@@ -51,26 +52,29 @@ const refreshCaptcha = async () => {
     }
 };
 
+const { success, error: toastError } = useToast();
+
 const handleSendCode = async () => {
   if (!isValidPhone.value) return;
   if (countdown.value > 0) return;
   if (!captchaCode.value) {
-      alert('请输入图形验证码');
+      toastError('请输入图形验证码');
       return;
   }
   
   try {
     await authService.sendCode(phone.value, captchaCode.value, captchaKey.value);
+    success('验证码已发送');
     startCountdown();
   } catch (error) {
-    alert(error.message);
+    toastError(error.message);
     refreshCaptcha(); // refresh on error
   }
 };
 
 const handleLogin = async () => {
   if (!agree.value) {
-    alert('请阅读并同意服务协议和隐私政策');
+    toastError('请阅读并同意服务协议和隐私政策');
     return;
   }
   
@@ -78,9 +82,10 @@ const handleLogin = async () => {
   try {
     const res = await authService.login(phone.value, code.value);
     userStore.setUser(res.data.user, res.data.token);
+    success('登录成功');
     router.push('/');
   } catch (error) {
-    alert(error.message || '登录失败');
+    toastError(error.message || '登录失败');
   } finally {
     loading.value = false;
   }
@@ -88,16 +93,17 @@ const handleLogin = async () => {
 
 const handleWechatLogin = async () => {
     if (!agree.value) {
-        alert('请阅读并同意服务协议和隐私政策');
+        toastError('请阅读并同意服务协议和隐私政策');
         return;
     }
     loading.value = true;
     try {
         const res = await authService.wechatLogin();
         userStore.setUser(res.data.user, res.data.token);
+        success('登录成功');
         router.push('/');
     } catch (error) {
-         alert('微信登录失败');
+         toastError('微信登录失败');
     } finally {
         loading.value = false;
     }
@@ -105,16 +111,17 @@ const handleWechatLogin = async () => {
 
 const handleGuestLogin = async () => {
     if (!agree.value) {
-        alert('请阅读并同意服务协议和隐私政策');
+        toastError('请阅读并同意服务协议和隐私政策');
         return;
     }
     loading.value = true;
     try {
         const res = await authService.guestLogin();
         userStore.setUser(res.data.user, res.data.token);
+        success('登录成功');
         router.push('/');
     } catch (error) {
-        alert('游客登录失败');
+        toastError('游客登录失败');
     } finally {
         loading.value = false;
     }

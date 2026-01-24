@@ -45,8 +45,11 @@ axiosInstance.interceptors.response.use(
         // You could also add a global toast notification here if you have a toast service
         console.error('API Error:', message);
 
-        // Reject with a standardized error object or message
-        return Promise.reject(new Error(message));
+        // Reject with a standardized error object that includes the message and original response
+        const enhancedError = new Error(message);
+        enhancedError.originalError = error;
+        enhancedError.status = error.response ? error.response.status : null;
+        return Promise.reject(enhancedError);
     }
 );
 

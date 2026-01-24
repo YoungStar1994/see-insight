@@ -40,7 +40,7 @@ const insights = [
           </span>
         </div>
         <div>
-           <div class="text-3xl font-black mb-1 tracking-tighter">{{ stat.value }}</div>
+           <div class="text-3xl font-black mb-1 tracking-tighter text-[var(--text-primary)]">{{ stat.value }}</div>
            <span class="text-xs font-bold text-slate-500 uppercase tracking-widest">{{ stat.label }}</span>
         </div>
         <!-- Decorative background icon -->
@@ -55,7 +55,7 @@ const insights = [
             <div class="flex items-center justify-between">
                <div class="flex items-center gap-3">
                   <TrendingUp class="text-blue-500" />
-                  <h3 class="text-xl font-black">社交成长曲线 (30 Day)</h3>
+                  <h3 class="text-xl font-black text-[var(--text-primary)]">社交成长曲线 (30 Day)</h3>
                </div>
                <div class="flex gap-2">
                   <div class="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 uppercase">
@@ -100,7 +100,7 @@ const insights = [
                </svg>
                
                <!-- X Axis Labels -->
-               <div class="flex justify-between px-2 mt-4 text-[10px] font-bold text-slate-700 uppercase tracking-widest font-mono">
+               <div class="flex justify-between px-2 mt-4 text-[10px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-widest font-mono">
                   <span>Week 1</span>
                   <span>Week 2</span>
                   <span>Week 3</span>
@@ -115,14 +115,14 @@ const insights = [
          <div class="glass-card p-8 flex-1 flex flex-col gap-8">
             <div class="flex items-center gap-3">
                <Brain class="text-pink-500" />
-               <h3 class="text-xl font-black">识别模式分布</h3>
+               <h3 class="text-xl font-black text-[var(--text-primary)]">识别模式分布</h3>
             </div>
             
             <div class="space-y-6 flex-1 flex flex-col justify-center">
                <div v-for="insight in insights" :key="insight.label">
                   <div class="flex justify-between text-xs font-bold mb-2">
                      <span class="text-slate-500 dark:text-slate-400">{{ insight.label }}</span>
-                     <span>{{ insight.percentage }}%</span>
+                     <span class="text-[var(--text-primary)]">{{ insight.percentage }}%</span>
                   </div>
                   <div class="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden">
                      <div 
@@ -139,7 +139,7 @@ const insights = [
                   <Heart class="text-purple-400" :size="20" />
                </div>
                <div>
-                  <h4 class="text-xs font-black uppercase tracking-tighter">AI 总结</h4>
+                  <h4 class="text-xs font-black uppercase tracking-tighter text-[var(--text-primary)]">AI 总结</h4>
                   <p class="text-[10px] text-slate-600 dark:text-slate-500 mt-0.5">你的防线正在建立，越来越能识别间接的操纵手段。</p>
                </div>
             </div>

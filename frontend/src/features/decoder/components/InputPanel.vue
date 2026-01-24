@@ -3,27 +3,16 @@ import { ref, computed } from 'vue';
 import { Type, Mic, Image as ImageIcon, Send, Loader2, Sparkles } from 'lucide-vue-next';
 import { cn } from '@/utils/cn';
 
-const props = defineProps({
-  inputContent: {
-    type: String,
-    default: ''
-  },
+const inputContent = defineModel('inputContent', { default: '' });
+const activeInputMode = defineModel('activeInputMode', { default: 'text' });
+defineProps({
   isAnalyzing: {
     type: Boolean,
     default: false
-  },
-  activeInputMode: {
-    type: String,
-    default: 'text'
   }
 });
 
-const emit = defineEmits(['update:inputContent', 'analyze', 'startAudio', 'startImage']);
-
-const localInput = computed({
-  get: () => props.inputContent,
-  set: (val) => emit('update:inputContent', val)
-});
+const emit = defineEmits(['analyze', 'startAudio', 'startImage']);
 
 const inputModes = [
   { id: 'text', icon: Type, label: '文字' },
@@ -31,7 +20,7 @@ const inputModes = [
   { id: 'image', icon: ImageIcon, label: '图片' }
 ];
 
-const canSubmit = computed(() => localInput.value && localInput.value.trim());
+const canSubmit = computed(() => inputContent.value && inputContent.value.trim());
 </script>
 
 <template>
@@ -40,7 +29,7 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
       <button
         v-for="mode in inputModes"
         :key="mode.id"
-        @click="$emit('update:activeInputMode', mode.id)"
+        @click="activeInputMode = mode.id"
         :data-testid="`mode-btn-${mode.id}`"
         :class="cn(
           'flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-all duration-300',
@@ -55,7 +44,7 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
     </div>
 
     <textarea
-      v-model="localInput"
+      v-model="inputContent"
       data-testid="input-textarea"
       placeholder="输入对话内容，获取改善关系的沟通指引..."
       class="w-full h-32 sm:h-40 bg-[var(--glass-input-bg)] border border-white/40 dark:border-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-6 text-[var(--text-primary)] placeholder:text-slate-400 dark:placeholder:text-white/40 focus:ring-2 ring-purple-500/20 transition-all resize-none text-sm sm:text-base outline-none shadow-sm dark:shadow-none"
