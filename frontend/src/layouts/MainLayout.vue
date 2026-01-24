@@ -1,15 +1,18 @@
 <script setup>
-import { Eye, Shield, LayoutDashboard, Menu, X, BrainCircuit, Settings } from 'lucide-vue-next';
+import { Eye, Shield, LayoutDashboard, BrainCircuit, Settings } from 'lucide-vue-next';
 import { ref, computed, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAppStore } from '@/stores/app';
+import { useUserStore } from '@/stores/user';
 import SettingsModal from '@/components/SettingsModal.vue';
+import { User } from 'lucide-vue-next';
 
 const router = useRouter();
 const route = useRoute();
 const appStore = useAppStore();
+const userStore = useUserStore();
 
-const isMobileMenuOpen = ref(false);
+
 const isSettingsOpen = ref(false);
 
 const navigation = [
@@ -40,7 +43,7 @@ watch(
 const navigateTo = (path) => {
   // Navigation will trigger the watcher above to update the store
   router.push(path);
-  isMobileMenuOpen.value = false;
+
 };
 </script>
 
@@ -89,6 +92,26 @@ const navigateTo = (path) => {
       </nav>
 
       <div class="p-6 mt-auto space-y-4">
+        <!-- User Profile -->
+         <button 
+           v-if="userStore.isAuthenticated"
+           @click="navigateTo('/profile')"
+           class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-white/5 transition-all"
+         >
+            <div class="w-5 h-5 rounded-full bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center text-[10px] text-white font-bold shadow-lg">
+                {{ userStore.user?.nickname?.[0]?.toUpperCase() || 'U' }}
+            </div>
+            <span class="font-medium text-sm truncate flex-1 text-left">{{ userStore.user?.nickname || '用户' }}</span>
+         </button>
+         <button 
+           v-else
+           @click="navigateTo('/login')"
+           class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-white/5 transition-all"
+         >
+            <User :size="20" />
+            <span class="font-medium text-sm">登录 / 注册</span>
+         </button>
+
          <button 
            @click="isSettingsOpen = true"
            class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-white/5 transition-all"
@@ -114,13 +137,13 @@ const navigateTo = (path) => {
          <h1 class="text-xl font-black text-gradient tracking-tighter">洞察者</h1>
       </div>
       <div class="flex items-center gap-2">
+        <button @click="userStore.isAuthenticated ? navigateTo('/profile') : navigateTo('/login')" class="p-2.5 glass-card rounded-xl text-slate-600 dark:text-slate-300 active:scale-95 transition-all">
+          <User :size="20" />
+        </button>
         <button @click="isSettingsOpen = true" class="p-2.5 glass-card rounded-xl text-slate-600 dark:text-slate-300 active:scale-95 transition-all">
           <Settings :size="20" />
         </button>
-        <button @click="isMobileMenuOpen = !isMobileMenuOpen" class="p-2.5 glass-card rounded-xl text-slate-600 dark:text-slate-300 active:scale-95 transition-all">
-          <Menu v-if="!isMobileMenuOpen" />
-          <X v-else />
-        </button>
+
       </div>
     </header>
 
@@ -147,19 +170,7 @@ const navigateTo = (path) => {
       </button>
     </nav>
 
-    <!-- Mobile Menu Overlay -->
-    <div v-show="isMobileMenuOpen" class="md:hidden fixed inset-0 bg-slate-50/95 dark:bg-slate-950/80 backdrop-blur-xl z-40 animate-fade-in">
-      <div class="flex flex-col items-center justify-center h-full gap-8">
-        <button
-          v-for="item in navigation"
-          :key="item.id"
-          @click="navigateTo(item.path)"
-          class="text-3xl font-black tracking-tighter hover:text-gradient transition-all text-slate-900 dark:text-slate-100"
-        >
-          {{ item.name }}
-        </button>
-      </div>
-    </div>
+    <!-- Mobile Menu Overlay Removed -->
 
     <SettingsModal :isOpen="isSettingsOpen" @close="isSettingsOpen = false" />
   </div>

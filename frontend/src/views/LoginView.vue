@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { authService } from '../services/auth';
 import { useUserStore } from '../stores/user';
@@ -34,7 +34,7 @@ const captchaImage = ref('');
 const captchaKey = ref('');
 
 // Fetch captcha when phone becomes valid
-import { watch } from 'vue';
+
 watch(isValidPhone, (newVal) => {
     if (newVal) {
         refreshCaptcha();
@@ -129,10 +129,10 @@ const handleGuestLogin = async () => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white flex flex-col justify-center items-center p-4 transition-colors duration-300">
+  <div class="min-h-screen flex flex-col justify-center items-center p-4 transition-colors duration-300">
     <div class="w-full max-w-md space-y-8">
       <div class="text-center">
-        <h2 class="mt-6 text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 font-sans tracking-wide">
+        <h2 class="mt-6 text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-indigo-600 font-sans tracking-wide">
           Insight
         </h2>
         <p class="mt-2 text-sm text-slate-500 dark:text-gray-400">
@@ -140,7 +140,7 @@ const handleGuestLogin = async () => {
         </p>
       </div>
       
-      <div class="mt-8 space-y-6 bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-xl border border-slate-200 dark:border-gray-700 transition-colors duration-300">
+      <div class="mt-8 space-y-6 glass-card p-8 rounded-2xl shadow-xl transition-colors duration-300">
         <div class="space-y-4">
           <div>
             <label for="phone" class="sr-only">手机号</label>
@@ -149,7 +149,7 @@ const handleGuestLogin = async () => {
               v-model="phone"
               type="tel"
               placeholder="请输入手机号"
-              class="appearance-none rounded-lg relative block w-full px-4 py-3 border border-slate-200 dark:border-gray-600 placeholder-slate-400 dark:placeholder-gray-500 text-slate-900 dark:text-white bg-white/40 dark:bg-gray-700 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm transition-colors duration-200 shadow-inner dark:shadow-none"
+              class="appearance-none rounded-lg relative block w-full px-4 py-3 border border-slate-200 dark:border-white/10 placeholder-slate-400 dark:placeholder-slate-500 text-slate-900 dark:text-white bg-white/50 dark:bg-white/5 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 focus:z-10 sm:text-sm transition-colors duration-200 shadow-inner dark:shadow-none"
             />
           </div>
           <div class="flex gap-2">
@@ -158,12 +158,12 @@ const handleGuestLogin = async () => {
               v-model="code"
               type="text"
               placeholder="验证码"
-              class="appearance-none rounded-lg relative block w-full px-4 py-3 border border-slate-200 dark:border-gray-600 placeholder-slate-400 dark:placeholder-gray-500 text-slate-900 dark:text-white bg-white/40 dark:bg-gray-700 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm transition-colors duration-200 shadow-inner dark:shadow-none"
+              class="appearance-none rounded-lg relative block w-full px-4 py-3 border border-slate-200 dark:border-white/10 placeholder-slate-400 dark:placeholder-slate-500 text-slate-900 dark:text-white bg-white/50 dark:bg-white/5 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 focus:z-10 sm:text-sm transition-colors duration-200 shadow-inner dark:shadow-none"
             />
             <button
               @click="handleSendCode"
               :disabled="!isValidPhone || !captchaCode || countdown > 0"
-              class="w-32 flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+               class="w-32 flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
             >
               {{ countdown > 0 ? `${countdown}s` : '获取验证码' }}
             </button>
@@ -176,10 +176,10 @@ const handleGuestLogin = async () => {
               v-model="captchaCode"
               type="text"
               placeholder="图形验证码"
-              class="appearance-none rounded-lg relative block w-full px-4 py-3 border border-slate-200 dark:border-gray-600 placeholder-slate-400 dark:placeholder-gray-500 text-slate-900 dark:text-white bg-white/40 dark:bg-gray-700 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm transition-colors duration-200 shadow-inner dark:shadow-none"
+              class="appearance-none rounded-lg relative block w-full px-4 py-3 border border-slate-200 dark:border-white/10 placeholder-slate-400 dark:placeholder-slate-500 text-slate-900 dark:text-white bg-white/50 dark:bg-white/5 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 focus:z-10 sm:text-sm transition-colors duration-200 shadow-inner dark:shadow-none"
             />
             <div 
-                class="w-32 h-[46px] bg-white/40 dark:bg-gray-600 backdrop-blur-md rounded-lg flex items-center justify-center cursor-pointer overflow-hidden border border-slate-200 dark:border-gray-500 shadow-sm transition-colors"
+                class="w-32 h-[46px] bg-white/50 dark:bg-white/5 backdrop-blur-md rounded-lg flex items-center justify-center cursor-pointer overflow-hidden border border-slate-200 dark:border-white/10 shadow-sm transition-colors"
                 @click="refreshCaptcha"
                 title="点击刷新"
             >
@@ -194,10 +194,10 @@ const handleGuestLogin = async () => {
             id="agreement"
             v-model="agree"
             type="checkbox"
-            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-slate-300 dark:border-gray-600 rounded bg-slate-50 dark:bg-gray-700"
+            class="h-4 w-4 text-purple-600 focus:ring-purple-500 border-slate-300 dark:border-gray-600 rounded bg-slate-50 dark:bg-gray-700"
           />
           <label for="agreement" class="ml-2 block text-sm text-slate-500 dark:text-gray-400">
-            我看阅读并同意 <a href="#" class="text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300">服务协议</a> 和 <a href="#" class="text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300">隐私政策</a>
+            我看阅读并同意 <a href="#" class="text-purple-600 dark:text-purple-400 hover:text-purple-500 dark:hover:text-purple-300">服务协议</a> 和 <a href="#" class="text-purple-600 dark:text-purple-400 hover:text-purple-500 dark:hover:text-purple-300">隐私政策</a>
           </label>
         </div>
         </div>
@@ -206,7 +206,7 @@ const handleGuestLogin = async () => {
           <button
             @click="handleLogin"
             :disabled="loading"
-            class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200 shadow-lg hover:shadow-blue-500/30"
+            class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-all duration-200 shadow-lg hover:shadow-purple-500/30"
           >
             <span v-if="loading" class="animate-pulse">登录中...</span>
             <span v-else>登录 / 注册</span>
@@ -215,17 +215,17 @@ const handleGuestLogin = async () => {
 
         <div class="relative">
           <div class="absolute inset-0 flex items-center">
-            <div class="w-full border-t border-slate-200 dark:border-gray-600"></div>
+            <div class="w-full border-t border-slate-200 dark:border-white/10"></div>
           </div>
           <div class="relative flex justify-center text-sm">
-            <span class="px-2 bg-white dark:bg-gray-800 text-slate-500 dark:text-gray-400 transition-colors duration-300">其他登录方式</span>
+            <span class="px-2 bg-transparent text-slate-500 dark:text-slate-400 transition-colors duration-300">其他登录方式</span>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <button
             @click="handleWechatLogin"
-            class="w-full inline-flex justify-center py-2 px-4 border border-slate-200 dark:border-gray-600 rounded-lg shadow-sm bg-white dark:bg-gray-700 text-sm font-medium text-slate-700 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors duration-200"
+            class="w-full inline-flex justify-center py-2 px-4 border border-slate-200 dark:border-white/10 rounded-lg shadow-sm bg-white/50 dark:bg-white/5 text-sm font-medium text-slate-700 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors duration-200"
           >
            <span class="mr-2 text-green-600 dark:text-green-500">
              <!-- WeChat Icon -->
@@ -235,7 +235,7 @@ const handleGuestLogin = async () => {
           </button>
           <button
             @click="handleGuestLogin"
-            class="w-full inline-flex justify-center py-2 px-4 border border-slate-200 dark:border-gray-600 rounded-lg shadow-sm bg-white dark:bg-gray-700 text-sm font-medium text-slate-700 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors duration-200"
+            class="w-full inline-flex justify-center py-2 px-4 border border-slate-200 dark:border-white/10 rounded-lg shadow-sm bg-white/50 dark:bg-white/5 text-sm font-medium text-slate-700 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors duration-200"
           >
             游客登录
           </button>

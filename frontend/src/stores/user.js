@@ -2,7 +2,17 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
 export const useUserStore = defineStore('user', () => {
-    const user = ref(null);
+    const getUserFromStorage = () => {
+        try {
+            const stored = localStorage.getItem('user');
+            return stored ? JSON.parse(stored) : null;
+        } catch (e) {
+            localStorage.removeItem('user');
+            return null;
+        }
+    };
+
+    const user = ref(getUserFromStorage());
     const token = ref(localStorage.getItem('token') || null);
     const isAuthenticated = ref(!!localStorage.getItem('token'));
 
@@ -11,7 +21,7 @@ export const useUserStore = defineStore('user', () => {
         token.value = authToken;
         isAuthenticated.value = true;
         localStorage.setItem('token', authToken);
-        // 实际项目中可能还需要保存用户信息到 localStorage
+        localStorage.setItem('user', JSON.stringify(userData));
     }
 
     function logout() {
@@ -19,6 +29,7 @@ export const useUserStore = defineStore('user', () => {
         token.value = null;
         isAuthenticated.value = false;
         localStorage.removeItem('token');
+        localStorage.removeItem('user');
     }
 
     return {
