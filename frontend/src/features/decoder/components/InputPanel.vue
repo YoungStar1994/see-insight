@@ -35,8 +35,8 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
 </script>
 
 <template>
-  <div class="glass-card p-4 sm:p-6 space-y-4">
-    <div class="flex p-1 bg-slate-200/50 dark:bg-slate-900/50 backdrop-blur-md rounded-xl border border-slate-200 dark:border-white/5 w-fit mx-auto sm:mx-0 transition-colors duration-300">
+  <div class="glass-card p-4 sm:p-6 space-y-5">
+    <div class="flex p-1.5 bg-white/10 dark:bg-white/5 backdrop-blur-xl rounded-2xl border border-white/20 dark:border-white/5 w-fit mx-auto sm:mx-0 transition-all duration-500 shadow-sm">
       <button
         v-for="mode in inputModes"
         :key="mode.id"
@@ -45,8 +45,8 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
         :class="cn(
           'flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-all duration-300',
           activeInputMode === mode.id
-            ? 'bg-white dark:bg-purple-500/20 text-purple-600 dark:text-purple-400 shadow-sm dark:shadow-none'
-            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-white/5'
+            ? 'bg-white dark:bg-purple-500/30 text-purple-600 dark:text-purple-300 shadow-sm dark:shadow-[0_0_15px_rgba(168,85,247,0.2)]'
+            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-white/10'
         )"
       >
         <component :is="mode.icon" :size="16" />
@@ -58,7 +58,7 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
       v-model="localInput"
       data-testid="input-textarea"
       placeholder="输入对话内容，获取改善关系的沟通指引..."
-      class="w-full h-32 sm:h-40 bg-white/40 dark:bg-slate-900/50 border border-slate-200 dark:border-white/5 backdrop-blur-xl rounded-2xl p-4 sm:p-6 text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:ring-2 ring-purple-500/30 transition-all resize-none text-sm sm:text-base outline-none shadow-inner dark:shadow-none"
+      class="w-full h-32 sm:h-40 bg-[var(--glass-input-bg)] border border-white/40 dark:border-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-6 text-[var(--text-primary)] placeholder:text-slate-400 dark:placeholder:text-white/40 focus:ring-2 ring-purple-500/20 transition-all resize-none text-sm sm:text-base outline-none shadow-sm dark:shadow-none"
     ></textarea>
 
     <div class="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-0">
@@ -89,7 +89,7 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
           @click="$emit('analyze')"
           :disabled="!canSubmit || isAnalyzing"
           data-testid="analyze-btn"
-          class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 sm:px-8 py-2 sm:py-3 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl text-white font-black shadow-lg shadow-purple-900/30 hover:shadow-purple-900/50 transition-all active:scale-95 disabled:opacity-50 disabled:grayscale whitespace-nowrap"
+          class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-8 sm:px-10 py-3 sm:py-4 bg-gradient-to-br from-purple-600 via-purple-500 to-indigo-600 rounded-2xl text-white font-black shadow-xl shadow-purple-900/20 hover:shadow-purple-900/40 hover:scale-[1.02] active:scale-95 disabled:opacity-40 disabled:scale-100 transition-all duration-300 whitespace-nowrap group"
         >
           <Loader2 v-if="isAnalyzing" :size="20" class="animate-spin" />
           <Send v-else :size="20" />

@@ -27,7 +27,7 @@ const themes = [
     <!-- Modal Content -->
     <div class="relative w-full max-w-md bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-2xl animate-scale-in">
       <div class="flex items-center justify-between mb-6">
-        <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">设置</h2>
+        <h2 class="text-xl font-bold">设置</h2>
         <button @click="emit('close')" class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 transition-colors">
           <X :size="20" />
         </button>

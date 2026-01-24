@@ -6,16 +6,22 @@
   --color-slate-900: #0f172a;
   --color-slate-800: #1e293b;
   --color-slate-700: #334155;
-  
+
   /* 主色调 */
-  --color-primary-start: #9333ea; /* Purple-600 */
-  --color-primary-end: #4f46e5;   /* Indigo-600 */
-  
+  --color-primary-start: #9333ea;
+  /* Purple-600 */
+  --color-primary-end: #4f46e5;
+  /* Indigo-600 */
+
   /* 功能色 */
-  --color-risk-high: #ef4444;    /* Red-500 */
-  --color-risk-mid: #f97316;     /* Orange-500 */
-  --color-safe: #22c55e;         /* Green-500 */
-  --color-emotion: #ec4899;      /* Pink-500 */
+  --color-risk-high: #ef4444;
+  /* Red-500 */
+  --color-risk-mid: #f97316;
+  /* Orange-500 */
+  --color-safe: #22c55e;
+  /* Green-500 */
+  --color-emotion: #ec4899;
+  /* Pink-500 */
 
   /* 玻璃拟态增强 */
   --color-glass-surface: rgba(15, 23, 42, 0.7);
@@ -35,25 +41,34 @@
 
   /* Light Mode Defaults - Optimized for Readability and Vibrancy */
   color-scheme: light;
-  --bg-page: #f1f5f9; /* slate-100 - Slightly richer base */
-  --text-primary: #0f172a; /* slate-900 */
-  --glass-surface: rgba(255, 255, 255, 0.75); /* Balanced transparency */
-  --glass-border: rgba(255, 255, 255, 0.4); /* Stronger white highlight for glass edge */
-  --bg-gradient-start: rgba(147, 51, 234, 0.12); /* More visible purple */
-  --bg-gradient-end: rgba(79, 70, 229, 0.10); /* More visible indigo */
+  --bg-page: #f8fafc;
+  /* slate-50 - Lighter, cleaner base */
+  --text-primary: #0f172a;
+  --glass-surface: rgba(255, 255, 255, 0.65);
+  /* Increased transparency */
+  --glass-border: rgba(255, 255, 255, 0.6);
+  /* Sharper highlights */
+  --bg-gradient-start: rgba(147, 51, 234, 0.08);
+  --bg-gradient-end: rgba(79, 70, 229, 0.06);
   --bg-gradient-center: rgba(255, 255, 255, 0.8);
+  --glass-input-bg: rgba(255, 255, 255, 0.4);
 }
 
 :root.dark {
-  /* Dark Mode Overrides - Restoring Original Colors */
+  /* Dark Mode Overrides - More depth and vibrancy */
   color-scheme: dark;
-  --bg-page: var(--color-slate-950);
-  --text-primary: rgba(255, 255, 255, 0.92);
-  --glass-surface: rgba(15, 23, 42, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --bg-gradient-start: rgba(147, 51, 234, 0.15);
-  --bg-gradient-end: rgba(79, 70, 229, 0.12);
+  --bg-page: #020617;
+  /* slate-950 */
+  --text-primary: rgba(255, 255, 255, 0.95);
+  --glass-surface: rgba(15, 23, 42, 0.45);
+  /* Significantly more transparent */
+  --glass-border: rgba(255, 255, 255, 0.12);
+  /* Brighter highlights */
+  --bg-gradient-start: rgba(147, 51, 234, 0.2);
+  --bg-gradient-end: rgba(79, 70, 229, 0.15);
   --bg-gradient-center: rgba(15, 23, 42, 1);
+  --glass-input-bg: rgba(255, 255, 255, 0.05);
+  /* Very low opacity for dark mode */
 }
 
 body {
@@ -62,7 +77,7 @@ body {
   min-height: 100vh;
   background-color: var(--bg-page);
   color: var(--text-primary);
-  background-image: 
+  background-image:
     radial-gradient(circle at 0% 0%, var(--bg-gradient-start) 0%, transparent 40%),
     radial-gradient(circle at 100% 100%, var(--bg-gradient-end) 0%, transparent 40%),
     radial-gradient(circle at 50% 50%, var(--bg-gradient-center) 0%, transparent 100%);
@@ -73,15 +88,22 @@ body {
 /* 玻璃卡片 */
 .glass-card {
   background: var(--glass-surface);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
   border: 1px solid var(--glass-border);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05); /* Softer shadow for light mode */
-  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.05),
+    0 10px 15px -3px rgba(0, 0, 0, 0.03),
+    inset 0 0 20px rgba(255, 255, 255, 0.5);
+  /* Inner glow */
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 :root.dark .glass-card {
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  box-shadow:
+    0 10px 40px -4px rgba(0, 0, 0, 0.6),
+    inset 0 0 20px rgba(255, 255, 255, 0.03);
+  /* Subtle inner glow */
   border: 1px solid var(--glass-border);
 }
 
@@ -89,13 +111,21 @@ body {
 .text-gradient {
   background: linear-gradient(135deg, var(--color-primary-start) 0%, var(--color-primary-end) 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 /* 动画系统 */
 @keyframes pulse-slow {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.7;
+  }
 }
 
 .animate-pulse-slow {

@@ -132,14 +132,14 @@ const navigateTo = (path) => {
     </main>
 
     <!-- Mobile Bottom Nav -->
-    <nav class="md:hidden fixed bottom-6 left-6 right-6 h-20 glass-card rounded-3xl flex items-center justify-around px-2 z-50 border-slate-200 dark:border-white/10 shadow-2xl">
+    <nav class="md:hidden fixed bottom-6 left-6 right-6 h-20 glass-card rounded-[2.5rem] flex items-center justify-around px-2 z-50 border-white/20 dark:border-white/10 shadow-2xl">
       <button
         v-for="item in navigation"
         :key="item.id"
         @click="navigateTo(item.path)"
         :class="[
           'flex flex-col items-center gap-1.5 p-3 rounded-2xl transition-all duration-500 active:scale-90',
-          activeTab === item.id ? 'text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-500/10' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+          activeTab === item.id ? 'text-purple-600 dark:text-purple-400 bg-purple-500/10 dark:bg-purple-500/20' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
         ]"
       >
         <component :is="item.icon" :size="24" :class="activeTab === item.id ? 'drop-shadow-[0_0_8px_rgba(168,85,247,0.4)]' : ''" />
