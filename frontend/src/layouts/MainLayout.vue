@@ -131,16 +131,18 @@ const navigateTo = (path) => {
     </aside>
 
     <!-- Mobile Header -->
-    <header class="md:hidden fixed top-0 left-0 right-0 h-20 glass-card rounded-none border-t-0 border-x-0 z-50 flex items-center justify-between px-6">
-      <div class="flex items-center gap-2">
-         <BrainCircuit class="text-purple-600 dark:text-purple-500" :size="24" />
-         <h1 class="text-xl font-black text-gradient tracking-tighter">洞察者</h1>
+    <header class="md:hidden fixed top-0 left-0 right-0 h-16 glass-card rounded-none border-t-0 border-x-0 z-50 flex items-center justify-between px-6 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl transition-all duration-300">
+      <div class="flex items-center gap-2.5">
+         <div class="p-1.5 bg-gradient-to-br from-purple-500/20 to-indigo-500/20 rounded-lg">
+            <BrainCircuit class="text-purple-600 dark:text-purple-400" :size="20" />
+         </div>
+         <h1 class="text-lg font-black text-gradient tracking-tight">洞察者</h1>
       </div>
       <div class="flex items-center gap-2">
-        <button @click="userStore.isAuthenticated ? navigateTo('/profile') : navigateTo('/login')" class="p-2.5 glass-card rounded-xl text-slate-600 dark:text-slate-300 active:scale-95 transition-all">
+        <button @click="userStore.isAuthenticated ? navigateTo('/profile') : navigateTo('/login')" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 text-slate-600 dark:text-slate-300 active:scale-95 transition-all">
           <User :size="20" />
         </button>
-        <button @click="isSettingsOpen = true" class="p-2.5 glass-card rounded-xl text-slate-600 dark:text-slate-300 active:scale-95 transition-all">
+        <button @click="isSettingsOpen = true" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 text-slate-600 dark:text-slate-300 active:scale-95 transition-all">
           <Settings :size="20" />
         </button>
 

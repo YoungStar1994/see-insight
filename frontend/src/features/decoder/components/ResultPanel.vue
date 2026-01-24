@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { Sparkles, Scale, Flame, AlertTriangle, TrendingUp, HeartHandshake, Lightbulb, Shield } from 'lucide-vue-next';
+import BaseCard from '@/components/ui/BaseCard.vue';
 
 const props = defineProps({
   result: {
@@ -30,7 +31,7 @@ const powerStatus = computed(() => {
 
 <template>
   <div v-if="result" class="space-y-4 sm:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-    <div v-if="result.emotions" class="glass-card p-4 sm:p-6">
+    <BaseCard v-if="result.emotions">
       <h3 class="text-xs sm:text-sm font-black uppercase text-slate-500 tracking-widest mb-3 sm:mb-4 flex items-center gap-2">
         <Flame :size="16" class="text-orange-500" /> 情绪光谱
       </h3>
@@ -52,9 +53,9 @@ const powerStatus = computed(() => {
           </span>
         </div>
       </div>
-    </div>
+    </BaseCard>
 
-    <div v-if="result.powerBalance" class="glass-card p-4 sm:p-6">
+    <BaseCard v-if="result.powerBalance">
       <h3 class="text-xs sm:text-sm font-black uppercase text-slate-500 tracking-widest mb-3 sm:mb-4 flex items-center gap-2">
         <Scale :size="16" class="text-blue-500" /> 互动平衡
       </h3>
@@ -74,9 +75,9 @@ const powerStatus = computed(() => {
       <p v-if="result.powerBalance.reason" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 text-center mt-3 sm:mt-4 italic">
         "{{ result.powerBalance.reason }}"
       </p>
-    </div>
+    </BaseCard>
 
-    <div v-if="result.flags && result.flags.length" class="glass-card p-4 sm:p-6">
+    <BaseCard v-if="result.flags && result.flags.length">
       <h3 class="text-xs sm:text-sm font-black uppercase text-slate-500 tracking-widest mb-3 sm:mb-4 flex items-center gap-2">
         <Lightbulb :size="16" class="text-yellow-500" /> 关注焦点
       </h3>
@@ -92,9 +93,9 @@ const powerStatus = computed(() => {
       <p v-if="result.flags[0]?.description" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2 sm:mt-3">
         {{ result.flags[0].description }}
       </p>
-    </div>
+    </BaseCard>
 
-    <div v-if="result.strategies" class="glass-card p-4 sm:p-6">
+    <BaseCard v-if="result.strategies">
       <h3 class="text-xs sm:text-sm font-black uppercase text-slate-500 tracking-widest mb-3 sm:mb-4 flex items-center gap-2">
         <TrendingUp :size="16" class="text-green-500" /> 建设性回应
       </h3>
@@ -114,16 +115,16 @@ const powerStatus = computed(() => {
           <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300">{{ result.strategies.firm }}</p>
         </div>
       </div>
-    </div>
+    </BaseCard>
 
-    <div v-if="result.analysisSummary" class="glass-card p-4 sm:p-6 bg-gradient-to-br from-purple-500/10 to-indigo-500/10 border-purple-500/20 shadow-xl shadow-purple-900/10 dark:shadow-purple-900/30">
+    <BaseCard v-if="result.analysisSummary" class="bg-gradient-to-br from-purple-500/10 to-indigo-500/10 border-purple-500/20 shadow-xl shadow-purple-900/10 dark:shadow-purple-900/30">
       <h3 class="text-xs sm:text-sm font-black uppercase text-slate-500 tracking-widest mb-2 sm:mb-3 flex items-center gap-2">
         <Sparkles :size="16" class="text-purple-600 dark:text-purple-400" /> 关系发展指引
       </h3>
       <p class="text-base sm:text-lg font-medium text-slate-900 dark:text-white leading-relaxed">
         {{ result.analysisSummary }}
       </p>
-    </div>
+    </BaseCard>
   </div>
 </template>
 

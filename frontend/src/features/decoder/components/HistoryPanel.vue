@@ -1,5 +1,6 @@
 <script setup>
 import { Trash2, History } from 'lucide-vue-next';
+import BaseCard from '@/components/ui/BaseCard.vue';
 
 const props = defineProps({
   history: {
@@ -16,7 +17,7 @@ const formatTime = (timestamp) => {
 </script>
 
 <template>
-  <div class="glass-card p-6">
+  <BaseCard>
     <div class="flex items-center justify-between mb-4">
       <h3 class="text-sm font-black uppercase text-slate-500 tracking-widest flex items-center gap-2">
         <History :size="16" /> 分析历史
@@ -52,5 +53,5 @@ const formatTime = (timestamp) => {
         </div>
       </button>
     </div>
-  </div>
+  </BaseCard>
 </template>

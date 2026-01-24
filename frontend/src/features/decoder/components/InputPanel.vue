@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue';
 import { Type, Mic, Image as ImageIcon, Send, Loader2, Sparkles } from 'lucide-vue-next';
 import { cn } from '@/utils/cn';
+import BaseCard from '@/components/ui/BaseCard.vue';
 
 const inputContent = defineModel('inputContent', { default: '' });
 const activeInputMode = defineModel('activeInputMode', { default: 'text' });
@@ -24,7 +25,7 @@ const canSubmit = computed(() => inputContent.value && inputContent.value.trim()
 </script>
 
 <template>
-  <div class="glass-card p-4 sm:p-6 space-y-5">
+  <BaseCard class="space-y-5">
     <div class="flex p-1.5 bg-white/10 dark:bg-white/5 backdrop-blur-xl rounded-2xl border border-white/20 dark:border-white/5 w-fit mx-auto sm:mx-0 transition-all duration-500 shadow-sm">
       <button
         v-for="mode in inputModes"
@@ -86,5 +87,5 @@ const canSubmit = computed(() => inputContent.value && inputContent.value.trim()
         </button>
       </div>
     </div>
-  </div>
+  </BaseCard>
 </template>
