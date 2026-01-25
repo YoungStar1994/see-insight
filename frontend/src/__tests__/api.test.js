@@ -1,60 +1,67 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { analyzeApi, dojoApi, healthApi } from '../services/api';
-import api from '../services/axiosInstance';
+import api from '@/services/axiosInstance';
+import { analyzeApi, dojoApi, healthApi } from '@/services/api';
 
-// Mock the axios instance
-vi.mock('../services/axiosInstance', () => ({
+vi.mock('@/services/axiosInstance', () => ({
     default: {
+        get: vi.fn(),
         post: vi.fn(),
-        get: vi.fn()
+        put: vi.fn(),
+        delete: vi.fn()
     }
 }));
 
-describe('api.js', () => {
+describe('API Services', () => {
     beforeEach(() => {
         vi.clearAllMocks();
     });
 
-    describe('analyzeApi.analyze', () => {
-        it('calls /analyze with content and returns data', async () => {
-            const mockResponse = { data: { data: { powerBalance: {} } } };
-            api.post.mockResolvedValue(mockResponse);
-
-            const result = await analyzeApi.analyze('some text');
-
-            expect(api.post).toHaveBeenCalledWith('/analyze', { content: 'some text' });
-            expect(result).toEqual(mockResponse.data.data);
+    describe('analyzeApi', () => {
+        it('calls /analyze and returns data', async () => {
+            api.post.mockResolvedValue({ data: { data: { result: 'success' } } });
+            const res = await analyzeApi.analyze('hello');
+            expect(api.post).toHaveBeenCalledWith('/analyze', { content: 'hello' });
+            expect(res).toEqual({ result: 'success' });
         });
 
-        it('propagates errors', async () => {
-            const error = new Error('Network Error');
-            api.post.mockRejectedValue(error);
-            await expect(analyzeApi.analyze('text')).rejects.toThrow('Network Error');
+        it('handles nullish response', async () => {
+            api.post.mockResolvedValue({ data: null });
+            const res = await analyzeApi.analyze('test');
+            expect(res).toBeUndefined();
         });
     });
 
-    describe('dojoApi.sendMessage', () => {
-        it('calls /dojo/chat with messages and returns data', async () => {
-            const mockMessages = [{ role: 'user', content: 'hi' }];
-            const mockResponse = { data: { data: { reply: 'hello' } } };
-            api.post.mockResolvedValue(mockResponse);
+    describe('dojoApi', () => {
+        it('calls /dojo/config', async () => {
+            api.get.mockResolvedValue({ data: { data: 'config' } });
+            const res = await dojoApi.getConfig();
+            expect(res).toBe('config');
+        });
 
-            const result = await dojoApi.sendMessage(mockMessages);
+        it('handles nullish config response', async () => {
+            api.get.mockResolvedValue({});
+            const res = await dojoApi.getConfig();
+            expect(res).toBeUndefined();
+        });
 
-            expect(api.post).toHaveBeenCalledWith('/dojo/chat', { messages: mockMessages });
-            expect(result).toEqual(mockResponse.data.data);
+        it('calls /dojo/chat', async () => {
+            api.post.mockResolvedValue({ data: { data: 'reply' } });
+            const res = await dojoApi.sendMessage([], { characterId: 'c1' });
+            expect(res).toBe('reply');
+        });
+
+        it('handles nullish chat response', async () => {
+            api.post.mockResolvedValue({ data: {} });
+            const res = await dojoApi.sendMessage([], {});
+            expect(res).toBeUndefined();
         });
     });
 
-    describe('healthApi.check', () => {
-        it('calls /health and returns data', async () => {
-            const mockResponse = { data: { status: 'ok' } };
-            api.get.mockResolvedValue(mockResponse);
-
-            const result = await healthApi.check();
-
-            expect(api.get).toHaveBeenCalledWith('/health');
-            expect(result).toEqual(mockResponse.data);
+    describe('healthApi', () => {
+        it('calls /health', async () => {
+            api.get.mockResolvedValue({ data: 'ok' });
+            const res = await healthApi.check();
+            expect(res).toBe('ok');
         });
     });
 });

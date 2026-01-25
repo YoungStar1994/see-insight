@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { createTestingPinia } from '@pinia/testing';
-import LoginView from '@/views/LoginView.vue';
+import LoginView from '@/features/auth/LoginView.vue';
 import { useUserStore } from '@/stores/user';
 import { useRouter } from 'vue-router';
 import { authService } from '@/services/auth';

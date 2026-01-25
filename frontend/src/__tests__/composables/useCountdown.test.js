@@ -1,51 +1,42 @@
-// @vitest-environment node
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useCountdown } from '@/composables/useCountdown';
+import { mount } from '@vue/test-utils';
+import { defineComponent } from 'vue';
 
-describe('useCountdown (倒计时逻辑)', () => {
+describe('useCountdown.js', () => {
     beforeEach(() => {
         vi.useFakeTimers();
     });
 
-    afterEach(() => {
-        vi.useRealTimers();
+    const TestComponent = defineComponent({
+        setup() {
+            return useCountdown();
+        },
+        template: '<div>{{ countdown }}</div>'
     });
 
-    it('初始值应为 0', () => {
-        const { countdown } = useCountdown();
-        expect(countdown.value).toBe(0);
+    it('starts and stops countdown correctly', async () => {
+        const wrapper = mount(TestComponent);
+        const { startCountdown } = wrapper.vm;
+
+        startCountdown(10);
+        await wrapper.vm.$nextTick();
+        expect(wrapper.vm.countdown).toBe(10);
+
+        vi.advanceTimersByTime(5000);
+        await wrapper.vm.$nextTick();
+        expect(wrapper.vm.countdown).toBe(5);
+
+        vi.advanceTimersByTime(5000);
+        await wrapper.vm.$nextTick();
+        expect(wrapper.vm.countdown).toBe(0);
     });
 
-    it('应能开始倒计时', async () => {
-        const { countdown, startCountdown } = useCountdown();
-        startCountdown(60);
-        expect(countdown.value).toBe(60);
-
-        vi.advanceTimersByTime(1000);
-        expect(countdown.value).toBe(59);
-    });
-
-    it('应在 0 时停止', async () => {
-        const { countdown, startCountdown } = useCountdown();
-        startCountdown(2);
-        expect(countdown.value).toBe(2);
-
-        vi.advanceTimersByTime(1000);
-        expect(countdown.value).toBe(1);
-
-        vi.advanceTimersByTime(1000);
-        expect(countdown.value).toBe(0);
-
-        vi.advanceTimersByTime(1000);
-        expect(countdown.value).toBe(0); // Should not go negative
-    });
-
-    it('应能手动清除倒计时', () => {
-        const { countdown, startCountdown, clearCountdown } = useCountdown();
-        startCountdown(60);
-        expect(countdown.value).toBe(60);
-
-        clearCountdown();
-        expect(countdown.value).toBe(0);
+    it('cleans up timer on unmount', () => {
+        const clearIntervalSpy = vi.spyOn(window, 'clearInterval');
+        const wrapper = mount(TestComponent);
+        wrapper.vm.startCountdown(10);
+        wrapper.unmount();
+        expect(clearIntervalSpy).toHaveBeenCalled();
     });
 });

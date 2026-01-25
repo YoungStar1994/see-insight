@@ -30,7 +30,7 @@ const props = defineProps({
     default: () => `input-${Math.random().toString(36).substr(2, 9)}`,
   },
   icon: {
-    type: Object,
+    type: [Object, Function],
     default: null,
   }
 });
