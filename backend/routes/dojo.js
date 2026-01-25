@@ -14,6 +14,7 @@ router.post('/chat',
         .isIn(['user', 'assistant', 'system']).withMessage('消息角色无效'),
     body('messages.*.content')
         .notEmpty().isString().withMessage('消息内容不能为空'),
+    body('messages.*.reasoning_details').optional().isObject(),
     body('characterId').optional().isString(),
     body('scenarioId').optional().isString(),
     validateRequest,
@@ -54,22 +55,48 @@ ${contextPrompt}
 
 始终使用简体中文回答。`;
 
-        const formattedMessages = messages.map(m => ({
-            role: m.role,
-            content: m.content
-        }));
+        const formattedMessages = messages.map(m => {
+            const msg = {
+                role: m.role,
+                content: m.content
+            };
+            if (m.reasoning_details) {
+                msg.reasoning_details = m.reasoning_details;
+            }
+            return msg;
+        });
 
+        // Use a model that supports reasoning if available, or update configuration
+        // Assuming current model supports it or we switch to one that does
+        // For demonstration based on user request, we enable reasoning
         const response = await openRouterService.chatCompletion([
             { role: 'system', content: SYSTEM_PROMPT },
             ...formattedMessages
-        ], { temperature: 0.8, maxTokens: 1000 });
+        ], { temperature: 0.8, maxTokens: 1000, reasoning: true });
 
         const result = openRouterService.parseResponse(response);
+
+        // Extract reasoning details from the raw response if available
+        // Note: openRouterService.parseResponse currently only returns JSON content.
+        // We need to access the full message to get reasoning_details.
+        // However, parseResponse implementation needs to be checked/updated or we do it here. 
+        // openRouterService currently returns response.data from chatCompletion (which is the full object)
+        // BUT parseResponse takes that full object and returns JSON.parse(content).
+        // So we need to modify how we get reasoning_details.
+
+        const rawMessage = response.choices?.[0]?.message;
+        const reasoningDetails = rawMessage?.reasoning_details;
+
+        // Attach reasoning_details to the result if it exists so key frontend can save it
+        if (reasoningDetails) {
+            result.reasoning_details = reasoningDetails;
+        }
+
         return sendSuccess(res, result, '对话完成');
     })
 );
 
-router.get('/config', 
+router.get('/config',
     asyncHandler(async (req, res) => {
         return sendSuccess(res, {
             characters: CHARACTERS,

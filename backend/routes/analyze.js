@@ -82,7 +82,7 @@ router.post('/',
     const response = await openRouterService.chatCompletion([
       { role: 'system', content: SYSTEM_PROMPT(relationship) },
       { role: 'user', content }
-    ], { temperature: 0.7 });
+    ], { temperature: 1.0, reasoning: true });
 
     const analysis = openRouterService.parseResponse(response);
     return sendSuccess(res, { result: analysis }, '分析完成');

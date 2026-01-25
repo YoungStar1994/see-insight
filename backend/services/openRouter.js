@@ -12,20 +12,27 @@ class OpenRouterService {
     }
 
     async chatCompletion(messages, options = {}) {
-        const { temperature = 0.7, maxTokens = 2000, model = 'deepseek/deepseek-chat' } = options;
+        const { temperature = 1.0, maxTokens = 2000, model = 'deepseek/deepseek-chat', reasoning = false } = options;
 
         if (!this.apiKey) {
             throw new Error('API Key is not configured. Please set OPENROUTER_API_KEY in .env file');
         }
 
+        const requestBody = {
+            model,
+            messages,
+            temperature,
+            max_tokens: maxTokens,
+            response_format: { type: 'json_object' }
+        };
+
+        if (reasoning) {
+            // DeepSeek specific parameter for reasoning
+            requestBody.reasoning = { enabled: true };
+        }
+
         try {
-            const response = await axios.post(this.baseUrl, {
-                model,
-                messages,
-                temperature,
-                max_tokens: maxTokens,
-                response_format: { type: 'json_object' }
-            }, {
+            const response = await axios.post(this.baseUrl, requestBody, {
                 headers: {
                     ...this.defaultHeaders,
                     'Authorization': `Bearer ${this.apiKey}`
