@@ -1,23 +1,46 @@
 <script setup>
-import { ref, nextTick, onMounted, computed } from 'vue';
-import { 
-  Shield, Sparkles, Send, Loader2, RefreshCcw, 
-  MessageSquare, Target, Zap, ChevronRight, User, AlertTriangle, AlertCircle
+import { ref, nextTick, onMounted, computed, watch } from 'vue';
+import {
+  Shield,
+  Send,
+  Loader2,
+  RefreshCcw,
+  Target,
+  Zap,
+  ChevronRight,
+  User,
+  AlertTriangle,
+  AlertCircle,
+  X,
+  Maximize2,
+  Minimize2,
 } from 'lucide-vue-next';
 import { dojoApi } from '@/services/api';
 import { useDojoStore } from '@/stores/dojo';
+import DojoSetup from './DojoSetup.vue';
+import BaseInput from '@/components/ui/BaseInput.vue';
+import BaseButton from '@/components/ui/BaseButton.vue';
 
 const dojoStore = useDojoStore();
 
 const chatContainer = ref(null);
-const showFeedback = ref(true);
 const error = ref(null);
 
 const messages = computed(() => dojoStore.messages);
 const isTyping = computed(() => dojoStore.isTyping);
+const isConfigured = computed(() => dojoStore.isConfigured);
+const currentConfig = computed(() => dojoStore.currentConfig);
+
 const userInput = computed({
   get: () => dojoStore.userInput,
-  set: (val) => dojoStore.setUserInput(val)
+  set: (val) => dojoStore.setUserInput(val),
+});
+
+// Watch for configuration changes to scroll to bottom when starting
+watch(isConfigured, async (newVal) => {
+  if (newVal) {
+    await scrollToBottom();
+  }
 });
 
 const scrollToBottom = async () => {
@@ -32,25 +55,32 @@ const handleSend = async () => {
 
   const currentInput = userInput.value;
   dojoStore.setUserInput('');
-  
+
   dojoStore.addMessage({ role: 'user', content: currentInput });
   await scrollToBottom();
-  
+
   dojoStore.setTyping(true);
   error.value = null;
 
   try {
-    const chatHistory = messages.value.map(m => ({
+    const chatHistory = messages.value.map((m) => ({
       role: m.role,
-      content: m.content
+      content: m.content,
     }));
 
-    const data = await dojoApi.sendMessage(chatHistory);
-    
+    const data = await dojoApi.sendMessage(chatHistory, {
+      characterId: currentConfig.value.characterId,
+      scenarioId: currentConfig.value.scenarioId,
+    });
+
+    if (!data || !data.reply) {
+      throw new Error('服务器未返回有效的回复内容');
+    }
+
     dojoStore.addMessage({
       role: 'assistant',
       content: data.reply,
-      feedback: data.feedback
+      feedback: data.feedback,
     });
   } catch (err) {
     error.value = err.message;
@@ -61,8 +91,16 @@ const handleSend = async () => {
   }
 };
 
+const handleExit = () => {
+  if (confirm('确定要结束当前演练吗？所有进度将丢失。')) {
+    dojoStore.exitDojo();
+  }
+};
+
 const resetDojo = () => {
-  dojoStore.resetDojo();
+  if (confirm('确定要重置当前演练吗？')) {
+    dojoStore.resetDojo();
+  }
 };
 
 const getScoreColor = (score) => {
@@ -71,144 +109,256 @@ const getScoreColor = (score) => {
   return 'text-risk-high';
 };
 
-onMounted(scrollToBottom);
+const getStressLevel = computed(() => {
+  // Simple stress calculation based on last feedback score
+  const lastMsg = messages.value
+    .slice()
+    .reverse()
+    .find((m) => m.feedback);
+  if (!lastMsg) return 'normal';
+  const score = lastMsg.feedback.score;
+  if (score < 40) return 'high';
+  if (score < 70) return 'medium';
+  return 'low';
+});
+
+const stressClasses = computed(() => {
+  switch (getStressLevel.value) {
+    case 'high':
+      return 'shadow-[0_0_50px_rgba(239,68,68,0.3)] border-risk-high/30';
+    case 'medium':
+      return 'shadow-[0_0_30px_rgba(234,179,8,0.2)] border-risk-mid/30';
+    default:
+      return '';
+  }
+});
+
+onMounted(() => {
+  if (isConfigured.value) {
+    scrollToBottom();
+  }
+});
 </script>
 
 <template>
-  <div class="max-w-5xl mx-auto w-full flex flex-col flex-1 animate-in fade-in slide-in-from-bottom-8 duration-1000">
-    <!-- Header -->
-    <header class="flex items-center justify-between mb-4 md:mb-6 flex-shrink-0">
-      <div class="flex flex-col gap-1">
-        <h2 class="text-2xl md:text-3xl font-black flex items-center gap-2 md:gap-3 text-[var(--text-primary)]">
-          <Shield class="text-blue-500 w-6 h-6 md:w-7 md:h-7" />
-          <span class="hidden md:inline">社交演练场</span>
-          <span class="md:hidden">演练场</span>
-        </h2>
-        <p class="text-slate-500 text-xs md:text-sm hidden md:block">当前演练对象：<span class="text-risk-high font-bold">控制型人格 (The Controller)</span></p>
-      </div>
-      <button 
-        @click="resetDojo"
-        class="flex items-center gap-1 md:gap-2 px-3 py-2 md:px-4 glass-card hover:bg-white/5 text-slate-400 hover:text-white transition-all active:scale-95"
-      >
-        <RefreshCcw :size="14" />
-        <span class="text-[10px] md:text-xs font-bold uppercase tracking-widest hidden md:inline">重置演练</span>
-      </button>
-    </header>
+  <div class="flex-1 w-full h-full flex flex-col overflow-hidden">
+    <!-- Setup Mode -->
+    <DojoSetup
+      v-if="!isConfigured"
+      class="flex-1 animate-in fade-in zoom-in-95 duration-500"
+    />
 
-    <!-- Chat Hub -->
-    <div class="flex-1 flex flex-col glass-card relative flex-shrink-0 overflow-hidden">
-      <!-- Background Pulsing Effect -->
-      <div class="absolute inset-0 bg-gradient-to-b from-blue-500/5 to-transparent pointer-events-none"></div>
-      <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-blue-500/20 to-transparent animate-pulse"></div>
-
-      <!-- Messages Area -->
-      <div 
-        ref="chatContainer"
-        class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 space-y-6 md:space-y-8 scroll-smooth"
-      >
-        <div 
-          v-for="(msg, idx) in messages" 
-          :key="idx"
-          class="flex flex-col gap-3 md:gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500"
-          :class="msg.role === 'user' ? 'items-end' : 'items-start'"
-        >
-          <!-- Message Bubble -->
-          <div 
-            class="max-w-[90%] md:max-w-[80%] p-4 md:p-5 rounded-2xl relative group transition-all"
-            :class="[
-              msg.role === 'user' 
-                ? 'bg-gradient-to-br from-indigo-600 to-purple-700 text-white shadow-xl shadow-indigo-900/20' 
-                : 'bg-[var(--glass-input-bg)] border border-slate-200 dark:border-white/10 text-[var(--text-primary)] shadow-sm backdrop-blur-md'
-            ]"
+    <!-- Simulator Mode -->
+    <div
+      v-else
+      class="max-w-5xl mx-auto w-full flex flex-col flex-1 animate-in fade-in slide-in-from-bottom-8 duration-1000 h-full p-4 md:p-6"
+    >
+      <!-- Header -->
+      <header class="flex items-center justify-between mb-4 flex-shrink-0">
+        <div class="flex flex-col gap-1">
+          <h2
+            class="text-xl md:text-2xl font-black flex items-center gap-2 text-[var(--text-primary)]"
           >
-            <!-- Avatar/Icon -->
-            <div 
-              class="absolute -top-2 -right-2 w-5 h-5 md:w-6 md:h-6 rounded-full flex items-center justify-center text-[10px] font-black"
-              :class="msg.role === 'user' ? 'bg-indigo-400 text-indigo-950' : 'bg-risk-high text-white'"
+            <Shield class="text-purple-500 w-5 h-5 md:w-6 md:h-6" />
+            <span>{{ currentConfig.name }}</span>
+          </h2>
+          <div
+            class="flex items-center gap-2 text-xs md:text-sm text-slate-500"
+          >
+            <span
+              v-if="currentConfig.scenarioId"
+              class="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-400 font-bold uppercase text-[10px]"
+              >剧本模式</span
             >
-              <User v-if="msg.role === 'user'" :size="10" />
-              <AlertTriangle v-else :size="10" />
-            </div>
-
-            <p class="leading-relaxed font-medium text-sm md:text-base">{{ msg.content }}</p>
-          </div>
-
-          <!-- Feedback Module (AI Assistant only) -->
-          <div 
-            v-if="msg.feedback" 
-            class="w-full md:w-[85%] glass-card p-4 md:p-6 bg-[var(--glass-input-bg)] border-slate-200 dark:border-slate-800/50 animate-in zoom-in-95 duration-500"
-          >
-            <div class="flex items-center justify-between mb-3 md:mb-4 pb-3 md:pb-4 border-b border-white/5">
-              <div class="flex items-center gap-2">
-                <Zap class="text-amber-400" :size="16" />
-                <span class="text-[10px] md:text-xs font-black uppercase text-slate-500 tracking-widest">即时反馈</span>
-              </div>
-              <div class="flex items-center gap-1 font-mono font-bold" :class="getScoreColor(msg.feedback.score)">
-                <Target :size="12" />
-                <span class="text-sm md:text-base">{{ msg.feedback.score }}</span>
-              </div>
-            </div>
-            
-            <div class="space-y-3 md:space-y-4">
-              <div>
-                <span class="text-[10px] font-bold text-slate-600 uppercase mb-1 block">分析</span>
-                <p class="text-sm text-slate-400 leading-relaxed">{{ msg.feedback.analysis }}</p>
-              </div>
-              <div class="p-3 bg-safe/5 rounded-lg border border-safe/10">
-                <span class="text-[10px] font-bold text-safe uppercase mb-1 block">建议</span>
-                <p class="text-sm text-safe/80 italic">"{{ msg.feedback.suggestion }}"</p>
-              </div>
-            </div>
+            <span
+              v-else
+              class="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 font-bold uppercase text-[10px]"
+              >自由对战</span
+            >
+            <span class="truncate max-w-[200px] md:max-w-md">{{
+              currentConfig.description
+            }}</span>
           </div>
         </div>
 
-        <!-- Typing Indicator -->
-        <div v-if="isTyping" class="flex gap-2 p-3 bg-[var(--glass-input-bg)] backdrop-blur-md border border-slate-200 dark:border-transparent rounded-xl w-fit animate-pulse">
-           <div class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-700"></div>
-           <div class="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-600"></div>
-           <div class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-700"></div>
-        </div>
-      </div>
-
-      <!-- Input Bar - Fixed at bottom -->
-      <div class="flex-shrink-0 p-3 md:p-6 bg-[var(--glass-input-bg)] border-t border-slate-200 dark:border-white/5 backdrop-blur-xl transition-colors">
-        <!-- Error Display -->
-        <div v-if="error" class="mb-3 p-3 bg-risk-high/10 border border-risk-high/20 rounded-lg flex items-center gap-2">
-          <AlertCircle :size="16" class="text-risk-high" />
-          <span class="text-sm text-risk-high">{{ error }}</span>
-        </div>
-        <form @submit.prevent="handleSend" class="flex gap-2 md:gap-4">
-          <input 
-            v-model="userInput"
-            type="text" 
-            placeholder="输入你的回复..."
-            class="flex-1 bg-[var(--glass-input-bg)] border border-slate-200 dark:border-white/10 rounded-xl px-3 md:px-6 py-3 md:py-4 text-sm md:text-base text-[var(--text-primary)] placeholder:text-slate-400 dark:placeholder:text-white/40 focus:ring-2 ring-blue-500/30 transition-all outline-none shadow-sm dark:shadow-none"
-            :disabled="isTyping"
-          />
-          <button 
-            type="submit"
-            :disabled="!userInput.trim() || isTyping"
-            class="px-4 md:px-8 bg-blue-600 hover:bg-blue-500 disabled:opacity-30 disabled:grayscale transition-all rounded-xl text-white font-black flex items-center gap-2 active-shrink shadow-lg shadow-blue-900/40 text-sm md:text-base"
+        <div class="flex items-center gap-2">
+          <button
+            @click="resetDojo"
+            class="p-2 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
+            title="重置"
           >
-            {{ isTyping ? '' : '发送' }}
-            <Loader2 v-if="isTyping" class="animate-spin" :size="18" />
-            <Send v-else :size="18" />
+            <RefreshCcw :size="18" />
           </button>
-        </form>
-      </div>
-    </div>
+          <button
+            @click="handleExit"
+            class="p-2 rounded-lg hover:bg-risk-high/20 text-slate-400 hover:text-risk-high transition-colors"
+            title="退出演练"
+          >
+            <X :size="18" />
+          </button>
+        </div>
+      </header>
 
-    <!-- Tips Footer -->
-    <div class="hidden md:flex items-center gap-6 px-4 mt-4 flex-shrink-0">
-       <div class="flex items-center gap-2 text-slate-600">
-          <ChevronRight :size="14" />
-          <span class="text-[10px] font-black uppercase tracking-widest">通关技巧</span>
-       </div>
-       <div class="flex gap-4 text-[10px] font-bold text-slate-500 uppercase tracking-tighter">
-          <span class="flex items-center gap-1"><Zap :size="10" class="text-amber-500" /> 温和而坚定</span>
-          <span class="flex items-center gap-1"><Zap :size="10" class="text-amber-500" /> 不解释不辩护</span>
-          <span class="flex items-center gap-1"><Zap :size="10" class="text-amber-500" /> 识别情绪勒索</span>
-       </div>
+      <!-- Chat Hub -->
+      <div
+        class="flex-1 flex flex-col glass-card relative flex-shrink-0 overflow-hidden transition-all duration-1000"
+        :class="stressClasses"
+      >
+        <!-- Dynamic Stress Background -->
+        <div
+          class="absolute inset-0 pointer-events-none transition-opacity duration-1000"
+          :class="{
+            'bg-gradient-to-b from-risk-high/10 to-transparent opacity-100':
+              getStressLevel === 'high',
+            'bg-gradient-to-b from-risk-mid/5 to-transparent opacity-100':
+              getStressLevel === 'medium',
+            'bg-gradient-to-b from-purple-500/5 to-transparent opacity-100':
+              getStressLevel === 'low',
+            'opacity-0': getStressLevel === 'normal',
+          }"
+        ></div>
+
+        <!-- Messages Area -->
+        <div
+          ref="chatContainer"
+          class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 space-y-6 md:space-y-8 scroll-smooth overscroll-contain"
+        >
+          <div
+            v-for="(msg, idx) in messages"
+            :key="idx"
+            class="flex flex-col gap-3 md:gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500"
+            :class="msg.role === 'user' ? 'items-end' : 'items-start'"
+          >
+            <!-- Message Bubble -->
+            <div
+              class="max-w-[90%] md:max-w-[80%] p-4 md:p-5 rounded-2xl relative group transition-all"
+              :class="[
+                msg.role === 'user'
+                  ? 'bg-gradient-to-br from-indigo-600 to-purple-700 text-white shadow-xl shadow-indigo-900/20'
+                  : 'bg-[var(--glass-input-bg)] border border-slate-200 dark:border-white/10 text-[var(--text-primary)] shadow-sm backdrop-blur-md',
+              ]"
+            >
+              <!-- Avatar/Icon -->
+              <div
+                class="absolute -top-2 -right-2 w-5 h-5 md:w-6 md:h-6 rounded-full flex items-center justify-center text-[10px] font-black shadow-lg"
+                :class="
+                  msg.role === 'user'
+                    ? 'bg-indigo-400 text-indigo-950'
+                    : 'bg-risk-high text-white'
+                "
+              >
+                <User v-if="msg.role === 'user'" :size="10" />
+                <AlertTriangle v-else :size="10" />
+              </div>
+
+              <p class="leading-relaxed font-medium text-sm md:text-base">
+                {{ msg.content }}
+              </p>
+            </div>
+
+            <!-- Feedback Module (AI Assistant only) -->
+            <div
+              v-if="msg.feedback"
+              class="w-full md:w-[85%] glass-card p-4 md:p-6 bg-[var(--glass-input-bg)] border-slate-200 dark:border-slate-800/50 animate-in zoom-in-95 duration-500"
+            >
+              <div
+                class="flex items-center justify-between mb-3 md:mb-4 pb-3 md:pb-4 border-b border-white/5"
+              >
+                <div class="flex items-center gap-2">
+                  <Zap class="text-amber-400" :size="16" />
+                  <span
+                    class="text-[10px] md:text-xs font-black uppercase text-slate-500 tracking-widest"
+                    >即时反馈</span
+                  >
+                </div>
+                <div
+                  class="flex items-center gap-1 font-mono font-bold"
+                  :class="getScoreColor(msg.feedback.score)"
+                >
+                  <Target :size="12" />
+                  <span class="text-sm md:text-base">{{
+                    msg.feedback.score
+                  }}</span>
+                </div>
+              </div>
+
+              <div class="space-y-3 md:space-y-4">
+                <div>
+                  <span
+                    class="text-[10px] font-bold text-slate-600 uppercase mb-1 block"
+                    >分析</span
+                  >
+                  <p class="text-sm text-slate-400 leading-relaxed">
+                    {{ msg.feedback.analysis }}
+                  </p>
+                </div>
+                <div class="p-3 bg-safe/5 rounded-lg border border-safe/10">
+                  <span
+                    class="text-[10px] font-bold text-safe uppercase mb-1 block"
+                    >建议</span
+                  >
+                  <p class="text-sm text-safe/80 italic">
+                    "{{ msg.feedback.suggestion }}"
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Typing Indicator -->
+          <div
+            v-if="isTyping"
+            class="flex gap-2 p-3 bg-[var(--glass-input-bg)] backdrop-blur-md border border-slate-200 dark:border-transparent rounded-xl w-fit animate-pulse"
+          >
+            <div
+              class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-700"
+            ></div>
+            <div
+              class="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-600"
+            ></div>
+            <div
+              class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-700"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Input Bar - Fixed at bottom -->
+        <div
+          class="flex-shrink-0 p-3 md:p-6 bg-slate-900/80 border-t border-slate-700/50 backdrop-blur-xl transition-colors"
+        >
+          <!-- Error Display -->
+          <div
+            v-if="error"
+            class="mb-3 p-3 bg-risk-high/10 border border-risk-high/20 rounded-lg flex items-center gap-2"
+          >
+            <AlertCircle :size="16" class="text-risk-high" />
+            <span class="text-sm text-risk-high">{{ error }}</span>
+          </div>
+          <form
+            @submit.prevent="handleSend"
+            class="flex gap-2 md:gap-4 items-end"
+          >
+            <div class="flex-1">
+              <BaseInput
+                v-model="userInput"
+                placeholder="输入你的回复..."
+                :disabled="isTyping"
+                class="bg-white/10 border-white/10 text-white placeholder-slate-400 focus:bg-white/15 focus:ring-purple-500/50"
+              />
+            </div>
+            <BaseButton
+              type="submit"
+              :disabled="!userInput.trim() || isTyping"
+              :loading="isTyping"
+              variant="primary"
+              class="h-[46px] shadow-lg shadow-purple-900/40"
+              :icon="!isTyping ? Send : undefined"
+            >
+              {{ isTyping ? '' : '发送' }}
+            </BaseButton>
+          </form>
+        </div>
+      </div>
     </div>
   </div>
 </template>

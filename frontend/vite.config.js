@@ -29,7 +29,22 @@ export default defineConfig({
     include: ['src/**/*.test.{js,ts}'],
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'json', 'html']
+      reporter: ['text', 'json', 'html'],
+      reportsDirectory: './coverage',
+      exclude: [
+        'src/__tests__/**',
+        'src/main.js',
+        '**/*.test.js',
+        '**/*.config.js',
+        '.agent/**',
+        'dist/**',
+        'node_modules/**'
+      ]
+    },
+    poolOptions: {
+      threads: {
+        singleThread: true
+      }
     }
   }
 })

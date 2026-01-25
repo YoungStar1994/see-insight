@@ -2,7 +2,9 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
 export const useDecoderStore = defineStore('decoder', () => {
-  const history = ref(JSON.parse(localStorage.getItem('see_insight_history') || '[]'));
+  const history = ref(
+    JSON.parse(localStorage.getItem('see_insight_history') || '[]')
+  );
   const currentResult = ref(null);
   const isAnalyzing = ref(false);
   const error = ref(null);
@@ -16,7 +18,7 @@ export const useDecoderStore = defineStore('decoder', () => {
       id: Date.now(),
       content: result.originalContent,
       result: result,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
     history.value.unshift(item);
     currentResult.value = result;
@@ -27,6 +29,10 @@ export const useDecoderStore = defineStore('decoder', () => {
     history.value = [];
     currentResult.value = null;
     syncToLocalStorage();
+  };
+
+  const clearResult = () => {
+    currentResult.value = null;
   };
 
   const setAnalyzing = (value) => {
@@ -44,7 +50,8 @@ export const useDecoderStore = defineStore('decoder', () => {
     error,
     addToHistory,
     clearHistory,
+    clearResult,
     setAnalyzing,
-    setError
+    setError,
   };
 });

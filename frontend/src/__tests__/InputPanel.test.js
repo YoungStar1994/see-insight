@@ -9,13 +9,15 @@ describe('InputPanel.vue', () => {
       props: {
         inputContent: '',
         isAnalyzing: false,
-        activeInputMode: 'text'
+        activeInputMode: 'text',
       },
       global: {
-        plugins: [createTestingPinia({
-          createSpy: vi.fn,
-        })]
-      }
+        plugins: [
+          createTestingPinia({
+            createSpy: vi.fn,
+          }),
+        ],
+      },
     });
     expect(wrapper.text()).toContain('文字');
   });
@@ -25,17 +27,23 @@ describe('InputPanel.vue', () => {
       props: {
         inputContent: '',
         isAnalyzing: false,
-        activeInputMode: 'text'
+        activeInputMode: 'text',
       },
       global: {
-        plugins: [createTestingPinia({
-          createSpy: vi.fn,
-        })]
-      }
+        plugins: [
+          createTestingPinia({
+            createSpy: vi.fn,
+          }),
+        ],
+      },
     });
 
-    await wrapper.find('[data-testid="input-textarea"]').setValue('test message');
-    expect(wrapper.emitted()['update:inputContent'][0]).toEqual(['test message']);
+    await wrapper
+      .find('[data-testid="input-textarea"]')
+      .setValue('test message');
+    expect(wrapper.emitted()['update:inputContent'][0]).toEqual([
+      'test message',
+    ]);
   });
 
   it('disables submit button when input is empty', async () => {
@@ -43,13 +51,15 @@ describe('InputPanel.vue', () => {
       props: {
         inputContent: '',
         isAnalyzing: false,
-        activeInputMode: 'text'
+        activeInputMode: 'text',
       },
       global: {
-        plugins: [createTestingPinia({
-          createSpy: vi.fn,
-        })]
-      }
+        plugins: [
+          createTestingPinia({
+            createSpy: vi.fn,
+          }),
+        ],
+      },
     });
 
     const button = wrapper.find('[data-testid="analyze-btn"]');
@@ -60,13 +70,15 @@ describe('InputPanel.vue', () => {
       props: {
         inputContent: '',
         isAnalyzing: false,
-        activeInputMode: 'text'
+        activeInputMode: 'text',
       },
       global: {
-        plugins: [createTestingPinia({
-          createSpy: vi.fn,
-        })]
-      }
+        plugins: [
+          createTestingPinia({
+            createSpy: vi.fn,
+          }),
+        ],
+      },
     });
 
     const audioModeBtn = wrapper.find('[data-testid="mode-btn-audio"]');
@@ -79,13 +91,15 @@ describe('InputPanel.vue', () => {
       props: {
         inputContent: '',
         isAnalyzing: false,
-        activeInputMode: 'audio'
+        activeInputMode: 'audio',
       },
       global: {
-        plugins: [createTestingPinia({
-          createSpy: vi.fn,
-        })]
-      }
+        plugins: [
+          createTestingPinia({
+            createSpy: vi.fn,
+          }),
+        ],
+      },
     });
 
     // The startAudio button is only present when mode is audio.
@@ -99,13 +113,15 @@ describe('InputPanel.vue', () => {
       props: {
         inputContent: '',
         isAnalyzing: false,
-        activeInputMode: 'image'
+        activeInputMode: 'image',
       },
       global: {
-        plugins: [createTestingPinia({
-          createSpy: vi.fn,
-        })]
-      }
+        plugins: [
+          createTestingPinia({
+            createSpy: vi.fn,
+          }),
+        ],
+      },
     });
 
     const imageActionBtn = wrapper.find('[data-testid="action-btn-image"]');
@@ -118,13 +134,15 @@ describe('InputPanel.vue', () => {
       props: {
         inputContent: 'some text', // valid input
         isAnalyzing: false,
-        activeInputMode: 'text'
+        activeInputMode: 'text',
       },
       global: {
-        plugins: [createTestingPinia({
-          createSpy: vi.fn,
-        })]
-      }
+        plugins: [
+          createTestingPinia({
+            createSpy: vi.fn,
+          }),
+        ],
+      },
     });
 
     const analyzeButton = wrapper.find('[data-testid="analyze-btn"]');
