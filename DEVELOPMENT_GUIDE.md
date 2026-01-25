@@ -24,6 +24,8 @@ See Insight 是一款 AI 驱动的社交关系深度分析与演练平台，致�
 
 `frontend/src/features/` 目录是功能模块的核心区域，采用特性驱动的组织方式。每个功能模块（如 dashboard、decoder、dojo）都有自己的子目录，包含视图组件、子组件目录和 API 服务文件。这种组织方式使得相关代码保持紧密耦合，便于维护和理解。例如，`decoder/` 目录下包含 `DecoderView.vue` 视图文件、`components/` 子组件目录和 API 调用逻辑。
 
+`frontend/src/views/` 目录存放通用页面，如 `LoginView.vue`。
+
 `frontend/src/router/` 目录存放 Vue Router 路由配置，定义了应用的路由结构和导航逻辑。
 
 `frontend/src/stores/` 目录存放 Pinia 状态管理文件，包括应用状态、解码器状态和演练场状态等。
@@ -82,10 +84,22 @@ npm run install:all
 
 ```env
 OPENROUTER_API_KEY=your_api_key_here
-PORT=3001
+PORT=9080
 ```
 
-`OPENROUTER_API_KEY` 是调用 OpenRouter API 的密钥，需要在 OpenRouter 官网注册并获取。`PORT` 是后端服务器的监听端口，默认为 3001。请确保 `.env` 文件不会被提交到版本控制系统，因为它包含敏感信息。项目根目录的 `.gitignore` 文件已正确配置以排除此文件。
+`OPENROUTER_API_KEY` 是调用 OpenRouter API 的密钥，需要在 OpenRouter 官网注册并获取。`PORT` 是后端服务器的监听端口，默认为 9080。请确保 `.env` 文件不会被提交到版本控制系统，因为它包含敏感信息。项目根目录的 `.gitignore` 文件已正确配置以排除此文件。
+
+### 前端环境变量配置
+
+在 `frontend` 目录下，您可以创建 `.env.development` 文件来配置开发环境：
+
+```env
+# API 基础地址（Android 开发时需改为本机局域网 IP）
+VITE_API_BASE_URL=http://localhost:9080/insight
+
+# 是否使用模拟数据（true: 使用前端 Mock，不依赖后端；false: 连接真实后端）
+VITE_USE_MOCK=true
+```
 
 ### 启动开发服务器
 
@@ -95,7 +109,7 @@ PORT=3001
 npm run dev
 ```
 
-这个命令使用 `concurrently` 工具并行启动两个开发服务器。前端服务器运行在 `http://localhost:5173`，后端服务器运行在 `http://localhost:3001`。前端开发服务器支持热模块替换（HMR），修改代码后会自动刷新浏览器，无需手动刷新。
+这个命令使用 `concurrently` 工具并行启动两个开发服务器。前端服务器运行在 `http://localhost:5173`，后端服务器运行在 `http://localhost:9080`。前端开发服务器支持热模块替换（HMR），修改代码后会自动刷新浏览器，无需手动刷新。
 
 如果只需要运行前端或后端，可以使用单独的命令：
 
@@ -104,7 +118,7 @@ npm run dev:frontend   # 仅前端
 npm run dev:backend    # 仅后端
 ```
 
-前端开发服务器还配置了代理，将 `/api` 请求转发到后端服务器，解决了跨域问题。这意味着在开发时，前端代码中可以直接使用相对路径如 `/api/analyze` 来调用后端 API。
+前端开发服务器还配置了代理，将 `/insight` 请求转发到后端服务器，解决了跨域问题。这意味着在开发时，前端代码中可以直接使用相对路径如 `/insight/analyze` 来调用后端 API。
 
 ## 前端开发指南
 
@@ -160,6 +174,15 @@ Pinia store 使用 defineStore 函数定义，支持使用 Vue 3 的 Composition
 
 页面组件通过 RouterView 组件渲染，布局组件（如 MainLayout）包裹 RouterView 提供统一的页面结构。
 
+### 认证与授权
+
+前端实现了完整的认证流程，包括：
+- **手机号登录**：集成图形验证码校验，防止恶意请求。
+- **第三方登录**：支持微信登录（目前为模拟）。
+- **游客模式**：允许用户以游客身份快速体验。
+
+认证状态通过 `stores/user.js` 管理，Token 持久化存储在 localStorage 中。API 请求会自动携带 Token（需在 axios 拦截器中配置）。
+
 ### API 服务封装
 
 前端通过统一的服务层与后端通信。所有 API 调用封装在 `frontend/src/services/api.js` 文件中。这种封装使得 API 逻辑与 UI 逻辑分离，便于维护和测试。
@@ -180,11 +203,11 @@ API 服务文件的命名采用 camelCase 风格，如 `api.js`。导出的函�
 
 项目的 API 路由遵循 RESTful 设计原则。已定义的端点包括：
 
-`POST /api/analyze` 端点接收对话内容，返回深度分析结果，包括潜文本、情感、权力平衡、策略建议等字段。请求体应该包含对话历史或待分析的文本。响应格式必须符合 AI API 的 JSON 对象模式要求。
+`POST /insight/analyze` 端点接收对话内容，返回深度分析结果，包括潜文本、情感、权力平衡、策略建议等字段。请求体应该包含对话历史或待分析的文本。响应格式必须符合 AI API 的 JSON 对象模式要求。
 
-`POST /api/dojo/chat` 端点是社交演练场的聊天接口，接收用户消息，返回 AI 角色的回复和即时反馈。反馈包含评分、分析和改进建议，帮助用户提升社交技能。
+`POST /insight/dojo/chat` 端点是社交演练场的聊天接口，接收用户消息，返回 AI 角色的回复和即时反馈。反馈包含评分、分析和改进建议，帮助用户提升社交技能。
 
-`GET /health` 端点是健康检查接口，用于负载均衡器和容器编排系统验证服务的运行状态。
+`GET /insight/health` 端点是健康检查接口，用于负载均衡器和容器编排系统验证服务的运行状态。
 
 ### 错误处理
 
@@ -208,13 +231,13 @@ API 请求的格式遵循 OpenRouter 的标准规范。请求头需要包含 `Au
 
 ### 对话分析 API
 
-`POST /api/analyze` 接口是对话分析功能的核心。请求需要包含对话历史，格式为消息数组，每个消息包含 `role`（"user" 或 "assistant"）和 `content`（消息内容）。响应包含以下字段：`subtext`（潜文本分析）、`emotions`（检测到的情感列表）、`powerBalance`（权力关系分析）、`flags`（风险标志列表）、`strategies`（建议策略）、`analysisSummary`（综合分析摘要）。
+`POST /insight/analyze` 接口是对话分析功能的核心。请求需要包含对话历史，格式为消息数组，每个消息包含 `role`（"user" 或 "assistant"）和 `content`（消息内容）。响应包含以下字段：`subtext`（潜文本分析）、`emotions`（检测到的情感列表）、`powerBalance`（权力关系分析）、`flags`（风险标志列表）、`strategies`（建议策略）、`analysisSummary`（综合分析摘要）。
 
 这个接口的温度参数设置为 0.7，在创造性和一致性之间取得平衡。温度值越高，输出越随机和创造性；温度值越低，输出越确定和一致。
 
 ### 社交演练场 API
 
-`POST /api/dojo/chat` 接口支持社交演练场的实时对话功能。与分析接口类似，请求包含对话历史。响应包含 `reply`（AI 角色的回复）和 `feedback`（即时反馈）。反馈对象包含 `score`（评分，0-100）、`analysis`（分析文本）和 `suggestion`（改进建议）。
+`POST /insight/dojo/chat` 接口支持社交演练场的实时对话功能。与分析接口类似，请求包含对话历史。响应包含 `reply`（AI 角色的回复）和 `feedback`（即时反馈）。反馈对象包含 `score`（评分，0-100）、`analysis`（分析文本）和 `suggestion`（改进建议）。
 
 这个接口的温度参数设置为 0.8，略高于分析接口，使对话更加自然和富有变化。AI 角色根据系统提示中定义的人格特征进行回复，模拟真实社交场景中的不同性格类型。
 
@@ -251,6 +274,19 @@ npx cap sync
 将 Web 应用打包为 Android 应用时，需要注意一些适配问题。屏幕尺寸和分辨率差异需要在 CSS 中使用响应式类名处理。触摸交互需要确保点击目标足够大（至少 44x44 像素）。输入框在移动端可能需要特殊处理，如防止自动缩放和调整软键盘弹出行为。原生导航栏的处理需要为底部固定元素留出空间。
 
 项目已经对社交演练场等页面进行了移动端适配优化，包括调整内边距、字体大小、隐藏不必要的元素等。如果发现新的适配问题，可以按照以下思路解决：检查元素是否使用 `flex-shrink-0` 防止被压缩；检查容器是否正确使用 `flex-1` 填充剩余空间；检查固定定位的元素是否正确处理安全区域。
+
+### Android 网络配置
+
+在真机或模拟器上调试时，`localhost` 指向的是 Android 设备本身，而不是您的开发电脑。因此，无法直接使用 `http://localhost:3001` 访问后端 API。
+
+**解决方案：**
+1. 获取开发电脑的局域网 IP 地址（例如 `192.168.1.100`）。
+2. 修改 `frontend/.env.development` 文件：
+   ```env
+   VITE_API_BASE_URL=http://192.168.1.100:9080/insight
+   VITE_USE_MOCK=false
+   ```
+3. 重新运行 `npm run dev`（前端服务需要监听 0.0.0.0 或指定 Host）。
 
 ## 构建与部署
 
@@ -1018,10 +1054,10 @@ describe('Button', () => {
 const request = require('supertest');
 const app = require('../index');
 
-describe('POST /api/analyze', () => {
+describe('POST /insight/analyze', () => {
   it('应该返回有效的分析结果', async () => {
     const response = await request(app)
-      .post('/api/analyze')
+      .post('/insight/analyze')
       .send({ content: '测试对话内容' })
       .expect('Content-Type', /json/)
       .expect(200);
@@ -1032,7 +1068,7 @@ describe('POST /api/analyze', () => {
 
   it('应该拒绝空内容', async () => {
     const response = await request(app)
-      .post('/api/analyze')
+      .post('/insight/analyze')
       .send({ content: '' })
       .expect(400);
 

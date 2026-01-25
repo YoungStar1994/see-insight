@@ -1,65 +1,85 @@
 <script setup>
 import { ref, computed } from 'vue';
-import { Type, Mic, Image as ImageIcon, Send, Loader2, Sparkles } from 'lucide-vue-next';
+import {
+  Type,
+  Mic,
+  Image as ImageIcon,
+  Send,
+  Loader2,
+  Sparkles,
+} from 'lucide-vue-next';
+import { cn } from '@/utils/cn';
+import BaseCard from '@/components/ui/BaseCard.vue';
 
-const props = defineProps({
-  inputContent: String,
-  isAnalyzing: Boolean,
-  activeInputMode: String
+const inputContent = defineModel('inputContent', { default: '' });
+const activeInputMode = defineModel('activeInputMode', { default: 'text' });
+defineProps({
+  isAnalyzing: {
+    type: Boolean,
+    default: false,
+  },
 });
 
-const emit = defineEmits(['update:inputContent', 'analyze', 'startAudio', 'startImage']);
-
-const localInput = computed({
-  get: () => props.inputContent,
-  set: (val) => emit('update:inputContent', val)
-});
+const emit = defineEmits(['analyze', 'startAudio', 'startImage']);
 
 const inputModes = [
   { id: 'text', icon: Type, label: '文字' },
   { id: 'audio', icon: Mic, label: '语音' },
-  { id: 'image', icon: ImageIcon, label: '图片' }
+  { id: 'image', icon: ImageIcon, label: '图片' },
 ];
 
-const canSubmit = computed(() => localInput.value && localInput.value.trim());
+const canSubmit = computed(
+  () => inputContent.value && inputContent.value.trim()
+);
 </script>
 
 <template>
-  <div class="glass-card p-6 space-y-4">
-    <div class="flex p-1 bg-slate-900/50 rounded-xl border border-white/5 w-fit">
+  <BaseCard class="space-y-5">
+    <div
+      class="flex p-1.5 bg-white/10 dark:bg-white/5 backdrop-blur-xl rounded-2xl border border-white/20 dark:border-white/5 w-fit mx-auto sm:mx-0 transition-all duration-500 shadow-sm"
+    >
       <button
         v-for="mode in inputModes"
         :key="mode.id"
-        @click="$emit('update:activeInputMode', mode.id)"
-        :class="[
-          'flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-300',
-          activeInputMode === mode.id
-            ? 'bg-purple-500/20 text-purple-400'
-            : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
-        ]"
+        @click="activeInputMode = mode.id"
+        :data-testid="`mode-btn-${mode.id}`"
+        :class="
+          cn(
+            'flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-all duration-300',
+            activeInputMode === mode.id
+              ? 'bg-white dark:bg-purple-500/30 text-purple-600 dark:text-purple-300 shadow-sm dark:shadow-[0_0_15px_rgba(168,85,247,0.2)]'
+              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-white/10'
+          )
+        "
       >
         <component :is="mode.icon" :size="16" />
-        <span class="text-sm font-medium">{{ mode.label }}</span>
+        <span class="text-xs sm:text-sm font-medium">{{ mode.label }}</span>
       </button>
     </div>
 
     <textarea
-      v-model="localInput"
-      placeholder="输入社交素材，AI 将深度解码潜台词..."
-      class="w-full h-40 bg-slate-900/50 border border-white/5 rounded-2xl p-6 text-slate-200 placeholder:text-slate-600 focus:ring-2 ring-purple-500/30 transition-all resize-none"
+      v-model="inputContent"
+      data-testid="input-textarea"
+      placeholder="输入对话内容，获取改善关系的沟通指引..."
+      class="w-full h-32 sm:h-40 bg-[var(--glass-input-bg)] border border-white/40 dark:border-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-6 text-[var(--text-primary)] placeholder:text-slate-400 dark:placeholder:text-white/40 focus:ring-2 ring-purple-500/20 transition-all resize-none text-sm sm:text-base outline-none shadow-sm dark:shadow-none"
     ></textarea>
 
-    <div class="flex items-center justify-between">
-      <div class="text-xs text-slate-500">
+    <div
+      class="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-0"
+    >
+      <div
+        class="text-xs text-slate-500 w-full sm:w-auto text-center sm:text-left"
+      >
         <Sparkles :size="12" class="inline mr-1" />
         支持多轮对话分析
       </div>
-      <div class="flex gap-3">
+      <div class="flex gap-2 sm:gap-3 w-full sm:w-auto">
         <button
           v-if="activeInputMode === 'audio'"
           @click="$emit('startAudio')"
           :disabled="isAnalyzing"
-          class="px-6 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all active:scale-95 disabled:opacity-50"
+          data-testid="action-btn-audio"
+          class="flex-1 sm:flex-none px-4 sm:px-6 py-2 sm:py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all active:scale-95 disabled:opacity-50 flex justify-center"
         >
           <Mic :size="20" :class="{ 'animate-pulse': isAnalyzing }" />
         </button>
@@ -67,14 +87,16 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
           v-if="activeInputMode === 'image'"
           @click="$emit('startImage')"
           :disabled="isAnalyzing"
-          class="px-6 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all active:scale-95 disabled:opacity-50"
+          data-testid="action-btn-image"
+          class="flex-1 sm:flex-none px-4 sm:px-6 py-2 sm:py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all active:scale-95 disabled:opacity-50 flex justify-center"
         >
           <ImageIcon :size="20" :class="{ 'animate-pulse': isAnalyzing }" />
         </button>
         <button
           @click="$emit('analyze')"
           :disabled="!canSubmit || isAnalyzing"
-          class="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl text-white font-black shadow-lg shadow-purple-900/30 hover:shadow-purple-900/50 transition-all active:scale-95 disabled:opacity-50 disabled:grayscale"
+          data-testid="analyze-btn"
+          class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-8 sm:px-10 py-3 sm:py-4 bg-gradient-to-br from-purple-600 via-purple-500 to-indigo-600 rounded-2xl text-white font-black shadow-xl shadow-purple-900/20 hover:shadow-purple-900/40 hover:scale-[1.02] active:scale-95 disabled:opacity-40 disabled:scale-100 transition-all duration-300 whitespace-nowrap group"
         >
           <Loader2 v-if="isAnalyzing" :size="20" class="animate-spin" />
           <Send v-else :size="20" />
@@ -82,5 +104,5 @@ const canSubmit = computed(() => localInput.value && localInput.value.trim());
         </button>
       </div>
     </div>
-  </div>
+  </BaseCard>
 </template>

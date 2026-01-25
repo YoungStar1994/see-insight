@@ -19,6 +19,9 @@ dist-ssr/
 *.njsproj
 *.sln
 *.sw?
+.agents/
+.gemini/
+.opencode/
 
 # Environment
 .env
@@ -34,3 +37,6 @@ Thumbs.db
 # Agent
 .agent/
 .gemini/
+
+# Test
+/frontend/coverage/

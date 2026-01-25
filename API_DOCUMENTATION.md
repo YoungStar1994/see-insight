@@ -2,11 +2,12 @@
 
 ## 概述
 
-See Insight 后端服务基于 Express.js 构建，提供社交对话分析和社交演练场功能。所有 API 调用均通过 `/api` 前缀访问，支持 JSON 格式的请求和响应。
+See Insight 后端服务基于 Express.js 构建，提供社交对话分析和社交演练场功能。所有 API 调用均通过 `/insight` 前缀访问，支持 JSON 格式的请求和响应。
 
 ### 基础信息
 
-- **服务器端口**: `3001` (可通过环境变量 `PORT` 配置)
+- **服务器端口**: `9080` (可通过环境变量 `PORT` 配置)
+- **API 前缀**: `/insight` (所有 API 调用需通过此前缀访问)
 - **请求限制**: JSON payload 最大 10KB
 - **速率限制**: 每个客户端 15 分钟内最多 100 次 API 调用
 - **AI 服务**: OpenRouter API (DeepSeek-V3 模型)
@@ -27,7 +28,7 @@ See Insight 后端服务基于 Express.js 构建，提供社交对话分析和�
 
 分析用户提供的社交对话片段，返回深度见解，包括潜台词分析、情感识别、权力关系评估和策略建议。
 
-**端点**: `POST /api/analyze`
+**端点**: `POST /insight/analyze`
 
 **请求头**:
 ```http
@@ -109,7 +110,7 @@ Content-Type: application/json
 
 模拟社交对话场景，AI 扮演特定性格角色与用户对话，并提供实时反馈和评分。
 
-**端点**: `POST /api/dojo/chat`
+**端点**: `POST /insight/dojo/chat`
 
 **请求头**:
 ```http
@@ -152,7 +153,6 @@ Content-Type: application/json
 
 **AI 参数**:
 - Temperature: `0.8` (略高，使对话更加自然和富有变化)
-- Max Tokens: `1000` (限制回复长度)
 - Response Format: `json_object`
 - System Prompt: 定义 AI 角色为"控制型人格"
 
@@ -175,11 +175,53 @@ Content-Type: application/json
 
 ---
 
-### 3. 健康检查接口
+### 3. 认证接口
+
+提供用户注册、登录及验证码服务。
+
+**基础路径**: `/insight/auth`
+
+> ⚠️ **计划中**: 认证接口当前尚未实现，属于未来规划功能。
+
+#### 3.1 获取图形验证码
+
+获取用于短信发送前的图形验证码，防止恶意刷短信。
+
+**端点**: `GET /insight/auth/captcha`
+
+> 🚧 **此接口尚未实现**
+
+#### 3.2 发送短信验证码
+
+**端点**: `POST /insight/auth/send-code`
+
+> 🚧 **此接口尚未实现**
+
+#### 3.3 手机号登录/注册
+
+**端点**: `POST /insight/auth/login`
+
+> 🚧 **此接口尚未实现**
+
+#### 3.4 微信登录
+
+**端点**: `POST /insight/auth/wechat-login`
+
+> 🚧 **此接口尚未实现**
+
+#### 3.5 游客登录
+
+**端点**: `POST /insight/auth/guest-login`
+
+> 🚧 **此接口尚未实现**
+
+---
+
+### 4. 健康检查接口
 
 检查服务的运行状态，用于负载均衡器和容器编排系统验证服务可用性。
 
-**端点**: `GET /health`
+**端点**: `GET /insight/health`
 
 **请求头**: 无特殊要求
 
@@ -324,9 +366,9 @@ Content-Type: application/json
 **建议**: 为未来的 API 变更添加版本控制：
 
 ```
-/api/v1/analyze
-/api/v1/dojo/chat
-/api/v2/analyze  (新版本)
+/insight/v1/analyze
+/insight/v1/dojo/chat
+/insight/v2/analyze  (新版本)
 ```
 
 ### 版本兼容性
@@ -379,9 +421,9 @@ app.use(helmet());                              // 1. 安全头
 app.use(cors());                                // 2. 跨域支持
 app.use(express.json({ limit: '10kb' }));      // 3. JSON 解析
 app.use(morgan('dev'));                         // 4. 请求日志
-app.use('/api', rateLimiter);                   // 5. API 速率限制
-app.use('/api/analyze', analyzeRoutes);        // 6. 路由处理
-app.use('/api/dojo', dojoRoutes);
+app.use('/insight', apiLimiter);                // 5. API 速率限制
+app.use('/insight/analyze', analyzeRoutes);    // 6. 路由处理
+app.use('/insight/dojo', dojoRoutes);
 app.use(notFoundHandler);                       // 7. 404 处理
 app.use(errorHandler);                         // 8. 全局错误处理
 ```
@@ -459,7 +501,7 @@ app.use(errorHandler);                         // 8. 全局错误处理
 #### 对话分析
 
 ```bash
-curl -X POST http://localhost:3001/api/analyze \
+curl -X POST http://localhost:9080/insight/analyze \
   -H "Content-Type: application/json" \
   -d '{
     "content": "你从来不听我说话，总是自己做决定。"
@@ -469,7 +511,7 @@ curl -X POST http://localhost:3001/api/analyze \
 #### 社交演练场
 
 ```bash
-curl -X POST http://localhost:3001/api/dojo/chat \
+curl -X POST http://localhost:9080/insight/dojo/chat \
   -H "Content-Type: application/json" \
   -d '{
     "messages": [
@@ -481,7 +523,7 @@ curl -X POST http://localhost:3001/api/dojo/chat \
 #### 健康检查
 
 ```bash
-curl http://localhost:3001/health
+curl http://localhost:9080/insight/health
 ```
 
 ### JavaScript/Fetch 示例
@@ -490,7 +532,7 @@ curl http://localhost:3001/health
 
 ```javascript
 async function analyzeConversation(content) {
-  const response = await fetch('/api/analyze', {
+  const response = await fetch('/insight/analyze', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -515,7 +557,7 @@ console.log(result.data.result);
 
 ```javascript
 async function sendDojoMessage(messages) {
-  const response = await fetch('/api/dojo/chat', {
+  const response = await fetch('/insight/dojo/chat', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -616,6 +658,6 @@ console.log(result.data.feedback.score);
 ### v1.0.0 (2024-01-21)
 
 - 初始版本发布
-- 实现对话分析接口 (`/api/analyze`)
-- 实现社交演练场接口 (`/api/dojo/chat`)
-- 添加健康检查接口 (`/health`)
+- 实现对话分析接口 (`/insight/analyze`)
+- 实现社交演练场接口 (`/insight/dojo/chat`)
+- 添加健康检查接口 (`/insight/health`)

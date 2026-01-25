@@ -24,7 +24,7 @@ DeepSeek 是一款强大的大语言模型，本项目主要利用其：
 在项目根目录的 `.env` 文件中配置以下变量：
 ```env
 # OpenRouter API Key
-VITE_OPENROUTER_API_KEY=your_openrouter_api_key_here
+OPENROUTER_API_KEY=your_openrouter_api_key_here
 ```
 
 ---
@@ -51,7 +51,7 @@ const response = await axios.post('https://openrouter.ai/api/v1/chat/completions
     max_tokens: 2000
 }, {
     headers: {
-        'Authorization': `Bearer ${process.env.VITE_OPENROUTER_API_KEY}`,
+        'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
         'HTTP-Referer': 'https://github.com/jesse-yang/see-insight', // 必填，用于 OpenRouter
         'X-Title': 'See Insight'
     }

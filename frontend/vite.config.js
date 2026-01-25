@@ -6,6 +6,7 @@ import path from 'path'
 // https://vite.dev/config/
 export default defineConfig({
   base: '/',
+  cacheDir: './node_modules/.vite-test',
   plugins: [
     vue(),
     tailwindcss(),
@@ -17,8 +18,8 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '/api': {
-        target: 'http://localhost:3001',
+      '/insight': {
+        target: 'http://localhost:9080',
         changeOrigin: true,
       }
     }
@@ -28,7 +29,22 @@ export default defineConfig({
     include: ['src/**/*.test.{js,ts}'],
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'json', 'html']
+      reporter: ['text', 'json', 'html'],
+      reportsDirectory: './coverage',
+      exclude: [
+        'src/__tests__/**',
+        'src/main.js',
+        '**/*.test.js',
+        '**/*.config.js',
+        '.agent/**',
+        'dist/**',
+        'node_modules/**'
+      ]
+    },
+    poolOptions: {
+      threads: {
+        singleThread: true
+      }
     }
   }
 })

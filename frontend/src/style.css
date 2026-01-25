@@ -1,4 +1,5 @@
-@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Inter:wght@100..900&display=swap');
+@import 'tailwindcss';
 
 @theme {
   /* 背景色 */
@@ -6,21 +7,25 @@
   --color-slate-900: #0f172a;
   --color-slate-800: #1e293b;
   --color-slate-700: #334155;
-  
+
   /* 主色调 */
-  --color-primary-start: #9333ea; /* Purple-600 */
-  --color-primary-end: #4f46e5;   /* Indigo-600 */
-  
+  --color-primary-start: #9333ea;
+  --color-primary-end: #4f46e5;
+
   /* 功能色 */
-  --color-risk-high: #ef4444;    /* Red-500 */
-  --color-risk-mid: #f97316;     /* Orange-500 */
-  --color-safe: #22c55e;         /* Green-500 */
-  --color-emotion: #ec4899;      /* Pink-500 */
+  --color-risk-high: #ef4444;
+  --color-risk-mid: #f97316;
+  --color-safe: #22c55e;
+  --color-emotion: #ec4899;
 
   /* 玻璃拟态增强 */
-  --color-glass-surface: rgba(15, 23, 42, 0.7);
-  --color-glass-border: rgba(255, 255, 255, 0.08);
-  --color-glass-highlight: rgba(255, 255, 255, 0.03);
+  --color-glass-surface: rgba(255, 255, 255, 0.7);
+  --color-glass-border: rgba(255, 255, 255, 0.2);
+  --color-glass-highlight: rgba(255, 255, 255, 0.1);
+  
+  /* Animation Easing */
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 :root {
@@ -28,58 +33,204 @@
   line-height: 1.5;
   font-weight: 400;
 
-  color-scheme: dark;
-  color: rgba(255, 255, 255, 0.92);
-  background-color: var(--color-slate-950);
-
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  /* Light Mode Defaults */
+  color-scheme: light;
+  --bg-page: #f8fafc;
+  --text-primary: #0f172a;
+  
+  /* Glass System Variables */
+  --glass-surface: rgba(255, 255, 255, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --glass-highlight: rgba(255, 255, 255, 0.4);
+  --glass-shadow: 
+    0 4px 6px -1px rgba(0, 0, 0, 0.05),
+    0 10px 15px -3px rgba(0, 0, 0, 0.03),
+    0 0 0 1px rgba(255, 255, 255, 0.3) inset;
+  
+  /* Gradients */
+  --bg-gradient-start: rgba(147, 51, 234, 0.08);
+  --bg-gradient-end: rgba(79, 70, 229, 0.06);
+  --bg-gradient-center: rgba(255, 255, 255, 0.8);
+  
+  --glass-input-bg: rgba(255, 255, 255, 0.4);
+}
+
+:root.dark {
+  /* Dark Mode Overrides */
+  color-scheme: dark;
+  --bg-page: #020617;
+  --text-primary: rgba(255, 255, 255, 0.95);
+  
+  /* Glass System Dark Variables */
+  --glass-surface: rgba(15, 23, 42, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-highlight: rgba(255, 255, 255, 0.05);
+  --glass-shadow: 
+    0 10px 40px -4px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  
+  --bg-gradient-start: rgba(147, 51, 234, 0.2);
+  --bg-gradient-end: rgba(79, 70, 229, 0.15);
+  --bg-gradient-center: rgba(15, 23, 42, 1);
+  
+  --glass-input-bg: rgba(255, 255, 255, 0.05);
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background-color: var(--color-slate-950);
-  background-image: 
-    radial-gradient(circle at 0% 0%, rgba(147, 51, 234, 0.15) 0%, transparent 40%),
-    radial-gradient(circle at 100% 100%, rgba(79, 70, 229, 0.12) 0%, transparent 40%),
-    radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 1) 0%, transparent 100%);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  background-image:
+    radial-gradient(circle at 0% 0%, var(--bg-gradient-start) 0%, transparent 40%),
+    radial-gradient(circle at 100% 100%, var(--bg-gradient-end) 0%, transparent 40%),
+    radial-gradient(circle at 50% 50%, var(--bg-gradient-center) 0%, transparent 100%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3F%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
   background-attachment: fixed;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  background-blend-mode: overlay, soft-light, screen, overlay;
+  opacity: 0.98;
 }
 
-/* 玻璃卡片 */
+/* --- Glassmorphism System --- */
+
+/* Card */
 .glass-card {
-  background: var(--color-glass-surface);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--color-glass-border);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  background: var(--glass-surface);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  transition: all 0.3s var(--ease-smooth);
+  
+  border-radius: 1rem;
+  box-shadow: var(--glass-shadow);
 }
 
-/* 渐变文本 */
+.glass-card.interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 
+    0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04),
+    0 0 0 1px var(--glass-highlight) inset;
+}
+
+/* Panel */
+.glass-panel {
+  background: var(--glass-surface);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  transition: all 0.3s var(--ease-smooth);
+
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+:root.dark .glass-panel {
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Button */
+.glass-button {
+  background: var(--glass-surface);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  transition: all 0.3s var(--ease-smooth);
+
+  border-radius: 0.5rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  font-weight: 500;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.glass-button:hover {
+  background: rgba(255, 255, 255, 0.7);
+  transform: translateY(-1px);
+}
+
+.glass-button:active {
+  transform: translateY(0) scale(0.98);
+}
+
+:root.dark .glass-button {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+:root.dark .glass-button:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* Text Gradient */
 .text-gradient {
   background: linear-gradient(135deg, var(--color-primary-start) 0%, var(--color-primary-end) 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* 动画系统 */
+/* --- Animation System --- */
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
 @keyframes pulse-slow {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.7; }
 }
 
+.animate-fade-in-up {
+  animation: fade-in-up 0.6s var(--ease-pop) forwards;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.4s var(--ease-pop) forwards;
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite linear;
+}
+
 .animate-pulse-slow {
-  animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: pulse-slow 3s ease-in-out infinite;
 }
 
+/* Micro-interactions */
 .hover-scale {
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.2s var(--ease-pop);
 }
-
 .hover-scale:hover {
   transform: scale(1.02);
 }
@@ -87,7 +238,6 @@ body {
 .active-shrink {
   transition: transform 0.1s ease;
 }
-
 .active-shrink:active {
   transform: scale(0.95);
 }
