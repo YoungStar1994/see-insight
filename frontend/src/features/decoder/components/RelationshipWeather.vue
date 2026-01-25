@@ -6,10 +6,58 @@ const props = defineProps({
   summary: {
     type: String,
     default: ''
+  },
+  atmosphere: {
+    type: String,
+    default: ''
   }
 });
 
 const weatherState = computed(() => {
+  // 优先使用后端明确返回的气象字段
+  if (props.atmosphere) {
+    switch (props.atmosphere) {
+      case 'sunny':
+        return {
+          label: '晴朗',
+          icon: Sun,
+          color: 'text-yellow-500',
+          bg: 'bg-yellow-500/10',
+          cls: 'weather-icon-sunny',
+          desc: '沟通如同暖阳，理解与尊重并存。'
+        };
+      case 'storm':
+        return {
+          label: '雷雨',
+          icon: CloudRain,
+          color: 'text-red-500',
+          bg: 'bg-red-500/10',
+          cls: 'weather-icon-storm',
+          desc: '情绪积压严重，建议降低沟通频率，寻求温和切入点。'
+        };
+      case 'fog':
+        return {
+          label: '迷雾',
+          icon: CloudFog,
+          color: 'text-slate-400',
+          bg: 'bg-slate-400/10',
+          cls: 'weather-icon-fog',
+          desc: '核心诉求被掩盖，尝试表达更具体的感受。'
+        };
+      case 'cloudy':
+      default:
+        return {
+          label: '多云',
+          icon: Cloud,
+          color: 'text-blue-400',
+          bg: 'bg-blue-400/10',
+          cls: 'weather-icon-cloudy',
+          desc: '沟通平稳，但缺乏深度的情感链接。'
+        };
+    }
+  }
+
+  // Fallback: 仅在该字段不存在时使用文本匹配 (兼容旧数据)
   const text = props.summary || '';
   if (text.includes('顺畅') || text.includes('融洽') || text.includes('共情')) {
     return {

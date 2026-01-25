@@ -13,6 +13,11 @@ const inputContent = ref('');
 const activeInputMode = ref('text');
 const isRecording = ref(false);
 const isScanning = ref(false);
+const selectedRelationship = ref('一般人际关系');
+
+const relationshipOptions = [
+  '一般人际关系', '恋人/配偶', '暧昧/约会', '同事/上下级', '亲子关系', '陌生人'
+];
 
 const error = ref(null);
 
@@ -24,7 +29,7 @@ const handleAnalyze = async (manualContent = null) => {
   decoderStore.setError(null);
 
   try {
-    const data = await analyzeApi.analyze(contentToAnalyze);
+    const data = await analyzeApi.analyze(contentToAnalyze, selectedRelationship.value);
     if (!data || !data.result) {
       throw new Error('分析结果格式不正确或为空');
     }
@@ -92,6 +97,20 @@ const presets = [
 
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
       <div class="xl:col-span-7 flex flex-col gap-6">
+        <div class="flex flex-wrap gap-2 mb-4 animate-in fade-in slide-in-from-bottom-2">
+          <button
+            v-for="rel in relationshipOptions"
+            :key="rel"
+            @click="selectedRelationship = rel"
+            class="px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 border"
+            :class="selectedRelationship === rel 
+              ? 'bg-purple-600 text-white border-purple-500 shadow-md shadow-purple-500/20' 
+              : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-purple-300 dark:hover:border-purple-700'"
+          >
+            {{ rel }}
+          </button>
+        </div>
+
         <InputPanel
           v-model:inputContent="inputContent"
           v-model:activeInputMode="activeInputMode"

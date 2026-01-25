@@ -1,6 +1,6 @@
 <script setup>
-import { computed } from 'vue';
-import { Sparkles, Flame, AlertTriangle, TrendingUp, HeartHandshake, Lightbulb, Shield, Info } from 'lucide-vue-next';
+import { ref, computed } from 'vue';
+import { Sparkles, Flame, AlertTriangle, TrendingUp, HeartHandshake, Lightbulb, Shield, Info, BrainCircuit } from 'lucide-vue-next';
 import BaseCard from '@/components/ui/BaseCard.vue';
 import RadarSpectrum from './RadarSpectrum.vue';
 import RelationshipWeather from './RelationshipWeather.vue';
@@ -10,6 +10,24 @@ const props = defineProps({
     type: Object,
     default: null
   }
+});
+
+const activeChart = ref('emotion'); // 'emotion' | 'personality'
+
+const bigFiveData = computed(() => {
+  if (!props.result?.bigFive) return [];
+  const map = {
+    openness: { label: '开放性', short: 'O' },
+    conscientiousness: { label: '尽责性', short: 'C' },
+    extraversion: { label: '外向性', short: 'E' },
+    agreeableness: { label: '宜人性', short: 'A' },
+    neuroticism: { label: '神经质', short: 'N' }
+  };
+  
+  return Object.entries(props.result.bigFive).map(([key, value]) => ({
+    label: map[key]?.label || key,
+    value: value
+  }));
 });
 
 const getEmotionColorClass = (color) => {
@@ -27,33 +45,109 @@ const getEmotionColorClass = (color) => {
 <template>
   <div v-if="result" class="space-y-6 sm:space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-1000">
     <!-- Component 1: Relationship Weather (Immersive Summary) -->
-    <RelationshipWeather :summary="result.analysisSummary" />
+    <RelationshipWeather :summary="result.analysisSummary" :atmosphere="result.atmosphere" />
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <!-- Component 2: Radar Spectrum (New Visualization) -->
-      <BaseCard class="md:col-span-2 flex flex-col items-center justify-center p-8 bg-white/5 dark:bg-slate-900/40 border-white/10 backdrop-blur-md">
-        <h3 class="w-full text-xs sm:text-sm font-black uppercase text-slate-500 tracking-[0.2em] mb-8 flex items-center gap-2">
-          <Sparkles :size="16" class="text-purple-500" /> 情感多维模型
+      <!-- Component 2: Radar Spectrum (Swappable) -->
+      <BaseCard class="md:col-span-2 flex flex-col items-center justify-center p-8 bg-white/5 dark:bg-slate-900/40 border-white/10 backdrop-blur-md relative overflow-hidden">
+        <!-- Tabs -->
+        <div class="absolute top-6 flex gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+          <button 
+            @click="activeChart = 'emotion'"
+            class="px-3 py-1.5 rounded-md text-xs font-bold transition-all"
+            :class="activeChart === 'emotion' ? 'bg-white dark:bg-slate-700 text-purple-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'"
+          >
+            情感维度
+          </button>
+          <button 
+            v-if="result.bigFive"
+            @click="activeChart = 'personality'"
+            class="px-3 py-1.5 rounded-md text-xs font-bold transition-all"
+            :class="activeChart === 'personality' ? 'bg-white dark:bg-slate-700 text-blue-500 shadow-sm' : 'text-slate-400 hover:text-slate-600'"
+          >
+            大五人格
+          </button>
+        </div>
+
+        <div class="mt-8 transition-all duration-500 w-full flex justify-center">
+          <div v-if="activeChart === 'emotion'" class="flex flex-col items-center animate-in fade-in slide-in-from-right-4">
+            <h3 class="w-full text-xs sm:text-sm font-black uppercase text-slate-500 tracking-[0.2em] mb-8 flex items-center justify-center gap-2">
+              <Sparkles :size="16" class="text-purple-500" /> 情感多维模型
+            </h3>
+            <RadarSpectrum :emotions="result.emotions" :size="260" />
+          </div>
+
+          <div v-else-if="activeChart === 'personality' && result.bigFive" class="flex flex-col items-center animate-in fade-in slide-in-from-right-4">
+            <h3 class="w-full text-xs sm:text-sm font-black uppercase text-slate-500 tracking-[0.2em] mb-8 flex items-center justify-center gap-2">
+              <BrainCircuit :size="16" class="text-blue-500" /> BIG FIVE 人格画像
+            </h3>
+            <RadarSpectrum :emotions="bigFiveData" :size="260" />
+          </div>
+        </div>
+      </BaseCard>
+
+      <!-- Component 3: Psychological Deep Dive (New) -->
+      <BaseCard v-if="result.egoAnalysis" class="md:col-span-2 bg-white/5 dark:bg-slate-900/40 border-white/10">
+        <h3 class="text-xs sm:text-sm font-black uppercase text-slate-500 tracking-[0.2em] mb-4 flex items-center gap-2">
+          <Info :size="16" class="text-blue-500" /> 心理交互分析 (TA模型)
         </h3>
-        <RadarSpectrum :emotions="result.emotions" :size="260" />
+        <div class="flex items-center gap-4 mb-3">
+          <div class="px-3 py-1 bg-blue-500/10 text-blue-500 rounded-lg text-sm font-bold border border-blue-500/20">
+            {{ result.egoAnalysis.state }}
+          </div>
+          <div class="h-2 flex-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div 
+              class="h-full bg-blue-500 transition-all duration-1000" 
+              :style="{ width: `${result.egoAnalysis.score}%` }"
+            ></div>
+          </div>
+          <span class="text-xs font-mono text-slate-400">{{ result.egoAnalysis.score }}%</span>
+        </div>
+        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          {{ result.egoAnalysis.description }}
+        </p>
+      </BaseCard>
+
+      <!-- Component 3.5: Relationship Context (New) -->
+      <BaseCard v-if="result.relationshipAnalysis" class="md:col-span-2 bg-purple-500/5 border-purple-500/10">
+        <h3 class="text-xs sm:text-sm font-black uppercase text-purple-500 tracking-[0.2em] mb-2 flex items-center gap-2">
+          <HeartHandshake :size="16" /> 关系动力视角
+        </h3>
+        <p class="text-sm text-purple-900 dark:text-purple-100/90 leading-relaxed font-medium">
+          {{ result.relationshipAnalysis }}
+        </p>
       </BaseCard>
     </div>
 
     <!-- Component 4: Flags & Focus (Clean) -->
-    <BaseCard v-if="result.flags && result.flags.length" class="bg-white/5 dark:bg-slate-900/40 border-white/10">
+    <BaseCard v-if="(result.flags && result.flags.length) || (result.gottmanCheck && result.gottmanCheck.length)" class="bg-white/5 dark:bg-slate-900/40 border-white/10">
       <h3 class="text-xs sm:text-sm font-black uppercase text-slate-500 tracking-[0.2em] mb-4 flex items-center gap-2">
         <Lightbulb :size="16" class="text-yellow-500" /> 沟通雷点提示
       </h3>
-      <div class="flex flex-wrap gap-2 mb-4">
+      
+      <!-- Existing Flags -->
+      <div v-if="result.flags && result.flags.length" class="flex flex-wrap gap-2 mb-4">
         <span
           v-for="(flag, idx) in result.flags"
-          :key="idx"
+          :key="'flag-'+idx"
           class="px-3 py-1.5 bg-risk-high/10 border border-risk-high/20 rounded-full text-xs font-black text-risk-high uppercase tracking-wider"
         >
           {{ flag.type }}
         </span>
       </div>
-      <p v-if="result.flags[0]?.description" class="text-sm text-slate-500 dark:text-slate-300 leading-relaxed">
+
+      <!-- Gottman Flags -->
+      <div v-if="result.gottmanCheck && result.gottmanCheck.length" class="flex flex-wrap gap-2 mb-4">
+        <span
+          v-for="(flag, idx) in result.gottmanCheck"
+          :key="'gottman-'+idx"
+          class="flex items-center gap-1 px-3 py-1.5 bg-red-500/10 border border-red-500/20 rounded-full text-xs font-black text-red-500 uppercase tracking-wider"
+        >
+          <Flame :size="12" /> {{ flag.label }} ({{ flag.severity }})
+        </span>
+      </div>
+
+      <p v-if="result.flags?.[0]?.description" class="text-sm text-slate-500 dark:text-slate-300 leading-relaxed">
         {{ result.flags[0].description }}
       </p>
     </BaseCard>

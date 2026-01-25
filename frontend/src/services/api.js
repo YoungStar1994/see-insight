@@ -1,8 +1,8 @@
 import api from './axiosInstance';
 
 export const analyzeApi = {
-  async analyze(content) {
-    const response = await api.post('/analyze', { content });
+  async analyze(content, relationship) {
+    const response = await api.post('/analyze', { content, relationship });
     return response.data?.data;
   }
 };
