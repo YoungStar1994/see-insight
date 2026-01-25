@@ -1,8 +1,19 @@
 <script setup>
 import { ref, nextTick, onMounted, computed, watch } from 'vue';
-import { 
-  Shield, Send, Loader2, RefreshCcw, 
-  Target, Zap, ChevronRight, User, AlertTriangle, AlertCircle, X, Maximize2, Minimize2
+import {
+  Shield,
+  Send,
+  Loader2,
+  RefreshCcw,
+  Target,
+  Zap,
+  ChevronRight,
+  User,
+  AlertTriangle,
+  AlertCircle,
+  X,
+  Maximize2,
+  Minimize2,
 } from 'lucide-vue-next';
 import { dojoApi } from '@/services/api';
 import { useDojoStore } from '@/stores/dojo';
@@ -22,7 +33,7 @@ const currentConfig = computed(() => dojoStore.currentConfig);
 
 const userInput = computed({
   get: () => dojoStore.userInput,
-  set: (val) => dojoStore.setUserInput(val)
+  set: (val) => dojoStore.setUserInput(val),
 });
 
 // Watch for configuration changes to scroll to bottom when starting
@@ -44,24 +55,24 @@ const handleSend = async () => {
 
   const currentInput = userInput.value;
   dojoStore.setUserInput('');
-  
+
   dojoStore.addMessage({ role: 'user', content: currentInput });
   await scrollToBottom();
-  
+
   dojoStore.setTyping(true);
   error.value = null;
 
   try {
-    const chatHistory = messages.value.map(m => ({
+    const chatHistory = messages.value.map((m) => ({
       role: m.role,
-      content: m.content
+      content: m.content,
     }));
 
     const data = await dojoApi.sendMessage(chatHistory, {
       characterId: currentConfig.value.characterId,
-      scenarioId: currentConfig.value.scenarioId
+      scenarioId: currentConfig.value.scenarioId,
     });
-    
+
     if (!data || !data.reply) {
       throw new Error('服务器未返回有效的回复内容');
     }
@@ -69,7 +80,7 @@ const handleSend = async () => {
     dojoStore.addMessage({
       role: 'assistant',
       content: data.reply,
-      feedback: data.feedback
+      feedback: data.feedback,
     });
   } catch (err) {
     error.value = err.message;
@@ -100,7 +111,10 @@ const getScoreColor = (score) => {
 
 const getStressLevel = computed(() => {
   // Simple stress calculation based on last feedback score
-  const lastMsg = messages.value.slice().reverse().find(m => m.feedback);
+  const lastMsg = messages.value
+    .slice()
+    .reverse()
+    .find((m) => m.feedback);
   if (!lastMsg) return 'normal';
   const score = lastMsg.feedback.score;
   if (score < 40) return 'high';
@@ -110,9 +124,12 @@ const getStressLevel = computed(() => {
 
 const stressClasses = computed(() => {
   switch (getStressLevel.value) {
-    case 'high': return 'shadow-[0_0_50px_rgba(239,68,68,0.3)] border-risk-high/30';
-    case 'medium': return 'shadow-[0_0_30px_rgba(234,179,8,0.2)] border-risk-mid/30';
-    default: return '';
+    case 'high':
+      return 'shadow-[0_0_50px_rgba(239,68,68,0.3)] border-risk-high/30';
+    case 'medium':
+      return 'shadow-[0_0_30px_rgba(234,179,8,0.2)] border-risk-mid/30';
+    default:
+      return '';
   }
 });
 
@@ -126,34 +143,53 @@ onMounted(() => {
 <template>
   <div class="flex-1 w-full h-full flex flex-col overflow-hidden">
     <!-- Setup Mode -->
-    <DojoSetup v-if="!isConfigured" class="flex-1 animate-in fade-in zoom-in-95 duration-500" />
+    <DojoSetup
+      v-if="!isConfigured"
+      class="flex-1 animate-in fade-in zoom-in-95 duration-500"
+    />
 
     <!-- Simulator Mode -->
-    <div v-else class="max-w-5xl mx-auto w-full flex flex-col flex-1 animate-in fade-in slide-in-from-bottom-8 duration-1000 h-full p-4 md:p-6">
-      
+    <div
+      v-else
+      class="max-w-5xl mx-auto w-full flex flex-col flex-1 animate-in fade-in slide-in-from-bottom-8 duration-1000 h-full p-4 md:p-6"
+    >
       <!-- Header -->
       <header class="flex items-center justify-between mb-4 flex-shrink-0">
         <div class="flex flex-col gap-1">
-          <h2 class="text-xl md:text-2xl font-black flex items-center gap-2 text-[var(--text-primary)]">
+          <h2
+            class="text-xl md:text-2xl font-black flex items-center gap-2 text-[var(--text-primary)]"
+          >
             <Shield class="text-purple-500 w-5 h-5 md:w-6 md:h-6" />
             <span>{{ currentConfig.name }}</span>
           </h2>
-          <div class="flex items-center gap-2 text-xs md:text-sm text-slate-500">
-            <span v-if="currentConfig.scenarioId" class="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-400 font-bold uppercase text-[10px]">剧本模式</span>
-            <span v-else class="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 font-bold uppercase text-[10px]">自由对战</span>
-            <span class="truncate max-w-[200px] md:max-w-md">{{ currentConfig.description }}</span>
+          <div
+            class="flex items-center gap-2 text-xs md:text-sm text-slate-500"
+          >
+            <span
+              v-if="currentConfig.scenarioId"
+              class="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-400 font-bold uppercase text-[10px]"
+              >剧本模式</span
+            >
+            <span
+              v-else
+              class="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 font-bold uppercase text-[10px]"
+              >自由对战</span
+            >
+            <span class="truncate max-w-[200px] md:max-w-md">{{
+              currentConfig.description
+            }}</span>
           </div>
         </div>
-        
+
         <div class="flex items-center gap-2">
-           <button 
+          <button
             @click="resetDojo"
             class="p-2 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
             title="重置"
           >
             <RefreshCcw :size="18" />
           </button>
-          <button 
+          <button
             @click="handleExit"
             class="p-2 rounded-lg hover:bg-risk-high/20 text-slate-400 hover:text-risk-high transition-colors"
             title="退出演练"
@@ -164,97 +200,144 @@ onMounted(() => {
       </header>
 
       <!-- Chat Hub -->
-      <div 
+      <div
         class="flex-1 flex flex-col glass-card relative flex-shrink-0 overflow-hidden transition-all duration-1000"
         :class="stressClasses"
       >
         <!-- Dynamic Stress Background -->
-        <div class="absolute inset-0 pointer-events-none transition-opacity duration-1000" 
+        <div
+          class="absolute inset-0 pointer-events-none transition-opacity duration-1000"
           :class="{
-            'bg-gradient-to-b from-risk-high/10 to-transparent opacity-100': getStressLevel === 'high',
-            'bg-gradient-to-b from-risk-mid/5 to-transparent opacity-100': getStressLevel === 'medium',
-            'bg-gradient-to-b from-purple-500/5 to-transparent opacity-100': getStressLevel === 'low',
-            'opacity-0': getStressLevel === 'normal'
+            'bg-gradient-to-b from-risk-high/10 to-transparent opacity-100':
+              getStressLevel === 'high',
+            'bg-gradient-to-b from-risk-mid/5 to-transparent opacity-100':
+              getStressLevel === 'medium',
+            'bg-gradient-to-b from-purple-500/5 to-transparent opacity-100':
+              getStressLevel === 'low',
+            'opacity-0': getStressLevel === 'normal',
           }"
         ></div>
 
         <!-- Messages Area -->
-        <div 
+        <div
           ref="chatContainer"
           class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 space-y-6 md:space-y-8 scroll-smooth overscroll-contain"
         >
-          <div 
-            v-for="(msg, idx) in messages" 
+          <div
+            v-for="(msg, idx) in messages"
             :key="idx"
             class="flex flex-col gap-3 md:gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500"
             :class="msg.role === 'user' ? 'items-end' : 'items-start'"
           >
             <!-- Message Bubble -->
-            <div 
+            <div
               class="max-w-[90%] md:max-w-[80%] p-4 md:p-5 rounded-2xl relative group transition-all"
               :class="[
-                msg.role === 'user' 
-                  ? 'bg-gradient-to-br from-indigo-600 to-purple-700 text-white shadow-xl shadow-indigo-900/20' 
-                  : 'bg-[var(--glass-input-bg)] border border-slate-200 dark:border-white/10 text-[var(--text-primary)] shadow-sm backdrop-blur-md'
+                msg.role === 'user'
+                  ? 'bg-gradient-to-br from-indigo-600 to-purple-700 text-white shadow-xl shadow-indigo-900/20'
+                  : 'bg-[var(--glass-input-bg)] border border-slate-200 dark:border-white/10 text-[var(--text-primary)] shadow-sm backdrop-blur-md',
               ]"
             >
               <!-- Avatar/Icon -->
-              <div 
+              <div
                 class="absolute -top-2 -right-2 w-5 h-5 md:w-6 md:h-6 rounded-full flex items-center justify-center text-[10px] font-black shadow-lg"
-                :class="msg.role === 'user' ? 'bg-indigo-400 text-indigo-950' : 'bg-risk-high text-white'"
+                :class="
+                  msg.role === 'user'
+                    ? 'bg-indigo-400 text-indigo-950'
+                    : 'bg-risk-high text-white'
+                "
               >
                 <User v-if="msg.role === 'user'" :size="10" />
                 <AlertTriangle v-else :size="10" />
               </div>
 
-              <p class="leading-relaxed font-medium text-sm md:text-base">{{ msg.content }}</p>
+              <p class="leading-relaxed font-medium text-sm md:text-base">
+                {{ msg.content }}
+              </p>
             </div>
 
             <!-- Feedback Module (AI Assistant only) -->
-            <div 
-              v-if="msg.feedback" 
+            <div
+              v-if="msg.feedback"
               class="w-full md:w-[85%] glass-card p-4 md:p-6 bg-[var(--glass-input-bg)] border-slate-200 dark:border-slate-800/50 animate-in zoom-in-95 duration-500"
             >
-              <div class="flex items-center justify-between mb-3 md:mb-4 pb-3 md:pb-4 border-b border-white/5">
+              <div
+                class="flex items-center justify-between mb-3 md:mb-4 pb-3 md:pb-4 border-b border-white/5"
+              >
                 <div class="flex items-center gap-2">
                   <Zap class="text-amber-400" :size="16" />
-                  <span class="text-[10px] md:text-xs font-black uppercase text-slate-500 tracking-widest">即时反馈</span>
+                  <span
+                    class="text-[10px] md:text-xs font-black uppercase text-slate-500 tracking-widest"
+                    >即时反馈</span
+                  >
                 </div>
-                <div class="flex items-center gap-1 font-mono font-bold" :class="getScoreColor(msg.feedback.score)">
+                <div
+                  class="flex items-center gap-1 font-mono font-bold"
+                  :class="getScoreColor(msg.feedback.score)"
+                >
                   <Target :size="12" />
-                  <span class="text-sm md:text-base">{{ msg.feedback.score }}</span>
+                  <span class="text-sm md:text-base">{{
+                    msg.feedback.score
+                  }}</span>
                 </div>
               </div>
-              
+
               <div class="space-y-3 md:space-y-4">
                 <div>
-                  <span class="text-[10px] font-bold text-slate-600 uppercase mb-1 block">分析</span>
-                  <p class="text-sm text-slate-400 leading-relaxed">{{ msg.feedback.analysis }}</p>
+                  <span
+                    class="text-[10px] font-bold text-slate-600 uppercase mb-1 block"
+                    >分析</span
+                  >
+                  <p class="text-sm text-slate-400 leading-relaxed">
+                    {{ msg.feedback.analysis }}
+                  </p>
                 </div>
                 <div class="p-3 bg-safe/5 rounded-lg border border-safe/10">
-                  <span class="text-[10px] font-bold text-safe uppercase mb-1 block">建议</span>
-                  <p class="text-sm text-safe/80 italic">"{{ msg.feedback.suggestion }}"</p>
+                  <span
+                    class="text-[10px] font-bold text-safe uppercase mb-1 block"
+                    >建议</span
+                  >
+                  <p class="text-sm text-safe/80 italic">
+                    "{{ msg.feedback.suggestion }}"
+                  </p>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- Typing Indicator -->
-          <div v-if="isTyping" class="flex gap-2 p-3 bg-[var(--glass-input-bg)] backdrop-blur-md border border-slate-200 dark:border-transparent rounded-xl w-fit animate-pulse">
-             <div class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-700"></div>
-             <div class="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-600"></div>
-             <div class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-700"></div>
+          <div
+            v-if="isTyping"
+            class="flex gap-2 p-3 bg-[var(--glass-input-bg)] backdrop-blur-md border border-slate-200 dark:border-transparent rounded-xl w-fit animate-pulse"
+          >
+            <div
+              class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-700"
+            ></div>
+            <div
+              class="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-600"
+            ></div>
+            <div
+              class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-700"
+            ></div>
           </div>
         </div>
 
         <!-- Input Bar - Fixed at bottom -->
-        <div class="flex-shrink-0 p-3 md:p-6 bg-slate-900/80 border-t border-slate-700/50 backdrop-blur-xl transition-colors">
+        <div
+          class="flex-shrink-0 p-3 md:p-6 bg-slate-900/80 border-t border-slate-700/50 backdrop-blur-xl transition-colors"
+        >
           <!-- Error Display -->
-          <div v-if="error" class="mb-3 p-3 bg-risk-high/10 border border-risk-high/20 rounded-lg flex items-center gap-2">
+          <div
+            v-if="error"
+            class="mb-3 p-3 bg-risk-high/10 border border-risk-high/20 rounded-lg flex items-center gap-2"
+          >
             <AlertCircle :size="16" class="text-risk-high" />
             <span class="text-sm text-risk-high">{{ error }}</span>
           </div>
-          <form @submit.prevent="handleSend" class="flex gap-2 md:gap-4 items-end">
+          <form
+            @submit.prevent="handleSend"
+            class="flex gap-2 md:gap-4 items-end"
+          >
             <div class="flex-1">
               <BaseInput
                 v-model="userInput"

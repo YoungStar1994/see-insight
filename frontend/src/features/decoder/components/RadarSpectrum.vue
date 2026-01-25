@@ -5,13 +5,42 @@ const props = defineProps({
   emotions: {
     type: Array,
     required: true,
-    default: () => []
+    default: () => [],
   },
   size: {
     type: Number,
-    default: 300
-  }
+    default: 300,
+  },
+  color: {
+    type: String,
+    default: 'purple', // 'purple' | 'blue' | 'green' | 'red'
+  },
 });
+
+const colorMap = {
+  purple: {
+    fill: 'rgba(147, 51, 234, 0.2)',
+    stroke: 'rgba(147, 51, 234, 0.8)',
+    shadow: 'rgba(147, 51, 234, 0.4)',
+  },
+  blue: {
+    fill: 'rgba(59, 130, 246, 0.2)',
+    stroke: 'rgba(59, 130, 246, 0.8)',
+    shadow: 'rgba(59, 130, 246, 0.4)',
+  },
+  green: {
+    fill: 'rgba(34, 197, 94, 0.2)',
+    stroke: 'rgba(34, 197, 94, 0.8)',
+    shadow: 'rgba(34, 197, 94, 0.4)',
+  },
+  red: {
+    fill: 'rgba(239, 68, 68, 0.2)',
+    stroke: 'rgba(239, 68, 68, 0.8)',
+    shadow: 'rgba(239, 68, 68, 0.4)',
+  },
+};
+
+const currentTheme = computed(() => colorMap[props.color] || colorMap.purple);
 
 const center = computed(() => props.size / 2);
 const radius = computed(() => (props.size / 2) * 0.5);
@@ -19,12 +48,18 @@ const radius = computed(() => (props.size / 2) * 0.5);
 const points = computed(() => {
   if (!props.emotions?.length) return '';
   const angleStep = (Math.PI * 2) / props.emotions.length;
-  return props.emotions.map((emotion, i) => {
-    const value = Math.max(0, Math.min(100, emotion.value)) / 100;
-    const x = center.value + Math.cos(i * angleStep - Math.PI / 2) * radius.value * value;
-    const y = center.value + Math.sin(i * angleStep - Math.PI / 2) * radius.value * value;
-    return `${x},${y}`;
-  }).join(' ');
+  return props.emotions
+    .map((emotion, i) => {
+      const value = Math.max(0, Math.min(100, emotion.value)) / 100;
+      const x =
+        center.value +
+        Math.cos(i * angleStep - Math.PI / 2) * radius.value * value;
+      const y =
+        center.value +
+        Math.sin(i * angleStep - Math.PI / 2) * radius.value * value;
+      return `${x},${y}`;
+    })
+    .join(' ');
 });
 
 const axisPoints = computed(() => {
@@ -46,21 +81,30 @@ const webLevels = [0.2, 0.4, 0.6, 0.8, 1];
 const webs = computed(() => {
   if (!props.emotions?.length) return [];
   const angleStep = (Math.PI * 2) / props.emotions.length;
-  return webLevels.map(level => {
-    return props.emotions.map((_, i) => {
-      const x = center.value + Math.cos(i * angleStep - Math.PI / 2) * radius.value * level;
-      const y = center.value + Math.sin(i * angleStep - Math.PI / 2) * radius.value * level;
-      return `${x},${y}`;
-    }).join(' ');
+  return webLevels.map((level) => {
+    return props.emotions
+      .map((_, i) => {
+        const x =
+          center.value +
+          Math.cos(i * angleStep - Math.PI / 2) * radius.value * level;
+        const y =
+          center.value +
+          Math.sin(i * angleStep - Math.PI / 2) * radius.value * level;
+        return `${x},${y}`;
+      })
+      .join(' ');
   });
 });
 </script>
 
 <template>
-  <div v-if="emotions && emotions.length" class="radar-spectrum flex flex-col items-center w-full overflow-visible">
-    <svg 
-      :width="size" 
-      :height="size" 
+  <div
+    v-if="emotions && emotions.length"
+    class="radar-spectrum flex flex-col items-center w-full overflow-visible"
+  >
+    <svg
+      :width="size"
+      :height="size"
       class="drop-shadow-2xl overflow-visible"
       :viewBox="`0 0 ${size} ${size}`"
     >
@@ -74,7 +118,7 @@ const webs = computed(() => {
         class="text-slate-200 dark:text-slate-800"
         stroke-width="1"
       />
-      
+
       <!-- Axis Lines -->
       <line
         v-for="(axis, i) in axisPoints"
@@ -91,11 +135,12 @@ const webs = computed(() => {
       <!-- Data Polygon -->
       <polygon
         :points="points"
-        fill="rgba(147, 51, 234, 0.2)"
-        stroke="rgba(147, 51, 234, 0.8)"
+        :fill="currentTheme.fill"
+        :stroke="currentTheme.stroke"
         stroke-width="3"
         stroke-linejoin="round"
         class="data-polygon transition-all duration-700 ease-out"
+        :style="{ filter: `drop-shadow(0 0 8px ${currentTheme.shadow})` }"
       />
 
       <!-- Labels -->
@@ -115,7 +160,7 @@ const webs = computed(() => {
 </template>
 
 <style scoped>
-.data-polygon {
+/* .data-polygon {
   filter: drop-shadow(0 0 8px rgba(147, 51, 234, 0.4));
-}
+} */
 </style>

@@ -26,7 +26,7 @@ const authRealService = {
 
   async guestLogin() {
     return api.post('/auth/guest-login');
-  }
+  },
 };
 
 // Toggle

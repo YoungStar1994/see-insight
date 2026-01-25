@@ -5,12 +5,13 @@ export const useDojoStore = defineStore('dojo', () => {
   const messages = ref([]);
   const isTyping = ref(false);
   const userInput = ref('');
-  
+
   const currentConfig = ref({
     characterId: 'controller',
     scenarioId: null,
     name: '控制型人格 (The Controller)',
-    opening: '你怎么又不接我电话？我不是说了吗，我有急事找你，你现在做事怎么一点交代都没有？'
+    opening:
+      '你怎么又不接我电话？我不是说了吗，我有急事找你，你现在做事怎么一点交代都没有？',
   });
 
   const isConfigured = ref(false);
@@ -38,8 +39,8 @@ export const useDojoStore = defineStore('dojo', () => {
       {
         role: 'assistant',
         content: currentConfig.value.opening,
-        feedback: null
-      }
+        feedback: null,
+      },
     ];
     userInput.value = '';
     isTyping.value = false;
@@ -52,7 +53,7 @@ export const useDojoStore = defineStore('dojo', () => {
 
   // Initialize with default if not configured
   if (messages.value.length === 0 && !isConfigured.value) {
-     resetDojo();
+    resetDojo();
   }
 
   return {
@@ -66,6 +67,6 @@ export const useDojoStore = defineStore('dojo', () => {
     setUserInput,
     configureDojo,
     resetDojo,
-    exitDojo
+    exitDojo,
   };
 });

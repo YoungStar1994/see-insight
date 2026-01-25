@@ -4,7 +4,7 @@ export const analyzeApi = {
   async analyze(content, relationship) {
     const response = await api.post('/analyze', { content, relationship });
     return response.data?.data;
-  }
+  },
 };
 
 export const dojoApi = {
@@ -16,15 +16,15 @@ export const dojoApi = {
     const response = await api.post('/dojo/chat', {
       messages,
       characterId: config.characterId,
-      scenarioId: config.scenarioId
+      scenarioId: config.scenarioId,
     });
     return response.data?.data;
-  }
+  },
 };
 
 export const healthApi = {
   async check() {
     const response = await api.get('/health');
     return response.data;
-  }
+  },
 };

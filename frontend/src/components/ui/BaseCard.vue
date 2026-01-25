@@ -9,17 +9,20 @@ const props = defineProps({
   hoverEffect: {
     type: Boolean,
     default: false,
-  }
+  },
 });
 </script>
 
 <template>
-  <div 
-    :class="cn(
-      'glass-card rounded-2xl transition-all duration-300',
-      !noPadding && 'p-6',
-      hoverEffect && 'hover:scale-[1.01] hover:shadow-xl'
-    )"
+  <div
+    :class="
+      cn(
+        'glass-card transition-all duration-300',
+        !noPadding && 'p-6',
+        hoverEffect && 'interactive',
+        $attrs.class
+      )
+    "
   >
     <slot></slot>
   </div>
