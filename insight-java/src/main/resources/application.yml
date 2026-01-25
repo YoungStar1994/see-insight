@@ -1,0 +1,49 @@
+spring:
+  ai:
+    openai:
+      api-key: sk-8d0a7084ca87461986ca3e6a565a89e4
+      base-url: https://api.deepseek.com/v1
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  # MySQL 数据库配置
+  datasource:
+    url: jdbc:mysql://localhost:3306/test?useSSL=false&serverTimezone=UTC
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  # Redis 配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: 
+      database: 0
+
+deepseek:
+    api:
+      key: sk-8d0a7084ca87461986ca3e6a565a89e4
+      url: https://api.deepseek.com
+    #url: https://api.deepseek.com/v1
+
+# MyBatis 配置
+mybatis:
+  mapper-locations: classpath:mappers/*.xml
+  type-aliases-package: com.insight.entity
+
+# 微信小程序配置
+wechat:
+  appid: your-app-id
+  appsecret: your-app-secret
+
+# 短信服务配置
+sms:
+  accessKeyId: your-access-key-id
+  accessKeySecret: your-access-key-secret
+  signName: YourSignName
+  templateCode: SMS_123456789
+
+# 文件上传配置
+file:
+  upload:
+    path: /Users/zhengwei/MyProject/test/upload
