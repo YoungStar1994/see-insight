@@ -55,7 +55,7 @@ describe('DecoderView.vue', () => {
         expect(store.setAnalyzing).toHaveBeenCalledWith(true);
         await new Promise(process.nextTick);
 
-        expect(analyzeApi.analyze).toHaveBeenCalledWith('test input');
+        expect(analyzeApi.analyze).toHaveBeenCalledWith('test input', '一般人际关系');
         expect(store.addToHistory).toHaveBeenCalled();
         expect(store.setAnalyzing).toHaveBeenCalledWith(false);
     });
