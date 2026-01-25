@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, watch, nextTick } from 'vue';
 import { Sparkles, MessageSquareQuote, AlertTriangle } from 'lucide-vue-next';
 import { analyzeApi } from '@/services/api';
 import { useDecoderStore } from '@/stores/decoder';
@@ -20,6 +20,13 @@ const relationshipOptions = [
 ];
 
 const error = ref(null);
+const isRestoringHistory = ref(false);
+
+watch(inputContent, (newVal) => {
+  if (!isRestoringHistory.value) {
+    decoderStore.clearResult();
+  }
+});
 
 const handleAnalyze = async (manualContent = null) => {
   const contentToAnalyze = manualContent || inputContent.value;
@@ -71,6 +78,7 @@ const clearHistory = () => {
 };
 
 const loadFromHistory = (item) => {
+  isRestoringHistory.value = true;
   inputContent.value = item.content || item.originalContent;
   decoderStore.addToHistory(item.result ? {
     originalContent: item.content || item.originalContent,
@@ -78,6 +86,10 @@ const loadFromHistory = (item) => {
     timestamp: item.timestamp,
     ...item.result
   } : { originalContent: item.content || item.originalContent, preview: item.preview, timestamp: item.timestamp });
+  
+  nextTick(() => {
+    isRestoringHistory.value = false;
+  });
 };
 
 const presets = [

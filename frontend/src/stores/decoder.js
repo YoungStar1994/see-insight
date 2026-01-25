@@ -29,6 +29,10 @@ export const useDecoderStore = defineStore('decoder', () => {
     syncToLocalStorage();
   };
 
+  const clearResult = () => {
+    currentResult.value = null;
+  };
+
   const setAnalyzing = (value) => {
     isAnalyzing.value = value;
   };
@@ -44,6 +48,7 @@ export const useDecoderStore = defineStore('decoder', () => {
     error,
     addToHistory,
     clearHistory,
+    clearResult,
     setAnalyzing,
     setError
   };
