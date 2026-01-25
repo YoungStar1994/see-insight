@@ -131,7 +131,7 @@ const navigateTo = (path) => {
     </aside>
 
     <!-- Mobile Header -->
-    <header class="md:hidden fixed top-0 left-0 right-0 h-16 glass-card rounded-none border-t-0 border-x-0 z-50 flex items-center justify-between px-6 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl transition-all duration-300">
+    <header class="md:hidden fixed top-0 left-0 right-0 h-[calc(4rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] glass-card rounded-none border-t-0 border-x-0 z-50 flex items-center justify-between px-6 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl transition-all duration-300">
       <div class="flex items-center gap-2.5">
          <div class="p-1.5 bg-gradient-to-br from-purple-500/20 to-indigo-500/20 rounded-lg">
             <BrainCircuit class="text-purple-600 dark:text-purple-400" :size="20" />
@@ -150,14 +150,14 @@ const navigateTo = (path) => {
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1 flex flex-col md:ml-80 min-h-screen p-4 md:p-8 mt-24 md:mt-4 transition-all duration-700">
+    <main class="flex-1 flex flex-col md:ml-80 min-h-screen p-4 md:p-8 mt-[calc(6rem+env(safe-area-inset-top,0px))] md:mt-4 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:pb-8 transition-all duration-700">
       <div class="max-w-7xl mx-auto w-full">
         <slot></slot>
       </div>
     </main>
 
     <!-- Mobile Bottom Nav -->
-    <nav class="md:hidden fixed bottom-6 left-6 right-6 h-20 glass-card rounded-[2.5rem] flex items-center justify-around px-2 z-50 border-white/20 dark:border-white/10 shadow-2xl">
+    <nav class="md:hidden fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] left-6 right-6 h-20 glass-card rounded-[2.5rem] flex items-center justify-around px-2 z-50 border-white/20 dark:border-white/10 shadow-2xl">
       <button
         v-for="item in navigation"
         :key="item.id"

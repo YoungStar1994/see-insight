@@ -2,15 +2,18 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
 export const useDojoStore = defineStore('dojo', () => {
-  const messages = ref([
-    {
-      role: 'assistant',
-      content: '你怎么又不接我电话？我不是说了吗，我有急事找你，你现在做事怎么一点交代都没有？',
-      feedback: null
-    }
-  ]);
+  const messages = ref([]);
   const isTyping = ref(false);
   const userInput = ref('');
+  
+  const currentConfig = ref({
+    characterId: 'controller',
+    scenarioId: null,
+    name: '控制型人格 (The Controller)',
+    opening: '你怎么又不接我电话？我不是说了吗，我有急事找你，你现在做事怎么一点交代都没有？'
+  });
+
+  const isConfigured = ref(false);
 
   const addMessage = (message) => {
     messages.value.push(message);
@@ -24,30 +27,45 @@ export const useDojoStore = defineStore('dojo', () => {
     userInput.value = value;
   };
 
-  const clearMessages = () => {
+  const configureDojo = (config) => {
+    currentConfig.value = config;
+    isConfigured.value = true;
+    resetDojo();
+  };
+
+  const resetDojo = () => {
     messages.value = [
       {
         role: 'assistant',
-        content: '你怎么又不接我电话？我不是说了吗，我有急事找你，你现在做事怎么一点交代都没有？',
+        content: currentConfig.value.opening,
         feedback: null
       }
     ];
     userInput.value = '';
-  };
-
-  const resetDojo = () => {
-    clearMessages();
     isTyping.value = false;
   };
+
+  const exitDojo = () => {
+    isConfigured.value = false;
+    messages.value = [];
+  };
+
+  // Initialize with default if not configured
+  if (messages.value.length === 0 && !isConfigured.value) {
+     resetDojo();
+  }
 
   return {
     messages,
     isTyping,
     userInput,
+    currentConfig,
+    isConfigured,
     addMessage,
     setTyping,
     setUserInput,
-    clearMessages,
-    resetDojo
+    configureDojo,
+    resetDojo,
+    exitDojo
   };
 });

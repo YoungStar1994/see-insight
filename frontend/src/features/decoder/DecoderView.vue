@@ -24,8 +24,11 @@ const handleAnalyze = async (manualContent = null) => {
   decoderStore.setError(null);
 
   try {
-    const response = await analyzeApi.analyze(contentToAnalyze);
-    const result = response.result;
+    const data = await analyzeApi.analyze(contentToAnalyze);
+    if (!data || !data.result) {
+      throw new Error('分析结果格式不正确或为空');
+    }
+    const result = data.result;
     
     decoderStore.addToHistory({
       originalContent: contentToAnalyze,
