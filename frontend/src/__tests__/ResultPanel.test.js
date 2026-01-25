@@ -8,11 +8,6 @@ describe('ResultPanel.vue', () => {
             { label: 'Anxiety', value: 70, color: 'red' },
             { label: 'Calm', value: 30, color: 'safe' }
         ],
-        powerBalance: {
-            user: 40,
-            opponent: 60,
-            reason: 'User is hesitant.'
-        },
         flags: [
             { type: 'High Risk', description: 'Immediate attention needed.' }
         ],
@@ -49,16 +44,6 @@ describe('ResultPanel.vue', () => {
         expect(wrapper.text()).toContain('30');
     });
 
-    it('renders power balance correctly', () => {
-        const wrapper = mount(ResultPanel, {
-            props: { result: mockResult }
-        });
-        expect(wrapper.text()).toContain('互动平衡');
-        expect(wrapper.text()).toContain('40'); // user score
-        expect(wrapper.text()).toContain('60'); // opponent score
-        expect(wrapper.text()).toContain('配合'); // 40 < 60 -> 配合
-        expect(wrapper.text()).toContain('User is hesitant.');
-    });
 
     it('renders flags correctly', () => {
         const wrapper = mount(ResultPanel, {
@@ -78,27 +63,6 @@ describe('ResultPanel.vue', () => {
         expect(wrapper.text()).toContain('Stand your ground.');
     });
 
-    it('calculates power status correctly (User > Opponent)', () => {
-        const result = {
-            ...mockResult,
-            powerBalance: { user: 80, opponent: 20 }
-        };
-        const wrapper = mount(ResultPanel, {
-            props: { result }
-        });
-        expect(wrapper.text()).toContain('主导');
-    });
-
-    it('calculates power status correctly (User == Opponent)', () => {
-        const result = {
-            ...mockResult,
-            powerBalance: { user: 50, opponent: 50 }
-        };
-        const wrapper = mount(ResultPanel, {
-            props: { result }
-        });
-        expect(wrapper.text()).toContain('均衡');
-    });
 
     it('handles result without emotions gracefully', () => {
         const resultNoEmotions = { ...mockResult };

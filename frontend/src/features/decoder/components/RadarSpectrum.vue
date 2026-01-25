@@ -14,13 +14,11 @@ const props = defineProps({
 });
 
 const center = computed(() => props.size / 2);
-const radius = computed(() => (props.size / 2) * 0.8);
+const radius = computed(() => (props.size / 2) * 0.5);
 
 const points = computed(() => {
-  if (!props.emotions || props.emotions.length === 0) return '';
-  
+  if (!props.emotions?.length) return '';
   const angleStep = (Math.PI * 2) / props.emotions.length;
-  
   return props.emotions.map((emotion, i) => {
     const value = Math.max(0, Math.min(100, emotion.value)) / 100;
     const x = center.value + Math.cos(i * angleStep - Math.PI / 2) * radius.value * value;
@@ -30,23 +28,24 @@ const points = computed(() => {
 });
 
 const axisPoints = computed(() => {
-  if (!props.emotions || props.emotions.length === 0) return [];
+  if (!props.emotions?.length) return [];
   const angleStep = (Math.PI * 2) / props.emotions.length;
-  
   return props.emotions.map((emotion, i) => {
-    const x = center.value + Math.cos(i * angleStep - Math.PI / 2) * radius.value;
-    const y = center.value + Math.sin(i * angleStep - Math.PI / 2) * radius.value;
-    const lx = center.value + Math.cos(i * angleStep - Math.PI / 2) * (radius.value + 20);
-    const ly = center.value + Math.sin(i * angleStep - Math.PI / 2) * (radius.value + 20);
+    const angle = i * angleStep - Math.PI / 2;
+    const x = center.value + Math.cos(angle) * radius.value;
+    const y = center.value + Math.sin(angle) * radius.value;
+    // 标签偏移加大，并根据角度微调对齐
+    const labelOffset = 30;
+    const lx = center.value + Math.cos(angle) * (radius.value + labelOffset);
+    const ly = center.value + Math.sin(angle) * (radius.value + labelOffset);
     return { x, y, lx, ly, label: emotion.label };
   });
 });
 
 const webLevels = [0.2, 0.4, 0.6, 0.8, 1];
 const webs = computed(() => {
-  if (!props.emotions || props.emotions.length === 0) return [];
+  if (!props.emotions?.length) return [];
   const angleStep = (Math.PI * 2) / props.emotions.length;
-  
   return webLevels.map(level => {
     return props.emotions.map((_, i) => {
       const x = center.value + Math.cos(i * angleStep - Math.PI / 2) * radius.value * level;
@@ -58,8 +57,13 @@ const webs = computed(() => {
 </script>
 
 <template>
-  <div v-if="emotions && emotions.length" class="radar-spectrum flex flex-col items-center">
-    <svg :width="size" :height="size" class="drop-shadow-2xl">
+  <div v-if="emotions && emotions.length" class="radar-spectrum flex flex-col items-center w-full overflow-visible">
+    <svg 
+      :width="size" 
+      :height="size" 
+      class="drop-shadow-2xl overflow-visible"
+      :viewBox="`0 0 ${size} ${size}`"
+    >
       <!-- Background Webs -->
       <polygon
         v-for="(web, i) in webs"
@@ -90,6 +94,7 @@ const webs = computed(() => {
         fill="rgba(147, 51, 234, 0.2)"
         stroke="rgba(147, 51, 234, 0.8)"
         stroke-width="3"
+        stroke-linejoin="round"
         class="data-polygon transition-all duration-700 ease-out"
       />
 
@@ -101,7 +106,7 @@ const webs = computed(() => {
         :y="axis.ly"
         text-anchor="middle"
         dominant-baseline="middle"
-        class="text-[10px] sm:text-xs font-bold fill-slate-500 dark:fill-slate-400"
+        class="text-[11px] sm:text-[13px] font-black fill-slate-500 dark:fill-slate-400 select-none"
       >
         {{ axis.label }}
       </text>

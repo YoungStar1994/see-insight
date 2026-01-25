@@ -101,9 +101,9 @@ const presets = [
           @startImage="startImageSimulation"
         />
 
-        <div v-if="decoderStore.error" class="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
-          <AlertTriangle :size="20" />
-          <span>{{ decoderStore.error }}</span>
+        <div v-if="decoderStore.error" class="p-4 sm:p-5 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400 flex items-center gap-3 sm:gap-4 animate-in fade-in slide-in-from-top-2 shadow-sm font-medium">
+          <AlertTriangle :size="20" class="shrink-0" />
+          <span class="text-sm sm:text-base">{{ decoderStore.error }}</span>
         </div>
 
         <ResultPanel :result="decoderStore.currentResult" />
