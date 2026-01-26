@@ -16,14 +16,7 @@ const axiosInstance = axios.create({
 // Response Interceptor
 axiosInstance.interceptors.response.use(
   (response) => {
-    // If the backend returns a standard envelope { data: ... }, we can unwrap it here if we want.
-    // However, adhering to the skill, services usually expect response.data.data.
-    // Let's return the full response here and let the service layer handle specific unwrapping
-    // OR we can unwrap here to simplify services.
-    // The previous api.js did: return json.data.
-
-    // Let's standardise: return the Axios response, but if the backend follows standard,
-    // the actionable data is often nested.
+    // Return the full response here. Service layer should handle specific unwrapping (e.g. response.data).
     return response;
   },
   (error) => {

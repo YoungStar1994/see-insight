@@ -3,6 +3,8 @@ import { ref, watch, nextTick } from 'vue';
 import { Sparkles, MessageSquareQuote, AlertTriangle } from 'lucide-vue-next';
 import { analyzeApi } from '@/services/api';
 import { useDecoderStore } from '@/stores/decoder';
+import { simulationService } from '@/services/simulationService';
+import { RELATIONSHIP_OPTIONS, PRESETS } from '@/constants/decoder';
 import InputPanel from './components/InputPanel.vue';
 import ResultPanel from './components/ResultPanel.vue';
 import HistoryPanel from './components/HistoryPanel.vue';
@@ -13,16 +15,9 @@ const inputContent = ref('');
 const activeInputMode = ref('text');
 const isRecording = ref(false);
 const isScanning = ref(false);
-const selectedRelationship = ref('一般人际关系');
+const selectedRelationship = ref(RELATIONSHIP_OPTIONS[0]);
 
-const relationshipOptions = [
-  '一般人际关系',
-  '恋人/配偶',
-  '暧昧/约会',
-  '同事/上下级',
-  '亲子关系',
-  '陌生人',
-];
+const relationshipOptions = RELATIONSHIP_OPTIONS;
 
 const error = ref(null);
 const isRestoringHistory = ref(false);
@@ -66,23 +61,25 @@ const handleAnalyze = async (manualContent = null) => {
 };
 
 const startAudioSimulation = () => {
-  isRecording.value = true;
-  setTimeout(() => {
-    isRecording.value = false;
-    inputContent.value =
-      '（带着哭腔）你怎么总是这么晚才回消息？你是不是根本不在乎我了？';
-    handleAnalyze();
-  }, 3000);
+  simulationService.simulateAudio(
+    () => { isRecording.value = true; },
+    (text) => {
+      isRecording.value = false;
+      inputContent.value = text;
+      handleAnalyze();
+    }
+  );
 };
 
 const startImageSimulation = () => {
-  isScanning.value = true;
-  setTimeout(() => {
-    isScanning.value = false;
-    inputContent.value =
-      'A: 明晚一起吃个饭？\nB: 看情况吧，最近挺忙的。\nA: 忙到连吃饭的时间都没有了？还是在躲着我？';
-    handleAnalyze();
-  }, 2500);
+  simulationService.simulateImage(
+    () => { isScanning.value = true; },
+    (text) => {
+      isScanning.value = false;
+      inputContent.value = text;
+      handleAnalyze();
+    }
+  );
 };
 
 const clearHistory = () => {
@@ -112,16 +109,7 @@ const loadFromHistory = (item) => {
   });
 };
 
-const presets = [
-  {
-    label: '高压沟通示例',
-    text: '"我这都是为了你好，除了我还有谁能忍受你这种脾气？"',
-  },
-  {
-    label: '情感施压示例',
-    text: '"你要是不帮我这个忙，我真的不知道该怎么办了，我在你心里就这么不重要吗？"',
-  },
-];
+const presets = PRESETS;
 </script>
 
 <template>
