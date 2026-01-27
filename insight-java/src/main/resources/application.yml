@@ -26,6 +26,13 @@ deepseek:
       url: https://api.deepseek.com
     #url: https://api.deepseek.com/v1
 
+# OpenRouter API 配置（用于 Insight 分析功能）
+openrouter:
+  api:
+    key: ${OPENROUTER_API_KEY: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}
+    url: https://openrouter.ai/api/v1
+  model: deepseek/deepseek-chat
+
 # MyBatis 配置
 mybatis:
   mapper-locations: classpath:mappers/*.xml

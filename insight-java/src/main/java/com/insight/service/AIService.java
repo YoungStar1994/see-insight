@@ -2,8 +2,12 @@ package com.insight.service;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+import java.util.Map;
+
 /**
- * AI服务接口，用于处理与DeepSeek API的交互
+ * AI服务接口，用于处理与 AI API 的交互
+ * 支持 DeepSeek 直接调用和 OpenRouter 网关调用
  */
 public interface AIService {
 
@@ -25,4 +29,37 @@ public interface AIService {
      * @throws Exception 分析过程中可能出现的异常
      */
     String analyzeFiles(MultipartFile[] files, String uuid, String userMessage, String uploadPath) throws Exception;
+
+    // ============ OpenRouter 相关方法 ============
+
+    /**
+     * 通过 OpenRouter 发送聊天完成请求
+     *
+     * @param messages    消息列表
+     * @param temperature 温度参数（创造性，0-2）
+     * @param maxTokens   最大令牌数
+     * @param reasoning   是否启用推理模式
+     * @return API 响应 Map
+     */
+    Map<String, Object> chatCompletion(List<Map<String, Object>> messages,
+                                       Double temperature,
+                                       Integer maxTokens,
+                                       Boolean reasoning);
+
+    /**
+     * 解析 API 响应，提取 JSON 内容
+     *
+     * @param response API 响应对象
+     * @return 解析后的 Map
+     */
+    Map<String, Object> parseResponse(Map<String, Object> response);
+
+    /**
+     * 获取响应中的推理详情（如果有）
+     *
+     * @param response API 响应对象
+     * @return 推理详情 Map，如果没有则返回 null
+     */
+    Map<String, Object> getReasoningDetails(Map<String, Object> response);
 }
+
