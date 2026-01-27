@@ -5,27 +5,39 @@ const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 
 // Real implementation
 const authRealService = {
-  async getCaptcha() {
-    return api.get('/auth/captcha');
+  async getCaptcha(phone, deviceId) {
+    // 后端接口: /api/users/captcha/generate
+    // 参数: deviceId, phone
+    return api.post(`/api/users/captcha/generate?phone=${phone}&deviceId=${deviceId}`);
   },
 
-  async sendCode(phone, captchaCode, captchaKey) {
-    if (!phone) throw new Error('请输入手机号');
-    if (!captchaCode || !captchaKey) throw new Error('请输入图形验证码');
-    return api.post('/auth/send-code', { phone, captchaCode, captchaKey });
+  async sendCode(phone, deviceId, captcha) {
+    // 后端接口: /api/users/sms/send
+    // 参数: phone, deviceId, captcha
+    const params = new URLSearchParams();
+    params.append('phone', phone);
+    params.append('deviceId', deviceId);
+    params.append('captcha', captcha);
+    return api.post('/api/users/sms/send', params);
   },
 
-  async login(phone, code) {
-    if (!phone || !code) throw new Error('请输入手机号和验证码');
-    return api.post('/auth/login', { phone, code });
+  async login(phone, password) {
+    // 后端接口: /api/users/login
+    // 注意：后端目前逻辑是手机号+密码登录
+    const params = new URLSearchParams();
+    params.append('phone', phone);
+    params.append('password', password);
+    return api.post('/api/users/login', params);
   },
 
-  async wechatLogin() {
-    return api.get('/auth/wechat/login');
+  async wechatLogin(code) {
+    // 后端接口: /api/users/wechat/login
+    return api.post(`/api/users/wechat/login?code=${code}`);
   },
 
   async guestLogin() {
-    return api.post('/auth/guest-login');
+    // 后端目前没有 guest-login，暂时保留或抛错
+    throw new Error('后端暂不支持游客登录');
   },
 };
 

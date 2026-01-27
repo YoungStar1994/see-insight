@@ -19,7 +19,11 @@ export default defineConfig({
   server: {
     proxy: {
       '/insight': {
-        target: 'http://localhost:9080',
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+      '/api': {
+        target: 'http://localhost:8080',
         changeOrigin: true,
       }
     }

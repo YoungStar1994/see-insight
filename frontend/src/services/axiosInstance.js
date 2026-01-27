@@ -3,7 +3,7 @@ import axios from 'axios';
 // Get base URL from environment variable, fallback to absolute path if needed,
 // though proxy is usually preferred in dev.
 // Note: In Vite, env variables are accessed via import.meta.env
-const baseURL = import.meta.env.VITE_API_BASE_URL || '/insight';
+const baseURL = import.meta.env.VITE_API_BASE_URL || '';
 
 const axiosInstance = axios.create({
   baseURL,
