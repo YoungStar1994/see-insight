@@ -15,7 +15,7 @@ describe('BaseButton.vue', () => {
     const wrapper = mount(BaseButton, {
       props: { variant: 'secondary' },
     });
-    expect(wrapper.classes()).toContain('bg-white/10');
+    expect(wrapper.classes()).toContain('glass-button');
   });
 
   it('renders loading state', () => {

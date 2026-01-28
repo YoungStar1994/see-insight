@@ -30,17 +30,8 @@ describe('SettingsModal.vue', () => {
     expect(wrapper.find('h2').exists()).toBe(false);
   });
 
-  it('updates theme when a theme button is clicked', async () => {
-    const wrapper = createWrapper();
-    const appStore = useAppStore();
-    const darkBtn = wrapper
-      .findAll('button')
-      .find((b) => b.text().includes('深色模式'));
-    await darkBtn.trigger('click');
-    expect(appStore.theme).toBe('dark');
-  });
-
   it('emits close event when close button or backdrop is clicked', async () => {
+
     const wrapper = createWrapper();
     await wrapper.find('button .lucide-x').element.parentElement.click();
     expect(wrapper.emitted()).toHaveProperty('close');

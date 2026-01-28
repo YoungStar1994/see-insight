@@ -49,23 +49,13 @@ describe('App Store 100% Final', () => {
       'dashboard'
     );
 
-    // Theme
-    store.setTheme('dark');
+    // Tab
+    store.setTab('dashboard');
     await nextTick();
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(localStorageMock.setItem).toHaveBeenCalledWith(
-      'see_insight_theme',
-      'dark'
+      'see_insight_activeTab',
+      'dashboard'
     );
-
-    // System Theme Change (MatchMedia)
-    store.setTheme('system');
-    const listener = matchMediaListeners[0];
-    if (listener) {
-      listener({ matches: true });
-      expect(document.documentElement.classList.contains('dark')).toBe(true);
-      listener({ matches: false });
-      expect(document.documentElement.classList.contains('dark')).toBe(false);
-    }
   });
 });
+

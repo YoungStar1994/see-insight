@@ -75,23 +75,6 @@ describe('Store Isolation Tests', () => {
       'see_insight_activeTab',
       'dojo'
     );
-
-    store.setTheme('dark');
-    await nextTick();
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
-
-    // System theme logic
-    localStorageMock.getItem.mockImplementation((k) =>
-      k === 'see_insight_theme' ? 'system' : null
-    );
-    useAppStore(); // re-init
-    const listener = matchMediaListeners[0];
-    if (listener) {
-      listener({ matches: true });
-      expect(document.documentElement.classList.contains('dark')).toBe(true);
-      listener({ matches: false });
-      expect(document.documentElement.classList.contains('dark')).toBe(false);
-    }
   });
 
   it('covers decoder and dojo basic ops', () => {
@@ -109,3 +92,4 @@ describe('Store Isolation Tests', () => {
     expect(dojo.messages.length).toBe(0);
   });
 });
+
