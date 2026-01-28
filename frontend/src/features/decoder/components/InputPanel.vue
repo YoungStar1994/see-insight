@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onUnmounted } from 'vue';
 import {
   Type,
   Mic,
@@ -7,6 +7,7 @@ import {
   Send,
   Loader2,
   Sparkles,
+  X,
 } from 'lucide-vue-next';
 import { cn } from '@/utils/cn';
 import BaseCard from '@/components/ui/BaseCard.vue';
@@ -43,14 +44,27 @@ const handleFileChange = (event) => {
   const files = Array.from(event.target.files);
   if (files.length === 0) return;
 
-  // 添加到已选列表（为简洁起见，目前仅处理单图或首图预览）
-  selectedFiles.value = [...selectedFiles.value, ...files];
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      selectedFiles.value.push({
+        file,
+        url: e.target.result // 这里是 base64 数据
+      });
+    };
+    reader.readAsDataURL(file);
+  });
+  
   emit('imageSelected', files);
 };
 
 const removeFile = (index) => {
   selectedFiles.value.splice(index, 1);
 };
+
+onUnmounted(() => {
+  // Base64 预览图不需要手动调用 revokeObjectURL 清理
+});
 </script>
 
 <template>
@@ -140,16 +154,15 @@ const removeFile = (index) => {
 
     <!-- 图片预览区域 -->
     <div v-if="selectedFiles.length > 0" class="flex flex-wrap gap-3 mt-4 animate-in fade-in zoom-in-95">
-      <div v-for="(file, index) in selectedFiles" :key="index" class="relative group">
+      <div v-for="(item, index) in selectedFiles" :key="index" class="relative group">
         <div class="w-20 h-20 rounded-xl overflow-hidden border border-white/10 shadow-lg">
-          <img :src="URL.createObjectURL(file)" class="w-full h-full object-cover" />
+          <img :src="item.url" class="w-full h-full object-cover" />
         </div>
         <button 
           @click="removeFile(index)"
-          class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+          class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shadow-md"
         >
-          <Loader2 :size="12" class="rotate-45" /> 
-          <!-- 这里借用 Loader2 代替 Close 图标，实际项目中建议导入 X 图标 -->
+          <X :size="12" />
         </button>
       </div>
     </div>

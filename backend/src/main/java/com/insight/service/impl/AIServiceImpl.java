@@ -210,7 +210,7 @@ public class AIServiceImpl implements AIService {
 
         String originalModel = this.openrouterModel;
         try {
-            this.openrouterModel = "google/gemma-3-27b-it:free";
+            this.openrouterModel = "google/gemini-3-flash-preview";
             Map<String, Object> response = chatCompletion(messages, 0.1, 1000, false);
             
             List<Map<String, Object>> choices = (List<Map<String, Object>>) response.get("choices");
