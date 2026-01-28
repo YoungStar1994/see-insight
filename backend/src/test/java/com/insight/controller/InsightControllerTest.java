@@ -57,22 +57,15 @@ class InsightControllerTest {
 
     @Test
     @DisplayName("analyze - 正常分析请求应返回成功")
-    void analyze_ValidRequest_ReturnsSuccess() {
+    void analyze_ValidRequest_ReturnsSuccess() throws Exception {
         // Arrange
         Map<String, String> request = new HashMap<>();
         request.put("content", "今天你怎么又迟到了？");
         request.put("relationship", "情侣关系");
 
-        Map<String, Object> mockResponse = new HashMap<>();
-        mockResponse.put("choices", List.of(Map.of(
-                "message", Map.of("content", "{\"atmosphere\":\"cloudy\"}")
-        )));
-
         Map<String, Object> parsedResult = Map.of("atmosphere", "cloudy");
 
-        when(aiService.chatCompletion(anyList(), anyDouble(), anyInt(), anyBoolean()))
-                .thenReturn(mockResponse);
-        when(aiService.parseResponse(mockResponse)).thenReturn(parsedResult);
+        when(aiService.analyzeText(anyString(), anyString())).thenReturn(parsedResult);
 
         // Act
         ResultBean result = insightController.analyze(request);
@@ -82,7 +75,7 @@ class InsightControllerTest {
         assertEquals("分析完成", result.getMessage());
         assertNotNull(result.getData());
 
-        verify(aiService).chatCompletion(anyList(), eq(1.0), eq(2000), eq(true));
+        verify(aiService).analyzeText(eq("今天你怎么又迟到了？"), eq("情侣关系"));
     }
 
     @Test

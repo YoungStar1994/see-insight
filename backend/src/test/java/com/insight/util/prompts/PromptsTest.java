@@ -99,4 +99,15 @@ class PromptsTest {
         assertTrue(prompt.contains("情绪压力机制"));
         assertTrue(prompt.contains("温和而坚定"));
     }
+
+    @Test
+    @DisplayName("getOcrPrompt - 应包含 OCR 识别规则")
+    void getOcrPrompt_ContainsRequiredRules() {
+        String prompt = Prompts.getOcrPrompt();
+
+        assertTrue(prompt.contains("OCR 文字识别"));
+        assertTrue(prompt.contains("复原图片中的社交对话"));
+        assertTrue(prompt.contains("对话原文"));
+        assertTrue(prompt.contains("不要包含任何分析"));
+    }
 }
