@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.insight.service.AIService;
 import com.insight.util.ocr.OCRUtil;
+import com.insight.util.prompts.Prompts;
 import lombok.extern.slf4j.Slf4j;
 import net.sourceforge.tess4j.TesseractException;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,6 +18,8 @@ import jakarta.annotation.PostConstruct;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -169,6 +172,75 @@ public class AIServiceImpl implements AIService {
         }
 
         return sendDeepSeekRequest(fullMessageBuilder.toString());
+    }
+    @Override
+    public Map<String, Object> analyzeImage(MultipartFile file, String relationship) throws Exception {
+        // 1. 提取文字 (OCR)
+        String extractedText = extractTextFromImage(file);
+        
+        // 2. 深度分析
+        return analyzeText(extractedText, relationship);
+    }
+
+    @Override
+    public String extractTextFromImage(MultipartFile file) throws Exception {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("上传的图片不能为空");
+        }
+
+        byte[] bytes = file.getBytes();
+        String base64Image = Base64.getEncoder().encodeToString(bytes);
+        String mimeType = file.getContentType();
+        if (mimeType == null) mimeType = "image/jpeg";
+
+        // 构建 OCR 专门请求
+        Map<String, Object> textContent = new HashMap<>();
+        textContent.put("type", "text");
+        textContent.put("text", Prompts.getOcrPrompt());
+
+        Map<String, Object> imageContent = new HashMap<>();
+        imageContent.put("type", "image_url");
+        Map<String, String> imageUrl = new HashMap<>();
+        imageUrl.put("url", "data:" + mimeType + ";base64," + base64Image);
+        imageContent.put("image_url", imageUrl);
+
+        List<Map<String, Object>> messages = List.of(
+            Map.of("role", "user", "content", List.of(textContent, imageContent))
+        );
+
+        String originalModel = this.openrouterModel;
+        try {
+            this.openrouterModel = "google/gemma-3-27b-it:free";
+            Map<String, Object> response = chatCompletion(messages, 0.1, 1000, false);
+            
+            List<Map<String, Object>> choices = (List<Map<String, Object>>) response.get("choices");
+            if (choices == null || choices.isEmpty()) {
+                throw new RuntimeException("OCR response has no choices");
+            }
+            Map<String, Object> message = (Map<String, Object>) choices.get(0).get("message");
+            return (String) message.get("content");
+        } finally {
+            this.openrouterModel = originalModel;
+        }
+    }
+
+    @Override
+    public Map<String, Object> analyzeText(String content, String relationship) throws Exception {
+        if (content == null || content.isBlank()) {
+            throw new IllegalArgumentException("分析内容不能为空");
+        }
+
+        String systemPrompt = Prompts.getAnalysisSystemPrompt(relationship);
+        
+        List<Map<String, Object>> messages = new ArrayList<>();
+        messages.add(Map.of("role", "system", "content", systemPrompt));
+        messages.add(Map.of("role", "user", "content", content));
+
+        // 调用 AI 服务，启用推理
+        Map<String, Object> response = chatCompletion(messages, 1.0, 2000, true);
+        
+        // 解析 JSON 响应
+        return parseResponse(response);
     }
 
     // ============ OpenRouter 网关调用方法 ============

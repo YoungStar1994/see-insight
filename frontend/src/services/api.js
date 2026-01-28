@@ -88,6 +88,30 @@ export const aiApi = {
       throw new Error(res.message || 'DeepSeek 调用失败');
     }
     return res.data;
+  },
+
+  /**
+   * 多模态图片分析接口 (直接处理图片文件)
+   * 后端接口: /api/ai/analyze-multimodal
+   */
+  async analyzeImage(file, relationship) {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (relationship) {
+      formData.append('relationship', relationship);
+    }
+
+    const response = await api.post('/api/ai/analyze-multimodal', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+
+    const res = response.data;
+    if (res.code && res.code !== '200') {
+      throw new Error(res.message || '图片分析失败');
+    }
+    return res.data;
   }
 };
 

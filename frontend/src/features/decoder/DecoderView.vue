@@ -1,7 +1,7 @@
 <script setup>
 import { ref, watch, nextTick } from 'vue';
 import { Sparkles, MessageSquareQuote, AlertTriangle } from 'lucide-vue-next';
-import { analyzeApi } from '@/services/api';
+import { analyzeApi, aiApi } from '@/services/api';
 import { useDecoderStore } from '@/stores/decoder';
 import { simulationService } from '@/services/simulationService';
 import { RELATIONSHIP_OPTIONS, PRESETS } from '@/constants/decoder';
@@ -21,6 +21,11 @@ const relationshipOptions = RELATIONSHIP_OPTIONS;
 
 const error = ref(null);
 const isRestoringHistory = ref(false);
+const pendingImages = ref([]); // 暂存待分析的图片文件
+
+const handleImageSelected = (files) => {
+  pendingImages.value = [...pendingImages.value, ...files];
+};
 
 watch(inputContent, (newVal) => {
   if (!isRestoringHistory.value) {
@@ -30,29 +35,44 @@ watch(inputContent, (newVal) => {
 
 const handleAnalyze = async (manualContent = null) => {
   const contentToAnalyze = manualContent || inputContent.value;
-  if (!contentToAnalyze.trim() || decoderStore.isAnalyzing) return;
+  const hasImages = pendingImages.value.length > 0;
+  
+  if (!contentToAnalyze.trim() && !hasImages) return;
+  if (decoderStore.isAnalyzing) return;
 
   decoderStore.setAnalyzing(true);
   decoderStore.setError(null);
 
   try {
-    const data = await analyzeApi.analyze(
-      contentToAnalyze,
-      selectedRelationship.value
-    );
+    let data;
+    if (hasImages) {
+      // 如果有图片，调用多模态接口分析（目前处理第一张图片）
+      data = await aiApi.analyzeImage(
+        pendingImages.value[0], 
+        selectedRelationship.value
+      );
+    } else {
+      // 纯文字分析
+      data = await analyzeApi.analyze(
+        contentToAnalyze,
+        selectedRelationship.value
+      );
+    }
+    
     if (!data || !data.result) {
       throw new Error('分析结果格式不正确或为空');
     }
     const result = data.result;
 
     decoderStore.addToHistory({
-      originalContent: contentToAnalyze,
-      preview:
-        contentToAnalyze.substring(0, 30) +
-        (contentToAnalyze.length > 30 ? '...' : ''),
+      originalContent: contentToAnalyze || (hasImages ? "[图片分析]" : ""),
+      preview: hasImages ? "[图片消息]" : (contentToAnalyze.substring(0, 30) + (contentToAnalyze.length > 30 ? '...' : '')),
       timestamp: new Date().toLocaleString(),
       ...result,
     });
+    
+    // 清理已选图片
+    pendingImages.value = [];
   } catch (err) {
     decoderStore.setError(err.message || '分析失败，请检查网络或配置');
   } finally {
@@ -154,7 +174,7 @@ const presets = PRESETS;
           :isAnalyzing="decoderStore.isAnalyzing"
           @analyze="handleAnalyze"
           @startAudio="startAudioSimulation"
-          @startImage="startImageSimulation"
+          @imageSelected="handleImageSelected"
         />
 
         <div

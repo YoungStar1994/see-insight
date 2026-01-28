@@ -58,20 +58,11 @@ public class InsightController {
             log.info("Analyze request - relationship: {}, content length: {}",
                     relationship, content.length());
 
-            // 生成系统提示词
-            String systemPrompt = Prompts.getAnalysisSystemPrompt(relationship);
+            log.info("Analyze request - relationship: {}, content length: {}",
+                    relationship, content.length());
 
-            // 构建消息列表
-            List<Map<String, Object>> messages = new ArrayList<>();
-            messages.add(Map.of("role", "system", "content", systemPrompt));
-            messages.add(Map.of("role", "user", "content", content));
-
-            // 调用 AI 服务
-            Map<String, Object> response = aiService.chatCompletion(
-                    messages, 1.0, 2000, true);
-
-            // 解析响应
-            Map<String, Object> result = aiService.parseResponse(response);
+            // 调用 AI 服务进行统一深度分析
+            Map<String, Object> result = aiService.analyzeText(content, relationship);
 
             log.info("Analyze completed successfully");
             return ResultBean.success(Map.of("result", result), "分析完成");

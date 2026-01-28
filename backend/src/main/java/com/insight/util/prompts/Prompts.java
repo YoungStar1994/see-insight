@@ -125,4 +125,20 @@ public class Prompts {
             始终使用简体中文回答。""", characterName, characterDescription, characterTraits,
                 contextPrompt != null ? contextPrompt : "");
     }
+
+    /**
+     * 生成图片文字提取提示词
+     * @return 图片 OCR 系统提示词
+     */
+    public static String getOcrPrompt() {
+        return """
+            你是一个精准的 OCR 文字识别与对话提取专家。请识别并复原图片中的社交对话内容。
+            
+            要求：
+            1. 仅输出识别到的对话原文，按照“时间 | 说话者 | 内容”或类似的结构排列。
+            2. 不要包含任何分析、解释或多余的描述。
+            3. 如果图片中包含非对话内容（如系统状态栏、广告等），请忽略。
+            4. 始终使用简体中文输出。
+            """;
+    }
 }

@@ -97,4 +97,24 @@ public class AIController {
             return new ResultBean("500", "智能分析失败: " + e.getMessage(), null);
         }
     }
+
+    @PostMapping("/analyze-multimodal")
+    @Operation(summary = "多模态智能分析", description = "使用 Vision 模型分析图片对话内容（直接处理图片）")
+    public ResultBean analyzeMultiModal(
+            @Parameter(name = "file", description = "上传的图片文件", required = true) @RequestParam("file") MultipartFile file,
+            @Parameter(name = "relationship", description = "关系类型", required = false) @RequestParam(value = "relationship", required = false) String relationship) {
+        try {
+            // 调用AI服务处理图片多模态分析 (内部包含 OCR 和统一的语义分析)
+            Map<String, Object> result = aiService.analyzeImage(file, relationship);
+
+            // 返回响应结果，保持与 InsightController.analyze 一致的结构
+            return ResultBean.success(Map.of("result", result), "分析完成");
+        } catch (IllegalArgumentException e) {
+            log.error("参数错误: {}", e.getMessage(), e);
+            return new ResultBean("400", e.getMessage(), null);
+        } catch (Exception e) {
+            log.error("多模态分析失败: {}", e.getMessage(), e);
+            return new ResultBean("500", "多模态分析失败: " + e.getMessage(), null);
+        }
+    }
 }

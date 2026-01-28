@@ -20,6 +20,10 @@ spring:
       password: 
       database: 0
 
+server:
+  port: 8080
+  address: ${SERVER_IP:0.0.0.0}
+
 deepseek:
     api:
       key: sk-8d0a7084ca87461986ca3e6a565a89e4

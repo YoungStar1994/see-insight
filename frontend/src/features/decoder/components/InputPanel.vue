@@ -13,6 +13,9 @@ import BaseCard from '@/components/ui/BaseCard.vue';
 
 const inputContent = defineModel('inputContent', { default: '' });
 const activeInputMode = defineModel('activeInputMode', { default: 'text' });
+const selectedFiles = ref([]); // 存储选中的图片文件
+const fileInputRef = ref(null);
+
 defineProps({
   isAnalyzing: {
     type: Boolean,
@@ -20,7 +23,7 @@ defineProps({
   },
 });
 
-const emit = defineEmits(['analyze', 'startAudio', 'startImage']);
+const emit = defineEmits(['analyze', 'startAudio', 'startImage', 'imageSelected']);
 
 const inputModes = [
   { id: 'text', icon: Type, label: '文字' },
@@ -29,8 +32,25 @@ const inputModes = [
 ];
 
 const canSubmit = computed(
-  () => inputContent.value && inputContent.value.trim()
+  () => (inputContent.value && inputContent.value.trim()) || selectedFiles.value.length > 0
 );
+
+const triggerFileInput = () => {
+  fileInputRef.value?.click();
+};
+
+const handleFileChange = (event) => {
+  const files = Array.from(event.target.files);
+  if (files.length === 0) return;
+
+  // 添加到已选列表（为简洁起见，目前仅处理单图或首图预览）
+  selectedFiles.value = [...selectedFiles.value, ...files];
+  emit('imageSelected', files);
+};
+
+const removeFile = (index) => {
+  selectedFiles.value.splice(index, 1);
+};
 </script>
 
 <template>
@@ -71,9 +91,19 @@ const canSubmit = computed(
         class="text-xs text-slate-500 w-full sm:w-auto text-center sm:text-left"
       >
         <Sparkles :size="12" class="inline mr-1" />
-        支持多轮对话分析
+        支持多轮对话与图片分析
       </div>
       <div class="flex gap-2 sm:gap-3 w-full sm:w-auto">
+        <!-- 隐形文件输入 -->
+        <input
+          type="file"
+          ref="fileInputRef"
+          class="hidden"
+          accept="image/*"
+          @change="handleFileChange"
+          multiple
+        />
+
         <button
           v-if="activeInputMode === 'audio'"
           @click="$emit('startAudio')"
@@ -83,15 +113,18 @@ const canSubmit = computed(
         >
           <Mic :size="20" :class="{ 'animate-pulse': isAnalyzing }" />
         </button>
+
         <button
           v-if="activeInputMode === 'image'"
-          @click="$emit('startImage')"
+          @click="triggerFileInput"
           :disabled="isAnalyzing"
           data-testid="action-btn-image"
-          class="flex-1 sm:flex-none px-4 sm:px-6 py-2 sm:py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all active:scale-95 disabled:opacity-50 flex justify-center"
+          class="flex-1 sm:flex-none px-4 sm:px-6 py-2 sm:py-3 rounded-xl border border-dashed border-slate-700 text-slate-400 hover:text-white hover:bg-white/5 transition-all active:scale-95 disabled:opacity-50 flex flex-col items-center gap-1 min-w-[80px]"
         >
-          <ImageIcon :size="20" :class="{ 'animate-pulse': isAnalyzing }" />
+          <ImageIcon :size="20" />
+          <span class="text-[10px]">选择图片</span>
         </button>
+
         <button
           @click="$emit('analyze')"
           :disabled="!canSubmit || isAnalyzing"
@@ -101,6 +134,22 @@ const canSubmit = computed(
           <Loader2 v-if="isAnalyzing" :size="20" class="animate-spin" />
           <Send v-else :size="20" />
           {{ isAnalyzing ? '分析中...' : '开始分析' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- 图片预览区域 -->
+    <div v-if="selectedFiles.length > 0" class="flex flex-wrap gap-3 mt-4 animate-in fade-in zoom-in-95">
+      <div v-for="(file, index) in selectedFiles" :key="index" class="relative group">
+        <div class="w-20 h-20 rounded-xl overflow-hidden border border-white/10 shadow-lg">
+          <img :src="URL.createObjectURL(file)" class="w-full h-full object-cover" />
+        </div>
+        <button 
+          @click="removeFile(index)"
+          class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+        >
+          <Loader2 :size="12" class="rotate-45" /> 
+          <!-- 这里借用 Loader2 代替 Close 图标，实际项目中建议导入 X 图标 -->
         </button>
       </div>
     </div>

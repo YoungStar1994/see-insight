@@ -30,6 +30,32 @@ public interface AIService {
      */
     String analyzeFiles(MultipartFile[] files, String uuid, String userMessage, String uploadPath) throws Exception;
 
+    /**
+     * 图片识别与分析（两级处理：OCR -> 语义分析）
+     * @param file 上传的图片文件
+     * @param relationship 关系类型
+     * @return 统一格式的分析结果（包含 subtext, emotions, icebergAnalysis 等）
+     * @throws Exception 处理过程中可能出现的异常
+     */
+    Map<String, Object> analyzeImage(MultipartFile file, String relationship) throws Exception;
+
+    /**
+     * 从图片中提取文字内容（OCR）
+     * @param file 图片文件
+     * @return 提取出的文字
+     * @throws Exception 提取失败
+     */
+    String extractTextFromImage(MultipartFile file) throws Exception;
+
+    /**
+     * 统一的文字深度分析逻辑
+     * @param content 对话内容
+     * @param relationship 关系类型
+     * @return 解析后的 Map 格式结果
+     * @throws Exception 分析失败
+     */
+    Map<String, Object> analyzeText(String content, String relationship) throws Exception;
+
     // ============ OpenRouter 相关方法 ============
 
     /**
