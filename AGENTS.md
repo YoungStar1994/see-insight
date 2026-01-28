@@ -6,7 +6,7 @@ AI-powered social insight analysis platform with frontend (Vue 3 + Vite) and bac
 
 ## Tech Stack
 
-- **Frontend**: Vue 3 (Composition API), Vite, Tailwind CSS 4
+- **Frontend**: Vue 3 (Composition API), Vite, Tailwind CSS 4, Vitest
 - **Backend**: Express 5, Axios, Helmet, CORS, Morgan
 - **AI Integration**: OpenRouter API (deepseek/deepseek-chat)
 - **Icons**: lucide-vue-next
@@ -33,83 +33,29 @@ npm run dev:backend            # Backend only: http://localhost:9080
 npm run build                  # Build frontend to dist/
 ```
 
-### Android App (Capacitor)
-
-This project uses Capacitor to package the Vue web app as a native Android application.
-
-#### Initial Setup
-
-```bash
-cd frontend
-npm install @capacitor/core @capacitor/cli @capacitor/android
-npx cap init "See Insight" com.see.insight --web-dir dist
-npx cap add android
-```
-
-#### Development Workflow
-
-```bash
-# 1. Make changes to Vue code
-npm run dev
-
-# 2. Build for production
-npm run build
-
-# 3. Sync web assets to Android
-npx cap sync
-
-# 4. Open in Android Studio
-npx cap open android
-```
-
-#### Building APK
-
-1. Open Android Studio: `npx cap open android`
-2. Connect a device or start an emulator
-3. Click "Run" (▶️) to install debug APK
-4. To build release APK:
-   - Build → Generate Signed Bundle/APK...
-   - Choose "APK"
-   - Create or select a keystore
-   - Select "release" variant
-   - APK location: `android/app/build/outputs/apk/release/`
-
-#### Android Project Location
-
-```
-frontend/android/          # Native Android project
-├── app/                   # Main app module
-├── build.gradle           # Project configuration
-└── gradlew               # Gradle wrapper
-```
-
 ### Testing
-
-Testing frameworks are configured and ready:
 
 **Frontend (Vitest):**
 ```bash
 cd frontend
-npm run test                    # Run tests in watch mode
-npm run test:run                # Run tests once
-npm run test:coverage           # Generate coverage report
+npm run test                   # Watch mode
+npm run test:run               # Run once
+npm run test:coverage          # Generate coverage
+npm run test -- filename.spec.js  # Single test file
 ```
 
 **Backend (Jest):**
 ```bash
 cd backend
-npm test                        # Run all tests
-npm run test:watch              # Run tests in watch mode
-npm run test:coverage           # Generate coverage report
+npm test                       # Run all tests
 ```
 
-## Linting
+### Linting & Formatting
 
-No linting tool is currently configured. To add ESLint:
 ```bash
-npm install -D eslint
-npx eslint .                   # Lint all files
-npx eslint src/file.js         # Lint specific file
+cd frontend
+npm run lint                   # ESLint with auto-fix
+npm run format                 # Prettier format
 ```
 
 ## Code Style Guidelines
@@ -119,28 +65,44 @@ npx eslint src/file.js         # Lint specific file
 - Use `<script setup>` syntax for all Vue components
 - Keep components focused: single responsibility principle
 - Use composition API with composables for shared logic
-- Prefix component props with valid JavaScript names (avoid reserved words)
 
 ### JavaScript/Express Backend
 
 - Use CommonJS for backend (`require` syntax)
 - Use `camelCase` for variables and functions
 - Use `UPPER_SNAKE_CASE` for constants
-- Use `PascalCase` for classes and constructor functions
-- Use `async/await` for all asynchronous operations
+- Use `PascalCase` for classes
+- Use `async/await` for all async operations
 - Always handle promise rejections with try/catch
+
+### Naming Conventions
+
+| Type | Convention | Example |
+|------|------------|---------|
+| Components | PascalCase | `UserProfile.vue` |
+| Composables | camelCase + use prefix | `useChatApi.js` |
+| Utils | camelCase | `formatDate.js` |
+| CSS classes | kebab-case | `text-gray-500` |
+| Constants | UPPER_SNAKE_CASE | `MAX_RETRY_COUNT` |
+
+### Imports Ordering
+
+1. Node.js built-in modules (`require`)
+2. Third-party packages
+3. Local imports (relative paths)
+
+### Error Handling
+
+- Validate input parameters at function start
+- Use proper HTTP status codes (400, 500)
+- Never expose API keys in error responses
+- Wrap async operations in try/catch blocks
 
 ### API Responses
 
-All AI responses must use JSON object mode:
+All AI responses must use JSON object mode with response structure:
 
-```javascript
-{
-  response_format: { type: "json_object" }
-}
-```
-
-Required response structure for `/insight/analyze`:
+**POST /insight/analyze:**
 ```json
 {
   "subtext": "string",
@@ -152,115 +114,57 @@ Required response structure for `/insight/analyze`:
 }
 ```
 
-Required response structure for `/insight/dojo/chat`:
+**POST /insight/dojo/chat:**
 ```json
 {
   "reply": "string",
-  "feedback": {
-    "score": number,
-    "analysis": "string",
-    "suggestion": "string"
-  }
+  "feedback": { "score": number, "analysis": "string", "suggestion": "string" }
 }
 ```
 
-### Naming Conventions
+## Tailwind CSS Guidelines
 
-| Type | Convention | Example |
-|------|------------|---------|
-| Components | PascalCase | `UserProfile.vue` |
-| Composables | camelCase + use prefix | `useChatApi.js` |
-| Utility functions | camelCase | `formatDate()` |
-| API service files | camelCase | `openRouterService.js` |
-| CSS classes | kebab-case | `text-gray-500` |
-| Constants | UPPER_SNAKE_CASE | `MAX_RETRY_COUNT` |
-| Environment vars | UPPER_SNAKE_CASE | `API_KEY` |
+- Use Tailwind utility classes
+- Use `clsx` and `tailwind-merge` for dynamic classes
+- Apply glassmorphism with backdrop utilities
 
-### Error Handling
-
-- Always validate input parameters at the beginning of functions
-- Use proper HTTP status codes (400 for bad request, 500 for server errors)
-- Log errors with appropriate severity levels using `morgan` for HTTP logs
-- Never expose API keys or sensitive information in error responses
-- Wrap async operations in try/catch blocks
-
-### Imports Ordering
-
-Organize imports in this order:
-
-1. Node.js built-in modules (`require` statements)
-2. Third-party packages
-3. Local imports (relative paths)
-4. Type imports (if using TypeScript)
-
-### API Key Security
+## API Key Security
 
 - NEVER expose API keys in frontend code
-- All AI API calls must go through backend proxy
-- Store API keys in `.env` file with `dotenv`
-- Access via `process.env.VARIABLE_NAME`
+- All AI API calls go through backend proxy
+- Store in `.env` file, access via `process.env.VARIABLE_NAME`
 
-### Tailwind CSS Guidelines
-
-- Use Tailwind utility classes for styling
-- Use `clsx` and `tailwind-merge` for dynamic classes
-- Apply glassmorphism effects with backdrop utilities
-- Maintain consistent color usage from design system
-- Use `group` and `group-hover` for hover interactions
-
-### File Structure
+## File Structure
 
 ```
 frontend/
 ├── src/
-│   ├── components/       # Reusable UI components
-│   ├── layouts/          # Page layouts
-│   ├── features/         # Feature-based modules
-│   │   └── [feature]/    # Feature: view + api
-│   ├── router/           # Vue Router configuration
-│   ├── stores/           # Pinia stores
-│   ├── services/         # API services
-│   ├── utils/            # Utility functions
-│   └── assets/           # Static assets
-├── android/              # Native Android project
+│   ├── components/     # Reusable UI components
+│   ├── layouts/        # Page layouts
+│   ├── features/       # Feature modules
+│   ├── router/         # Vue Router
+│   ├── stores/         # Pinia stores
+│   ├── services/       # API services
+│   └── utils/          # Utilities
 backend/
-├── index.js              # Main entry point
-├── routes/               # Route handlers
-│   ├── analyze.js        # Conversation analysis endpoint
-│   └── dojo.js           # Practice ground endpoint
-├── middleware/           # Custom middleware
-│   ├── errorHandler.js   # Global error handling
-│   └── rateLimiter.js    # Rate limiting
-├── services/             # Business logic
-│   └── openRouter.js     # OpenRouter API service
-├── validators/           # Request validation
-│   └── schemas.js        # Validation schemas
-└── utils/                # Utility functions
-    └── response.js       # Response wrapper
+├── index.js            # Main entry
+├── routes/             # Route handlers
+├── middleware/         # Custom middleware
+├── services/           # Business logic
+└── utils/              # Utilities
 ```
 
 ## API Endpoints
 
-| Method | Endpoint | Description | Temperature |
-|--------|----------|-------------|-------------|
-| POST | /insight/analyze | Conversation analysis | 0.7 |
-| POST | /insight/dojo/chat | Practice ground chat | 0.8 |
-| GET | /insight/health | Health check | N/A |
-
-完整的 API 文档请参阅 [API_DOCUMENTATION.md](../API_DOCUMENTATION.md)。
+| Method | Endpoint | Temp |
+|--------|----------|------|
+| POST | /insight/analyze | 0.7 |
+| POST | /insight/dojo/chat | 0.8 |
+| GET | /insight/health | - |
 
 ## Environment Variables
 
-Create `.env` file in root directory:
-
 ```env
-OPENROUTER_API_KEY=your_api_key_here
+OPENROUTER_API_KEY=your_key
 PORT=9080
 ```
-
-## VS Code Extensions
-
-Recommended extensions (from `.vscode/extensions.json`):
-- Vue - Official (Volar)
-- Tailwind CSS IntelliSense
-- ESLint

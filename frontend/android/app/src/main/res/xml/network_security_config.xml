@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- 允许所有域名的明文HTTP流量 (开发用) -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    
+    <!-- 明确允许后端服务器的明文HTTP流量 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">43.143.243.160</domain>
+    </domain-config>
+</network-security-config>
