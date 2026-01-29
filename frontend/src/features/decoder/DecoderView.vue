@@ -86,13 +86,18 @@ const handleAnalyze = async (manualContent = null) => {
       previewText = contentToAnalyze.substring(0, 30) + (contentToAnalyze.length > 30 ? '...' : '');
     }
 
+    // 如果有提取的内容（图片/语音识别），填充到输入框
+    if (result.extractedContent && (hasImages || hasAudio)) {
+      inputContent.value = result.extractedContent;
+    }
+
     decoderStore.addToHistory({
-      originalContent: contentToAnalyze || (hasImages ? "[图片分析]" : hasAudio ? "[语音分析]" : ""),
+      originalContent: result.extractedContent || contentToAnalyze || (hasImages ? "[图片分析]" : hasAudio ? "[语音分析]" : ""),
       preview: previewText,
       timestamp: new Date().toLocaleString(),
       ...result,
     });
-    
+
     // 清理已选文件
     pendingImages.value = [];
     pendingAudio.value = null;

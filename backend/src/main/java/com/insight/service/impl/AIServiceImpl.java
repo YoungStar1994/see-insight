@@ -177,9 +177,15 @@ public class AIServiceImpl implements AIService {
     public Map<String, Object> analyzeImage(MultipartFile file, String relationship) throws Exception {
         // 1. 提取文字 (OCR)
         String extractedText = extractTextFromImage(file);
-        
+
         // 2. 深度分析
-        return analyzeText(extractedText, relationship);
+        Map<String, Object> analysisResult = analyzeText(extractedText, relationship);
+
+        // 3. 将提取的文字也返回给前端
+        Map<String, Object> result = new HashMap<>(analysisResult);
+        result.put("extractedContent", extractedText);
+
+        return result;
     }
 
     @Override
@@ -247,9 +253,15 @@ public class AIServiceImpl implements AIService {
     public Map<String, Object> analyzeAudio(MultipartFile file, String relationship) throws Exception {
         // 1. 语音转文字 (ASR)
         String extractedText = extractTextFromAudio(file);
-        
+
         // 2. 深度分析
-        return analyzeText(extractedText, relationship);
+        Map<String, Object> analysisResult = analyzeText(extractedText, relationship);
+
+        // 3. 将提取的文字也返回给前端
+        Map<String, Object> result = new HashMap<>(analysisResult);
+        result.put("extractedContent", extractedText);
+
+        return result;
     }
 
     @Override
