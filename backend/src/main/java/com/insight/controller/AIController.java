@@ -117,4 +117,24 @@ public class AIController {
             return new ResultBean("500", "多模态分析失败: " + e.getMessage(), null);
         }
     }
+
+    @PostMapping("/analyze-audio")
+    @Operation(summary = "语音智能分析", description = "使用 Whisper 模型识别语音并分析对话内容")
+    public ResultBean analyzeAudio(
+            @Parameter(name = "file", description = "上传的语音文件", required = true) @RequestParam("file") MultipartFile file,
+            @Parameter(name = "relationship", description = "关系类型", required = false) @RequestParam(value = "relationship", required = false) String relationship) {
+        try {
+            // 调用AI服务处理语音分析 (内部包含 ASR 和统一的语义分析)
+            Map<String, Object> result = aiService.analyzeAudio(file, relationship);
+
+            // 返回响应结果，保持与 InsightController.analyze 一致的结构
+            return ResultBean.success(Map.of("result", result), "分析完成");
+        } catch (IllegalArgumentException e) {
+            log.error("参数错误: {}", e.getMessage(), e);
+            return new ResultBean("400", e.getMessage(), null);
+        } catch (Exception e) {
+            log.error("语音分析失败: {}", e.getMessage(), e);
+            return new ResultBean("500", "语音分析失败: " + e.getMessage(), null);
+        }
+    }
 }

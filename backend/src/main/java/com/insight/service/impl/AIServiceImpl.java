@@ -243,6 +243,61 @@ public class AIServiceImpl implements AIService {
         return parseResponse(response);
     }
 
+    @Override
+    public Map<String, Object> analyzeAudio(MultipartFile file, String relationship) throws Exception {
+        // 1. 语音转文字 (ASR)
+        String extractedText = extractTextFromAudio(file);
+        
+        // 2. 深度分析
+        return analyzeText(extractedText, relationship);
+    }
+
+    @Override
+    public String extractTextFromAudio(MultipartFile file) throws Exception {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("上传的语音文件不能为空");
+        }
+
+        byte[] bytes = file.getBytes();
+        String base64Audio = Base64.getEncoder().encodeToString(bytes);
+        String mimeType = file.getContentType();
+        if (mimeType == null) mimeType = "audio/wav";
+
+        // 构建 ASR 专门请求
+        Map<String, Object> textContent = new HashMap<>();
+        textContent.put("type", "text");
+        textContent.put("text", Prompts.getAudioTranscriptionPrompt());
+
+        Map<String, Object> audioContent = new HashMap<>();
+        audioContent.put("type", "input_audio");
+        Map<String, String> inputAudio = new HashMap<>();
+        inputAudio.put("data", base64Audio);
+        // 提取音频格式，如 "audio/wav" -> "wav"
+        String format = mimeType.contains("/") ? mimeType.substring(mimeType.lastIndexOf("/") + 1) : "wav";
+        inputAudio.put("format", format);
+        audioContent.put("input_audio", inputAudio);
+
+        List<Map<String, Object>> messages = List.of(
+            Map.of("role", "user", "content", List.of(textContent, audioContent))
+        );
+
+        String originalModel = this.openrouterModel;
+        try {
+            // 使用支持音频的模型进行语音识别
+            this.openrouterModel = "openai/gpt-4o-mini-audio-preview";
+            Map<String, Object> response = chatCompletion(messages, 0.1, 2000, false);
+            
+            List<Map<String, Object>> choices = (List<Map<String, Object>>) response.get("choices");
+            if (choices == null || choices.isEmpty()) {
+                throw new RuntimeException("ASR response has no choices");
+            }
+            Map<String, Object> message = (Map<String, Object>) choices.get(0).get("message");
+            return (String) message.get("content");
+        } finally {
+            this.openrouterModel = originalModel;
+        }
+    }
+
     // ============ OpenRouter 网关调用方法 ============
 
     /**

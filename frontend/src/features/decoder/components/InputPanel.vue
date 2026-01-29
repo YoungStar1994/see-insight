@@ -8,14 +8,26 @@ import {
   Loader2,
   Sparkles,
   X,
+  Square,
+  Upload,
 } from 'lucide-vue-next';
 import { cn } from '@/utils/cn';
 import BaseCard from '@/components/ui/BaseCard.vue';
+import audioRecorder from '@/services/audioRecorder';
 
 const inputContent = defineModel('inputContent', { default: '' });
 const activeInputMode = defineModel('activeInputMode', { default: 'text' });
 const selectedFiles = ref([]); // 存储选中的图片文件
+const selectedAudio = ref(null); // 存储选中的语音文件
 const fileInputRef = ref(null);
+const audioInputRef = ref(null);
+
+// 录音相关状态
+const isRecording = ref(false);
+const recordingDuration = ref(0);
+const recordingVolume = ref(0);
+const recordingError = ref(null);
+let recordingTimer = null;
 
 defineProps({
   isAnalyzing: {
@@ -24,7 +36,7 @@ defineProps({
   },
 });
 
-const emit = defineEmits(['analyze', 'startAudio', 'startImage', 'imageSelected']);
+const emit = defineEmits(['analyze', 'startImage', 'imageSelected', 'audioSelected', 'recordingStateChange']);
 
 const inputModes = [
   { id: 'text', icon: Type, label: '文字' },
@@ -33,11 +45,15 @@ const inputModes = [
 ];
 
 const canSubmit = computed(
-  () => (inputContent.value && inputContent.value.trim()) || selectedFiles.value.length > 0
+  () => (inputContent.value && inputContent.value.trim()) || selectedFiles.value.length > 0 || selectedAudio.value !== null
 );
 
 const triggerFileInput = () => {
   fileInputRef.value?.click();
+};
+
+const triggerAudioInput = () => {
+  audioInputRef.value?.click();
 };
 
 const handleFileChange = (event) => {
@@ -58,11 +74,120 @@ const handleFileChange = (event) => {
   emit('imageSelected', files);
 };
 
+const handleAudioChange = (event) => {
+  const files = Array.from(event.target.files);
+  if (files.length === 0) return;
+
+  const file = files[0];
+  selectedAudio.value = {
+    file,
+    name: file.name,
+    size: (file.size / 1024 / 1024).toFixed(2) // MB
+  };
+  
+  emit('audioSelected', file);
+};
+
 const removeFile = (index) => {
   selectedFiles.value.splice(index, 1);
 };
 
+const removeAudio = () => {
+  selectedAudio.value = null;
+  if (audioInputRef.value) {
+    audioInputRef.value.value = '';
+  }
+};
+
+// 开始麦克风录音
+const startRecording = async () => {
+  recordingError.value = null;
+
+  try {
+    await audioRecorder.start({
+      onVolumeChange: (volume) => {
+        recordingVolume.value = volume;
+      }
+    });
+
+    isRecording.value = true;
+    recordingDuration.value = 0;
+    emit('recordingStateChange', { isRecording: true });
+
+    // 开始计时
+    recordingTimer = setInterval(() => {
+      recordingDuration.value++;
+    }, 1000);
+
+  } catch (error) {
+    recordingError.value = error.message;
+    console.error('录音启动失败:', error);
+  }
+};
+
+// 停止录音
+const stopRecording = async () => {
+  if (!isRecording.value) return;
+
+  // 停止计时器
+  if (recordingTimer) {
+    clearInterval(recordingTimer);
+    recordingTimer = null;
+  }
+
+  try {
+    const result = await audioRecorder.stop();
+
+    selectedAudio.value = {
+      file: result.file,
+      name: result.file.name,
+      size: (result.blob.size / 1024 / 1024).toFixed(2),
+      duration: result.duration,
+      url: result.url,
+    };
+
+    emit('audioSelected', result.file);
+
+  } catch (error) {
+    recordingError.value = error.message;
+    console.error('录音停止失败:', error);
+  } finally {
+    isRecording.value = false;
+    recordingDuration.value = 0;
+    recordingVolume.value = 0;
+    emit('recordingStateChange', { isRecording: false });
+  }
+};
+
+// 取消录音
+const cancelRecording = () => {
+  if (recordingTimer) {
+    clearInterval(recordingTimer);
+    recordingTimer = null;
+  }
+
+  audioRecorder.cancel();
+  isRecording.value = false;
+  recordingDuration.value = 0;
+  recordingVolume.value = 0;
+  recordingError.value = null;
+  emit('recordingStateChange', { isRecording: false });
+};
+
+// 格式化录音时长
+const formatDuration = (seconds) => {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+};
+
 onUnmounted(() => {
+  // 清理资源
+  if (recordingTimer) {
+    clearInterval(recordingTimer);
+  }
+  audioRecorder.cleanup();
+  
   // Base64 预览图不需要手动调用 revokeObjectURL 清理
 });
 </script>
@@ -105,7 +230,7 @@ onUnmounted(() => {
         class="text-xs text-slate-500 w-full sm:w-auto text-center sm:text-left"
       >
         <Sparkles :size="12" class="inline mr-1" />
-        支持多轮对话与图片分析
+        支持多轮对话、图片与语音分析
       </div>
       <div class="flex gap-2 sm:gap-3 w-full sm:w-auto">
         <!-- 隐形文件输入 -->
@@ -118,15 +243,77 @@ onUnmounted(() => {
           multiple
         />
 
-        <button
-          v-if="activeInputMode === 'audio'"
-          @click="$emit('startAudio')"
-          :disabled="isAnalyzing"
-          data-testid="action-btn-audio"
-          class="flex-1 sm:flex-none px-4 sm:px-6 py-2 sm:py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all active:scale-95 disabled:opacity-50 flex justify-center"
+        <!-- 语音文件输入 -->
+        <input
+          type="file"
+          ref="audioInputRef"
+          class="hidden"
+          accept="audio/*"
+          @change="handleAudioChange"
+        />
+
+        <!-- 录音中状态显示 -->
+        <div
+          v-if="activeInputMode === 'audio' && isRecording"
+          class="flex-1 sm:flex-none flex items-center gap-3 px-4 sm:px-6 py-2 sm:py-3 rounded-xl bg-red-500/10 border border-red-500/30 min-w-[200px]"
         >
-          <Mic :size="20" :class="{ 'animate-pulse': isAnalyzing }" />
-        </button>
+          <!-- 音量波形动画 -->
+          <div class="flex items-center gap-1 h-8">
+            <div
+              v-for="i in 5"
+              :key="i"
+              class="w-1 bg-red-500 rounded-full transition-all duration-100"
+              :style="{
+                height: `${Math.max(20, Math.min(100, recordingVolume * (0.5 + i * 0.2)))}%`,
+                opacity: 0.4 + (i * 0.15)
+              }"
+            />
+          </div>
+          
+          <!-- 录音时长 -->
+          <span class="text-red-400 font-mono text-sm">
+            {{ formatDuration(recordingDuration) }}
+          </span>
+          
+          <!-- 停止按钮 -->
+          <button
+            @click="stopRecording"
+            class="ml-2 w-8 h-8 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center transition-colors"
+          >
+            <Square :size="14" class="text-white" />
+          </button>
+        </div>
+
+        <!-- 录音错误提示 -->
+        <div
+          v-else-if="activeInputMode === 'audio' && recordingError"
+          class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs"
+        >
+          {{ recordingError }}
+        </div>
+
+        <!-- 录音控制按钮 -->
+        <template v-else-if="activeInputMode === 'audio'">
+          <button
+            @click="startRecording"
+            :disabled="isAnalyzing"
+            data-testid="action-btn-record"
+            class="flex-1 sm:flex-none px-4 sm:px-6 py-2 sm:py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white transition-all active:scale-95 disabled:opacity-50 flex flex-col items-center gap-1 min-w-[80px]"
+          >
+            <Mic :size="20" />
+            <span class="text-[10px]">开始录音</span>
+          </button>
+
+          <button
+            @click="triggerAudioInput"
+            :disabled="isAnalyzing"
+            data-testid="action-btn-audio"
+            class="flex-1 sm:flex-none px-4 sm:px-6 py-2 sm:py-3 rounded-xl border border-dashed border-slate-700 text-slate-400 hover:text-white hover:bg-white/5 transition-all active:scale-95 disabled:opacity-50 flex flex-col items-center gap-1 min-w-[80px]"
+          >
+            <Upload :size="20" />
+            <span class="text-[10px]">选择文件</span>
+          </button>
+        </template>
 
         <button
           v-if="activeInputMode === 'image'"
@@ -165,6 +352,26 @@ onUnmounted(() => {
           <X :size="12" />
         </button>
       </div>
+    </div>
+
+    <!-- 语音文件预览区域 -->
+    <div v-if="selectedAudio" class="flex items-center gap-3 mt-4 p-3 bg-white/5 rounded-xl border border-white/10 animate-in fade-in zoom-in-95">
+      <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center">
+        <Mic :size="18" class="text-purple-400" />
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm text-[var(--text-primary)] truncate">{{ selectedAudio.name }}</p>
+        <p class="text-xs text-slate-500">
+          {{ selectedAudio.size }} MB
+          <span v-if="selectedAudio.duration">· {{ formatDuration(selectedAudio.duration) }}</span>
+        </p>
+      </div>
+      <button
+        @click="removeAudio"
+        class="bg-red-500/20 hover:bg-red-500 text-red-400 hover:text-white rounded-full p-1.5 transition-all"
+      >
+        <X :size="14" />
+      </button>
     </div>
   </BaseCard>
 </template>

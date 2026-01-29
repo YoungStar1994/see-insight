@@ -22,9 +22,14 @@ const relationshipOptions = RELATIONSHIP_OPTIONS;
 const error = ref(null);
 const isRestoringHistory = ref(false);
 const pendingImages = ref([]); // 暂存待分析的图片文件
+const pendingAudio = ref(null); // 暂存待分析的语音文件
 
 const handleImageSelected = (files) => {
   pendingImages.value = [...pendingImages.value, ...files];
+};
+
+const handleAudioSelected = (file) => {
+  pendingAudio.value = file;
 };
 
 watch(inputContent, (newVal) => {
@@ -36,8 +41,9 @@ watch(inputContent, (newVal) => {
 const handleAnalyze = async (manualContent = null) => {
   const contentToAnalyze = manualContent || inputContent.value;
   const hasImages = pendingImages.value.length > 0;
+  const hasAudio = pendingAudio.value !== null;
   
-  if (!contentToAnalyze.trim() && !hasImages) return;
+  if (!contentToAnalyze.trim() && !hasImages && !hasAudio) return;
   if (decoderStore.isAnalyzing) return;
 
   decoderStore.setAnalyzing(true);
@@ -45,7 +51,13 @@ const handleAnalyze = async (manualContent = null) => {
 
   try {
     let data;
-    if (hasImages) {
+    if (hasAudio) {
+      // 如果有语音，调用语音分析接口
+      data = await aiApi.analyzeAudio(
+        pendingAudio.value,
+        selectedRelationship.value
+      );
+    } else if (hasImages) {
       // 如果有图片，调用多模态接口分析（目前处理第一张图片）
       data = await aiApi.analyzeImage(
         pendingImages.value[0], 
@@ -64,15 +76,26 @@ const handleAnalyze = async (manualContent = null) => {
     }
     const result = data.result;
 
+    // 根据输入类型生成预览文本
+    let previewText;
+    if (hasAudio) {
+      previewText = "[语音消息]";
+    } else if (hasImages) {
+      previewText = "[图片消息]";
+    } else {
+      previewText = contentToAnalyze.substring(0, 30) + (contentToAnalyze.length > 30 ? '...' : '');
+    }
+
     decoderStore.addToHistory({
-      originalContent: contentToAnalyze || (hasImages ? "[图片分析]" : ""),
-      preview: hasImages ? "[图片消息]" : (contentToAnalyze.substring(0, 30) + (contentToAnalyze.length > 30 ? '...' : '')),
+      originalContent: contentToAnalyze || (hasImages ? "[图片分析]" : hasAudio ? "[语音分析]" : ""),
+      preview: previewText,
       timestamp: new Date().toLocaleString(),
       ...result,
     });
     
-    // 清理已选图片
+    // 清理已选文件
     pendingImages.value = [];
+    pendingAudio.value = null;
   } catch (err) {
     decoderStore.setError(err.message || '分析失败，请检查网络或配置');
   } finally {
@@ -80,15 +103,9 @@ const handleAnalyze = async (manualContent = null) => {
   }
 };
 
-const startAudioSimulation = () => {
-  simulationService.simulateAudio(
-    () => { isRecording.value = true; },
-    (text) => {
-      isRecording.value = false;
-      inputContent.value = text;
-      handleAnalyze();
-    }
-  );
+// 音频录音状态（由InputPanel内部管理，这里保留用于兼容）
+const handleRecordingStateChange = (state) => {
+  isRecording.value = state.isRecording;
 };
 
 const startImageSimulation = () => {
@@ -173,8 +190,9 @@ const presets = PRESETS;
           v-model:activeInputMode="activeInputMode"
           :isAnalyzing="decoderStore.isAnalyzing"
           @analyze="handleAnalyze"
-          @startAudio="startAudioSimulation"
           @imageSelected="handleImageSelected"
+          @audioSelected="handleAudioSelected"
+          @recordingStateChange="handleRecordingStateChange"
         />
 
         <div

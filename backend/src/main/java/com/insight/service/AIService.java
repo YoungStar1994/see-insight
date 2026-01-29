@@ -56,6 +56,23 @@ public interface AIService {
      */
     Map<String, Object> analyzeText(String content, String relationship) throws Exception;
 
+    /**
+     * 语音识别与分析（两级处理：ASR -> 语义分析）
+     * @param file 上传的语音文件
+     * @param relationship 关系类型
+     * @return 统一格式的分析结果（包含 subtext, emotions, icebergAnalysis 等）
+     * @throws Exception 处理过程中可能出现的异常
+     */
+    Map<String, Object> analyzeAudio(MultipartFile file, String relationship) throws Exception;
+
+    /**
+     * 从语音文件中提取文字内容（ASR）
+     * @param file 语音文件
+     * @return 提取出的文字
+     * @throws Exception 提取失败
+     */
+    String extractTextFromAudio(MultipartFile file) throws Exception;
+
     // ============ OpenRouter 相关方法 ============
 
     /**

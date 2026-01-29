@@ -112,6 +112,30 @@ export const aiApi = {
       throw new Error(res.message || '图片分析失败');
     }
     return res.data;
+  },
+
+  /**
+   * 语音分析接口 (语音识别 + 深度分析)
+   * 后端接口: /api/ai/analyze-audio
+   */
+  async analyzeAudio(file, relationship) {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (relationship) {
+      formData.append('relationship', relationship);
+    }
+
+    const response = await api.post('/api/ai/analyze-audio', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+
+    const res = response.data;
+    if (res.code && res.code !== '200') {
+      throw new Error(res.message || '语音分析失败');
+    }
+    return res.data;
   }
 };
 
