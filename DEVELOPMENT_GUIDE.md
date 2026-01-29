@@ -4,11 +4,13 @@
 
 ## 项目概述与背景
 
-See Insight 是一款 AI 驱动的社交关系深度分析与演练平台，致力于帮助用户解码社交对话背后的潜台词，并在安全的虚拟环境中进行社交口才演练。项目采用前后端分离架构，前端使用 Vue 3 + Vite 构建现代化的响应式界面，后端使用 Express 5 提供 API 服务，AI 能力通过 OpenRouter API 集成 DeepSeek-V3 模型实现。
+See Insight 是一款 AI 驱动的社交关系深度分析与演练平台，致力于帮助用户解码社交对话背后的潜台词，并在安全的虚拟环境中进行社交口才演练。项目采用前后端分离架构，前端使用 Vue 3 + Vite 构建现代化的响应式界面，后端使用 Spring Boot 3 + Java 21 提供企业级 API 服务，AI 能力通过 OpenRouter API 集成 DeepSeek-V3 模型实现。
 
-项目的核心价值在于将复杂的人工智能分析能力与用户友好的界面相结合，让普通用户也能轻松获得专业的社交分析服务。通过关系透镜功能，用户可以上传对话截图或输入对话文本，获得深度分析结果，包括情感识别、意图推断、权力关系评估和风险预警。神回复建议功能则根据分析结果，为用户提供多种风格的回应方案选择。社交演练场功能则提供了角色扮演式的对话练习环境，AI 会扮演不同性格特征的角色与用户进行实时互动，并给予评分和反馈。数据仪表盘功能则追踪用户的使用记录和成长轨迹，帮助用户可视化自己的社交能力提升过程。
+项目的核心价值在于将复杂的人工智能分析能力与用户友好的界面相结合，让普通用户也能轻松获得专业的社交分析服务。通过关系透镜功能，用户可以输入对话文本，获得深度分析结果，包括情感识别、意图推断、权力关系评估和风险预警。社交演练场功能则提供了角色扮演式的对话练习环境，AI 会扮演不同性格特征的角色（控制型、回避型、讨好型、自恋型、挑剔岳母、裁员老板）与用户进行实时互动，并给予评分和反馈。数据仪表盘功能追踪使用记录，帮助用户可视化社交能力提升过程。
 
-项目采用 MIT 开源许可证，欢迎社区贡献。您可以在 GitHub 上找到项目的完整源代码，任何形式的贡献都是受欢迎的，包括但不限于修复 Bug、增加新功能、优化文档、改进用户体验等。
+后端采用 Spring Boot 3 构建，使用 Java 21，集成 MySQL 8.0 数据库和 Redis 缓存。支持用户注册登录（手机号、微信）、短信验证码、图形验证码、OCR 图像识别等功能。AI 调用通过 OpenRouter 或 DeepSeek API 实现。
+
+项目采用 MIT 开源许可证，欢迎社区贡献。
 
 ## 项目结构详解
 
@@ -44,19 +46,43 @@ See Insight 是一款 AI 驱动的社交关系深度分析与演练平台，致�
 
 ### 后端目录结构
 
-后端服务采用模块化的目录结构，将不同职责的代码组织在对应的目录中。`backend/index.js` 是应用的入口文件，负责初始化 Express 服务器、配置中间件和注册路由。
+后端服务采用 Spring Boot 分层架构，将不同职责的代码组织在对应的目录中。
 
-`backend/routes/` 目录存放路由处理文件，按功能模块划分。`routes/analyze.js` 处理对话分析接口，`routes/dojo.js` 处理社交演练场接口。路由文件负责接收 HTTP 请求、参数验证和调用业务逻辑。
+`backend/src/main/java/com/insight/DemoApplication.java` 是应用的入口文件，负责启动 Spring Boot 应用。
 
-`backend/services/` 目录存放业务逻辑服务，`services/openRouter.js` 封装了与 OpenRouter AI API 的所有交互，包括请求构建、响应解析和错误处理。
+`controller/` 目录存放 REST API 控制器，按功能模块划分：
+- `InsightController.java` - 对话分析和社交演练场接口
+- `UserController.java` - 用户认证和管理接口
+- `AIController.java` - AI 通用接口
 
-`backend/middleware/` 目录存放中间件，`middleware/errorHandler.js` 提供全局错误处理，`middleware/rateLimiter.js` 实现请求速率限制，防止 API 滥用。
+`service/` 目录存放业务逻辑服务：
+- `AIService.java` - AI 对话和分析服务
+- `UserService.java` - 用户业务逻辑
+- `RedisService.java` - 缓存服务
+- `SmsService.java` - 短信服务
+- `WechatService.java` - 微信登录服务
 
-`backend/validators/` 目录存放输入验证规则，`validators/schemas.js` 使用 express-validator 定义各接口的参数验证逻辑。
+`config/` 目录存放配置类：
+- `CorsConfig.java` - 跨域配置
+- `RateLimitConfig.java` - 速率限制配置
+- `RedisConfig.java` - Redis 配置
+- `DojoConfig.java` - 演练场角色和场景配置
 
-`backend/utils/` 目录存放工具函数，`utils/response.js` 提供统一的响应格式封装，确保 API 响应结构一致性。
+`entity/` 目录存放 JPA 实体类，如 `User.java`。
 
-`backend/__tests__/` 目录存放后端测试文件，使用 Jest 测试框架编写单元测试和集成测试。
+`mapper/` 目录存放 MyBatis 映射接口和 XML 文件。
+
+`util/` 目录存放工具类：
+- `Prompts.java` - AI 提示词生成
+- `OCRUtil.java` - OCR 图像识别
+
+`common/` 目录存放通用类：
+- `ResultBean.java` - 统一 API 响应封装
+
+`exception/` 目录存放异常处理：
+- `GlobalExceptionHandler.java` - 全局异常处理器
+
+`src/test/` 目录存放测试文件，使用 JUnit 5 编写单元测试和集成测试。
 
 ## 开发环境搭建
 
@@ -80,14 +106,40 @@ npm run install:all
 
 ### 环境变量配置
 
-在项目根目录创建 `.env` 文件，添加以下环境变量：
+**后端配置** (`backend/src/main/resources/application.yml`):
 
-```env
-OPENROUTER_API_KEY=your_api_key_here
-PORT=9080
+```yaml
+# OpenRouter API 配置
+openrouter:
+  api:
+    key: ${OPENROUTER_API_KEY:your_key_here}
+    url: https://openrouter.ai/api/v1
+  model: deepseek/deepseek-chat
+
+# DeepSeek API 配置（可选备用）
+deepseek:
+  api:
+    key: ${DEEPSEEK_API_KEY:your_key_here}
+    url: https://api.deepseek.com
+
+# 数据库配置
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/insight
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:password}
+  # Redis 缓存配置
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+# 服务器端口
+server:
+  port: 8080
 ```
 
-`OPENROUTER_API_KEY` 是调用 OpenRouter API 的密钥，需要在 OpenRouter 官网注册并获取。`PORT` 是后端服务器的监听端口，默认为 9080。请确保 `.env` 文件不会被提交到版本控制系统，因为它包含敏感信息。项目根目录的 `.gitignore` 文件已正确配置以排除此文件。
+请确保敏感信息（API 密钥、数据库密码）使用环境变量占位符 `${}`，并在服务器上设置实际值。生产环境的 `application.yml` 不应提交到版本控制。
 
 ### 前端环境变量配置
 
@@ -195,39 +247,88 @@ API 服务文件的命名采用 camelCase 风格，如 `api.js`。导出的函�
 
 ### Express 5 基础
 
-后端使用 Express 5 框架，这是一个简洁灵活的 Node.js Web 应用框架。Express 的核心概念包括路由、中间件和请求处理函数。路由定义了 URL 路径与处理函数之间的映射关系，中间件是处理请求和响应的函数链，请求处理函数是最终处理业务逻辑的函数。
+后端使用 Spring Boot 3 框架，这是一个基于 Java 的企业级应用开发框架。Spring Boot 的核心概念包括控制器（Controller）、服务（Service）、数据访问层（Repository/Mapper）和配置类（Configuration）。
 
-项目的入口文件 `backend/index.js` 负责创建 Express 应用实例、配置中间件、注册路由和启动服务器。中间件的顺序很重要，因为它们按顺序执行。典型的中间件配置顺序是：Helmet 安全中间件 → CORS 跨域中间件 → Morgan 日志中间件 → JSON 解析中间件 → 路由处理 → 错误处理。
+项目的入口文件 `backend/src/main/java/com/insight/DemoApplication.java` 负责启动 Spring Boot 应用。应用采用分层架构：
+- **Controller 层**: 处理 HTTP 请求和响应
+- **Service 层**: 实现业务逻辑
+- **Mapper/Repository 层**: 数据访问
+- **Config 层**: 配置类（跨域、限流、Redis 等）
+- **Util 层**: 工具类（提示词、OCR 等）
 
 ### 路由设计
 
-项目的 API 路由遵循 RESTful 设计原则。已定义的端点包括：
+项目的 API 路由遵循 RESTful 设计原则。主要端点实现在 `InsightController.java` 中：
 
-`POST /insight/analyze` 端点接收对话内容，返回深度分析结果，包括潜文本、情感、权力平衡、策略建议等字段。请求体应该包含对话历史或待分析的文本。响应格式必须符合 AI API 的 JSON 对象模式要求。
+`POST /insight/analyze` 端点接收对话内容，返回深度分析结果。使用 `Prompts.getAnalysisSystemPrompt()` 生成系统提示词，调用 `AIService.analyzeText()` 进行处理。
 
-`POST /insight/dojo/chat` 端点是社交演练场的聊天接口，接收用户消息，返回 AI 角色的回复和即时反馈。反馈包含评分、分析和改进建议，帮助用户提升社交技能。
+`POST /insight/dojo/chat` 端点是社交演练场的聊天接口。根据 characterId 或 scenarioId 加载角色配置，生成系统提示词，调用 AI 服务获取角色回复和反馈。
 
-`GET /insight/health` 端点是健康检查接口，用于负载均衡器和容器编排系统验证服务的运行状态。
+`GET /insight/dojo/config` 端点返回演练场配置（角色和场景列表）。
+
+`GET /insight/health` 端点是健康检查接口，返回服务状态和时间戳。
+
+其他端点：
+- `/api/users/*` - 用户认证相关（注册、登录、验证码）
+- `/api/ai/chat` - AI 聊天补全
 
 ### 错误处理
 
-后端实现了统一的错误处理机制。所有异步操作都包裹在 try-catch 块中，捕获的异常被转换为结构化的错误响应。错误响应包含 HTTP 状态码和人类可读的错误消息，不包含敏感信息如 API 密钥或内部实现细节。
+后端实现了统一的错误处理机制。使用 `@RestControllerAdvice` 实现全局异常处理 (`GlobalExceptionHandler.java`)，捕获所有异常并转换为统一的 `ResultBean` 响应格式。
 
-HTTP 状态码的使用遵循标准规范：400 表示客户端请求错误（如参数缺失或格式错误），401 表示未授权访问，403 表示禁止访问，404 表示资源不存在，500 表示服务器内部错误。日志记录使用 Morgan 中间件，自动记录所有 HTTP 请求的详细信息，包括请求方法、URL、状态码和响应时间。
+HTTP 状态码的使用遵循标准规范：400 表示客户端请求错误，401 表示未授权访问，403 表示禁止访问，404 表示资源不存在，500 表示服务器内部错误。日志记录使用 SLF4J + Logback，通过 `@Slf4j` 注解在类中注入日志实例。
+
+```java
+@RestControllerAdvice
+@Slf4j
+public class GlobalExceptionHandler {
+    @ExceptionHandler(Exception.class)
+    public ResultBean handleException(Exception e) {
+        log.error("Error: {}", e.getMessage(), e);
+        return ResultBean.error("服务器内部错误");
+    }
+}
+```
 
 ### AI API 集成
 
-后端通过 OpenRouter API 调用 DeepSeek 模型进行 AI 分析。所有 AI 相关请求都通过后端代理，确保 API 密钥不会暴露给前端。请求使用 `response_format: { type: "json_object" }` 参数，确保 AI 返回有效的 JSON 格式。
+后端通过 OpenRouter API 或 DeepSeek API 调用 AI 模型进行分析。所有 AI 相关请求都通过后端代理，确保 API 密钥不会暴露给前端。请求使用 `response_format: { type: "json_object" }` 参数，确保 AI 返回有效的 JSON 格式。
 
-与 AI API 的交互遵循以下流程：验证输入参数 → 构建包含系统提示和用户消息的请求体 → 发送 POST 请求到 OpenRouter API → 解析响应并提取 JSON 数据 → 返回结构化响应给前端。系统提示定义了 AI 的角色、行为规范和输出格式要求，确保 AI 生成的内容符合项目需求。
+与 AI API 的交互流程：
+1. **输入验证**: Controller 层验证请求参数
+2. **构建请求**: Service 层构建包含系统提示和用户消息的请求体
+3. **调用 AI**: 使用 `RestClient` 发送 POST 请求到 OpenRouter/DeepSeek API
+4. **解析响应**: 使用 `ObjectMapper` 解析 JSON 响应
+5. **返回结果**: 包装为 `ResultBean` 返回给前端
+
+系统提示词定义在 `Prompts.java` 中，包括：
+- **analyze**: 心理学分析提示词（TA 模型、四耳模型、冰山理论）
+- **dojo**: 角色扮演提示词（控制型、回避型、讨好型等 6 种人格）
 
 ## API 集成说明
 
-### OpenRouter API 配置
+### OpenRouter/DeepSeek API 配置
 
-OpenRouter 是一个聚合多个 AI 模型服务的平台，提供统一的 API 接口访问不同提供商的模型。项目使用 DeepSeek-V3 模型作为默认模型。API 密钥需要在 OpenRouter 官网注册获取，并设置到 `.env` 文件的 `OPENROUTER_API_KEY` 变量中。
+项目支持两种 AI 服务提供商：
+1. **OpenRouter**: 聚合多个 AI 模型的平台，支持 DeepSeek-V3
+2. **DeepSeek**: 官方直连 API
 
-API 请求的格式遵循 OpenRouter 的标准规范。请求头需要包含 `Authorization: Bearer YOUR_API_KEY`，请求体需要包含 `model` 字段指定使用的模型、`messages` 字段包含对话历史、`response_format` 字段指定响应格式。完整的中请示例可以在项目根目录的 `DEEPSEEK_API_GUIDE.md` 文件中找到。
+API 密钥配置在 `backend/src/main/resources/application.yml`：
+
+```yaml
+openrouter:
+  api:
+    key: ${OPENROUTER_API_KEY}
+    url: https://openrouter.ai/api/v1
+  model: deepseek/deepseek-chat
+
+deepseek:
+  api:
+    key: ${DEEPSEEK_API_KEY}
+    url: https://api.deepseek.com
+```
+
+API 请求通过 `AIService.java` 封装，使用 Spring 的 `RestClient` 发送 HTTP 请求。完整示例请参见 `DEEPSEEK_API_GUIDE.md`。
 
 ### 对话分析 API
 
@@ -342,21 +443,35 @@ AI API 调用必须通过后端代理，前端代码不能直接调用 OpenRoute
 - 组件测试：@vue/test-utils
 - 配置文件：`vite.config.js` 中的 test 配置
 
-**后端测试 (Jest)**
-- 测试框架：Jest
-- API 测试：supertest
-- 配置文件：`backend/jest.config.js`
+**后端测试 (JUnit)**
 
-### 运行测试
+- 测试框架：JUnit 5 (Jupiter)
+- 集成测试：Spring Boot Test
+- 配置文件：`pom.xml` 中的测试依赖
 
-**前端测试：**
-```bash
-cd frontend
-npm run test              # 监听模式
-npm run test:run          # 运行后端测试：**
+```java
+@SpringBootTest
+class InsightControllerTest {
+    @Autowired
+    private MockMvc mockMvc;
+    
+    @Test
+    void testAnalyzeEndpoint() throws Exception {
+        mockMvc.perform(post("/insight/analyze")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"content\":\"测试内容\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value("200"));
+    }
+}
+```
+
+**运行测试**：
 ```bash
 cd backend
-npm test                  # 运行所有测试
+mvn test                      # 运行所有测试
+mvn test -Dtest=ClassName     # 运行指定测试类
+mvn test -Dtest=ClassName#method  # 运行指定测试方法
 ```
 
 ### 推荐的测试策略
@@ -695,26 +810,63 @@ server {
 
 ### 后端部署
 
-#### 1. Docker 部署
+#### 1. Maven 构建
+
+**构建 JAR 包**：
+```bash
+cd backend
+mvn clean package -DskipTests
+```
+
+生成的 JAR 文件位于 `target/insight-java-0.0.1-SNAPSHOT.jar`
+
+**运行 JAR 包**：
+```bash
+java -jar target/insight-java-0.0.1-SNAPSHOT.jar
+# 或指定配置文件
+java -jar target/insight-java-0.0.1-SNAPSHOT.jar --spring.config.location=/path/to/application.yml
+```
+
+#### 2. Docker 部署
 
 **创建 Dockerfile**：
 ```dockerfile
-FROM node:20-alpine
+FROM eclipse-temurin:21-jdk-alpine
 
 WORKDIR /app
 
-# 复制后端代码
-COPY backend/package*.json ./
-RUN npm ci --only=production
+# 复制 JAR 文件
+COPY target/insight-java-0.0.1-SNAPSHOT.jar app.jar
 
-COPY backend/ ./
+# 暴露端口
+EXPOSE 8080
 
-# 复制环境变量（生产环境应使用环境变量注入）
-COPY .env .env
+# 运行应用
+ENTRYPOINT ["java", "-jar", "app.jar"]
+```
 
-EXPOSE 3001
+**创建 docker-compose.yml**：
+```yaml
+version: '3.8'
 
-CMD ["node", "index.js"]
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - REDIS_HOST=${REDIS_HOST}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/insight/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 ```
 
 **创建 docker-compose.yml**：
@@ -745,66 +897,65 @@ services:
 docker-compose up -d
 ```
 
-#### 2. PM2 进程管理
+#### 2. Systemd 服务管理
 
-**安装 PM2**：
-```bash
-npm install -g pm2
-```
-
-**创建 ecosystem.config.js**：
-```javascript
-module.exports = {
-  apps: [{
-    name: 'see-insight-backend',
-    script: './backend/index.js',
-    instances: 'max',
-    exec_mode: 'cluster',
-    env: {
-      NODE_ENV: 'production',
-      PORT: 3001
-    },
-    error_file: './logs/error.log',
-    out_file: './logs/out.log',
-    log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
-    merge_logs: true
-  }]
-};
-```
-
-**启动服务**：
-```bash
-pm2 start ecosystem.config.js
-pm2 save
-pm2 startup
-```
-
-#### 3. 环境变量配置
-
-**生产环境 .env 文件**：
-```env
-NODE_ENV=production
-PORT=3001
-OPENROUTER_API_KEY=your_production_api_key
-```
-
-**使用 systemd 管理**：
+**创建服务文件** `/etc/systemd/system/see-insight.service`：
 ```ini
 [Unit]
 Description=See Insight Backend
-After=network.target
+After=network.target mysql.service redis.service
 
 [Service]
 Type=simple
 User=www-data
 WorkingDirectory=/var/www/see-insight/backend
-ExecStart=/usr/bin/node index.js
+ExecStart=/usr/bin/java -jar target/insight-java-0.0.1-SNAPSHOT.jar
 Restart=always
-Environment=NODE_ENV=production
-EnvironmentFile=/var/www/see-insight/.env
+RestartSec=10
+Environment="OPENROUTER_API_KEY=your_key"
+Environment="DB_USERNAME=your_username"
+Environment="DB_PASSWORD=your_password"
 
 [Install]
 WantedBy=multi-user.target
+```
+
+**启动服务**：
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable see-insight
+sudo systemctl start see-insight
+sudo systemctl status see-insight
+```
+
+#### 3. 环境变量配置
+
+**生产环境 application.yml**：
+```yaml
+server:
+  port: 8080
+
+openrouter:
+  api:
+    key: ${OPENROUTER_API_KEY}
+    url: https://openrouter.ai/api/v1
+  model: deepseek/deepseek-chat
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/insight
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+logging:
+  level:
+    com.insight: INFO
+  file:
+    name: /var/log/see-insight/app.log
 ```
 
 #### 4. 反向代理配置
@@ -812,7 +963,7 @@ WantedBy=multi-user.target
 **Nginx 配置**：
 ```nginx
 upstream backend {
-    server 127.0.0.1:3001;
+    server 127.0.0.1:8080;
 }
 
 server {
@@ -820,7 +971,7 @@ server {
     server_name your-domain.com;
 
     # API 请求代理
-    location /api/ {
+    location /insight/ {
         proxy_pass http://backend;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
@@ -833,7 +984,7 @@ server {
     }
 
     # 健康检查
-    location /health {
+    location /insight/health {
         proxy_pass http://backend;
         access_log off;
     }
@@ -866,7 +1017,7 @@ on:
     branches: [main]
 
 jobs:
-  test:
+  test-frontend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
@@ -875,22 +1026,46 @@ jobs:
         with:
           node-version: '20'
       - name: Install dependencies
-        run: npm run install:all
+        run: cd frontend && npm install
       - name: Run tests
-        run: |
-          cd frontend && npm run test:run
-          cd ../backend && npm test
+        run: cd frontend && npm run test:run
 
-  deploy:
-    needs: test
+  test-backend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
+      - name: Setup Java
+        uses: actions/setup-java@v3
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Run tests
+        run: cd backend && mvn test
+
+  deploy:
+    needs: [test-frontend, test-backend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
       - name: Build frontend
         run: |
           cd frontend
           npm install
           npm run build
+      
+      - name: Setup Java
+        uses: actions/setup-java@v3
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Build backend
+        run: cd backend && mvn clean package -DskipTests
+      
       - name: Deploy to server
         uses: appleboy/ssh-action@master
         with:
@@ -900,44 +1075,77 @@ jobs:
           script: |
             cd /var/www/see-insight
             git pull origin main
-            npm run install:all
-            npm run build
-            pm2 restart all
+            cd frontend && npm install && npm run build
+            cd ../backend && mvn clean package -DskipTests
+            sudo systemctl restart see-insight
 ```
 
 ### 监控和日志
 
 #### 1. 应用监控
 
-使用 PM2 监控面板：
-```bash
-pm2 monit
+**Spring Boot Actuator** (可选):
+添加依赖到 `pom.xml`：
+```xml
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-actuator</artifactId>
+</dependency>
 ```
+
+访问监控端点：
+- `/actuator/health` - 健康检查
+- `/actuator/info` - 应用信息
+- `/actuator/metrics` - 指标数据
 
 #### 2. 日志管理
 
-**日志轮转**：
-```bash
-# 安装 logrotate
-sudo apt-get install logrotate
+**日志配置** (`application.yml`):
+```yaml
+logging:
+  level:
+    com.insight: INFO
+    org.springframework.web: WARN
+  file:
+    name: /var/log/see-insight/app.log
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+```
 
-# 创建配置文件 /etc/logrotate.d/see-insight
-/var/www/see-insight/logs/*.log {
+**日志轮转** (`/etc/logrotate.d/see-insight`):
+```
+/var/log/see-insight/*.log {
     daily
-    rotate 7
+    rotate 30
     compress
     delaycompress
     missingok
     notifempty
     create 0644 www-data www-data
+    postrotate
+        /bin/kill -HUP `cat /var/run/syslogd.pid 2> /dev/null` 2> /dev/null || true
+    endscript
 }
+```
+
+**查看日志**:
+```bash
+# 实时查看日志
+tail -f /var/log/see-insight/app.log
+
+# 查看最后 100 行
+tail -n 100 /var/log/see-insight/app.log
+
+# 查看服务状态
+sudo systemctl status see-insight
 ```
 
 #### 3. 错误追踪
 
 考虑集成错误追踪服务：
-- Sentry: https://sentry.io/
+- Sentry: https://sentry.io/ (支持 Java SDK)
 - Rollbar: https://rollbar.com/
+- Spring Boot Admin: https://codecentric.github.io/spring-boot-admin/
 
 ---
 
@@ -1184,8 +1392,10 @@ jobs:
 - Vue 3 官方文档（中文）: https://cn.vuejs.org/
 - Vite 官方文档: https://vite.dev/
 - Tailwind CSS 4 官方文档: https://tailwindcss.com/
-- Express 5 官方文档: https://expressjs.com/
+- Spring Boot 官方文档: https://spring.io/projects/spring-boot
+- MyBatis 官方文档: https://mybatis.org/mybatis-3/
 - OpenRouter API 文档: https://openrouter.ai/docs
+- DeepSeek API 文档: https://platform.deepseek.com/
 - Capacitor 官方文档: https://capacitorjs.com/docs
 - DeepSeek API 接入说明: 项目根目录的 `DEEPSEEK_API_GUIDE.md` 文件
 - AGENTS.md: 项目根目录的 `AGENTS.md` 文件，为 AI 代理提供开发指导

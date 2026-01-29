@@ -21,10 +21,20 @@ DeepSeek 是一款强大的大语言模型，本项目主要利用其：
 3. 确保你的账户中有足够的额度（DeepSeek V3 价格极低，几美分即可支持大量测试）。
 
 ### 2.2 环境变量配置
-在项目根目录的 `.env` 文件中配置以下变量：
-```env
-# OpenRouter API Key
-OPENROUTER_API_KEY=your_openrouter_api_key_here
+在 `backend/src/main/resources/application.yml` 中配置以下变量：
+```yaml
+# OpenRouter API 配置
+openrouter:
+  api:
+    key: ${OPENROUTER_API_KEY:your_key_here}
+    url: https://openrouter.ai/api/v1
+  model: deepseek/deepseek-chat
+
+# DeepSeek API 配置（可选备用）
+deepseek:
+  api:
+    key: ${DEEPSEEK_API_KEY:your_key_here}
+    url: https://api.deepseek.com
 ```
 
 ---
@@ -36,26 +46,50 @@ OPENROUTER_API_KEY=your_openrouter_api_key_here
 - **Model**: `deepseek/deepseek-chat` (对应 DeepSeek V3)
 - **Response Format**: 强制使用 `json_object` 以确保后端可以稳定解析。
 
-### 3.2 代码示例 (Node.js + Axios)
-后端集成逻辑位于 [backend/index.js](file:///Users/yangxing/vscode_project/See/backend/index.js)。以下是标准调用模板：
+### 3.2 后端实现 (Spring Boot)
+后端集成逻辑位于 `backend/src/main/java/com/insight/service/`。以下是核心服务实现：
 
-```javascript
-const response = await axios.post('https://openrouter.ai/api/v1/chat/completions', {
-    model: 'deepseek/deepseek-chat',
-    messages: [
-        { role: 'system', content: '你的系统提示词' },
-        { role: 'user', content: '用户输入' }
-    ],
-    response_format: { type: 'json_object' },
-    temperature: 0.7, // 洞察分析建议 0.7，演练场建议 0.8-0.9
-    max_tokens: 2000
-}, {
-    headers: {
-        'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
-        'HTTP-Referer': 'https://github.com/jesse-yang/see-insight', // 必填，用于 OpenRouter
-        'X-Title': 'See Insight'
+```java
+// AIService.java 核心实现
+@Service
+@Slf4j
+public class AIService {
+    @Value("${openrouter.api.key}")
+    private String apiKey;
+    
+    @Value("${openrouter.api.url}")
+    private String apiUrl;
+    
+    private final RestClient restClient;
+    private final ObjectMapper objectMapper;
+    
+    public Map<String, Object> chatCompletion(
+            List<Map<String, Object>> messages,
+            Double temperature,
+            Integer maxTokens,
+            Boolean reasoning) {
+        
+        Map<String, Object> requestBody = new HashMap<>();
+        requestBody.put("model", "deepseek/deepseek-chat");
+        requestBody.put("messages", messages);
+        requestBody.put("temperature", temperature != null ? temperature : 0.7);
+        requestBody.put("max_tokens", maxTokens != null ? maxTokens : 2000);
+        requestBody.put("response_format", Map.of("type", "json_object"));
+        
+        try {
+            String response = restClient.post()
+                .uri("/chat/completions")
+                .body(requestBody)
+                .retrieve()
+                .body(String.class);
+            
+            return objectMapper.readValue(response, Map.class);
+        } catch (Exception e) {
+            log.error("AI API call failed: {}", e.getMessage());
+            throw new RuntimeException("AI service error", e);
+        }
     }
-});
+}
 ```
 
 ---
@@ -87,5 +121,6 @@ const response = await axios.post('https://openrouter.ai/api/v1/chat/completions
 ---
 
 ## 6. 安全建议
-- **不要将 .env 提交到 Git**: 确保 `.gitignore` 中包含 `.env` 文件。
-- **后端中转**: 所有的 API 调用都应通过后端 (Express) 代理，避免在前端泄露 API Key。
+- **不要将 application.yml 中的密钥提交到 Git**: 使用环境变量占位符 `${OPENROUTER_API_KEY}` 并在服务器上设置实际值。
+- **后端中转**: 所有的 API 调用都应通过后端 (Spring Boot) 代理，避免在前端泄露 API Key。
+- **配置文件保护**: `application.yml` 已添加到 `.gitignore`，确保敏感配置不会被提交。

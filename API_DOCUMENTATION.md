@@ -2,23 +2,24 @@
 
 ## 概述
 
-See Insight 后端服务基于 Express.js 构建，提供社交对话分析和社交演练场功能。所有 API 调用均通过 `/insight` 前缀访问，支持 JSON 格式的请求和响应。
+See Insight 后端服务基于 Spring Boot 3 构建，提供社交对话分析和社交演练场功能。所有 API 调用均通过 `/insight` 前缀访问，支持 JSON 格式的请求和响应。
 
 ### 基础信息
 
-- **服务器端口**: `9080` (可通过环境变量 `PORT` 配置)
+- **服务器端口**: `8080` (可通过配置 `server.port` 修改)
 - **API 前缀**: `/insight` (所有 API 调用需通过此前缀访问)
-- **请求限制**: JSON payload 最大 10KB
+- **请求限制**: JSON payload 最大 10MB
 - **速率限制**: 每个客户端 15 分钟内最多 100 次 API 调用
-- **AI 服务**: OpenRouter API (DeepSeek-V3 模型)
+- **AI 服务**: OpenRouter API / DeepSeek API (DeepSeek-V3 模型)
 - **响应格式**: JSON (Content-Type: application/json)
+- **API 文档**: Swagger UI at `http://localhost:8080/swagger-ui.html`
 
 ### 安全配置
 
-- **CORS**: 已启用跨域请求支持
-- **Helmet**: 已配置 HTTP 安全头
-- **Morgan**: 已启用 HTTP 请求日志记录
-- **API 密钥**: 通过环境变量 `OPENROUTER_API_KEY` 配置，不暴露给前端
+- **CORS**: 已启用跨域请求支持 (CorsConfig.java)
+- **速率限制**: Bucket4j 限流保护
+- **API 密钥**: 通过环境变量配置，不暴露给前端
+- **日志记录**: SLF4J + Logback 日志框架
 
 ---
 
@@ -381,114 +382,159 @@ Content-Type: application/json
 
 ### 验证机制
 
-项目使用 `express-validator` 进行请求体验证：
+项目使用 Spring Validation 进行请求体验证：
 
-1. **验证中间件**: 在路由处理函数之前执行
-2. **自定义验证器**: `validateRequest` 处理验证结果
-3. **自动转换**: 验证失败时返回 400 错误
+1. **参数验证**: Controller 层直接验证请求参数
+2. **全局异常处理**: `GlobalExceptionHandler` 统一处理验证错误
+3. **响应格式**: 验证失败时返回 400 错误码
 
 ### 验证规则详解
 
 #### analyze 接口验证
 
-```javascript
-body('content')
-  .notEmpty().withMessage('内容不能为空')
-  .isLength({ max: 10000 }).withMessage('内容长度不能超过 10000 字符')
+```java
+@PostMapping("/analyze")
+public ResultBean analyze(@RequestBody Map<String, String> request) {
+    String content = request.get("content");
+    if (content == null || content.isBlank()) {
+        return ResultBean.badRequest("内容不能为空");
+    }
+    if (content.length() > 10000) {
+        return ResultBean.badRequest("内容长度不能超过 10000 字符");
+    }
+    // ...
+}
 ```
 
 #### dojo/chat 接口验证
 
-```javascript
-body('messages')
-  .isArray({ min: 1, max: 100 }).withMessage('消息历史必须是 1-100 条的数组')
-
-body('messages.*.role')
-  .isIn(['user', 'assistant', 'system']).withMessage('消息角色无效')
-
-body('messages.*.content')
-  .notEmpty().isString().withMessage('消息内容不能为空')
+```java
+@PostMapping("/dojo/chat")
+public ResultBean dojoChat(@RequestBody Map<String, Object> request) {
+    @SuppressWarnings("unchecked")
+    List<Map<String, Object>> messages = (List<Map<String, Object>>) request.get("messages");
+    
+    if (messages == null || messages.isEmpty()) {
+        return ResultBean.badRequest("消息列表不能为空");
+    }
+    if (messages.size() > 100) {
+        return ResultBean.badRequest("消息历史最多 100 条");
+    }
+    // ...
+}
 ```
 
 ---
 
 ## 中间件配置
 
-### 中间件执行顺序
+### 拦截器执行顺序 (Spring Boot)
 
-```javascript
-app.use(helmet());                              // 1. 安全头
-app.use(cors());                                // 2. 跨域支持
-app.use(express.json({ limit: '10kb' }));      // 3. JSON 解析
-app.use(morgan('dev'));                         // 4. 请求日志
-app.use('/insight', apiLimiter);                // 5. API 速率限制
-app.use('/insight/analyze', analyzeRoutes);    // 6. 路由处理
-app.use('/insight/dojo', dojoRoutes);
-app.use(notFoundHandler);                       // 7. 404 处理
-app.use(errorHandler);                         // 8. 全局错误处理
+```java
+@Configuration
+public class WebConfig implements WebMvcConfigurer {
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(rateLimitInterceptor)  // 1. 速率限制
+                .addPathPatterns("/insight/**");
+    }
+}
 ```
 
-### 自定义中间件
+### 核心组件
 
-#### 1. 错误处理中间件 (`errorHandler`)
+#### 1. 全局异常处理 (`GlobalExceptionHandler`)
 
-- 自动捕获异步路由函数中的错误
-- 根据环境（development/production）决定是否返回堆栈信息
-- 统一错误响应格式
+```java
+@RestControllerAdvice
+@Slf4j
+public class GlobalExceptionHandler {
+    @ExceptionHandler(Exception.class)
+    public ResultBean handleException(Exception e) {
+        log.error("Error: {}", e.getMessage(), e);
+        return ResultBean.error("服务器内部错误");
+    }
+}
+```
 
-#### 2. 速率限制中间件 (`rateLimiter`)
+#### 2. 速率限制 (`RateLimitInterceptor`)
 
-- 基于客户端 IP 地址
+- 基于 Bucket4j 实现
 - 15 分钟时间窗口
 - 最多 100 次请求
 
-#### 3. 请求验证中间件 (`validateRequest`)
+#### 3. 跨域配置 (`CorsConfig`)
 
-- 处理 `express-validator` 的验证结果
-- 将验证错误转换为统一格式
+```java
+@Configuration
+public class CorsConfig implements WebMvcConfigurer {
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/**")
+                .allowedOrigins("*")
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                .allowedHeaders("*");
+    }
+}
+```
 
 ---
 
 ## AI 集成规范
 
-### OpenRouter 配置
+### OpenRouter/DeepSeek 配置
 
-```javascript
-{
-  model: "deepseek/deepseek-chat",
-  apiKey: process.env.OPENROUTER_API_KEY,
-  timeout: 30000,  // 30 秒超时
-  baseUrl: "https://openrouter.ai/api/v1/chat/completions"
-}
+**配置位置**: `backend/src/main/resources/application.yml`
+
+```yaml
+openrouter:
+  api:
+    key: ${OPENROUTER_API_KEY}
+    url: https://openrouter.ai/api/v1
+  model: deepseek/deepseek-chat
+
+deepseek:
+  api:
+    key: ${DEEPSEEK_API_KEY}
+    url: https://api.deepseek.com
 ```
 
 ### 请求参数标准
 
-```javascript
-{
-  model: "deepseek/deepseek-chat",
-  messages: [
-    { role: "system", content: "系统提示词" },
-    { role: "user", content: "用户输入" }
-  ],
-  response_format: { type: "json_object" },
-  temperature: 0.7
+```java
+public Map<String, Object> chatCompletion(
+    List<Map<String, Object>> messages,
+    Double temperature,
+    Integer maxTokens,
+    Boolean reasoning) {
+    
+    Map<String, Object> requestBody = new HashMap<>();
+    requestBody.put("model", "deepseek/deepseek-chat");
+    requestBody.put("messages", messages);
+    requestBody.put("temperature", temperature != null ? temperature : 0.7);
+    requestBody.put("max_tokens", maxTokens != null ? maxTokens : 2000);
+    requestBody.put("response_format", Map.of("type", "json_object"));
+    
+    // ... 调用 AI 服务
 }
 ```
 
 ### 系统提示词设计
 
+**提示词位置**: `backend/src/main/java/com/insight/util/prompts/Prompts.java`
+
 #### analyze 接口系统提示
 
 定义 AI 为"顶级的社交洞察专家和心理分析师"，要求：
 - 严格遵循 JSON 格式返回
+- 综合运用 TA 模型、四耳模型、冰山理论
 - 分析潜台词、情感、权力关系、风险标志
 - 提供软性和坚定两种策略建议
 
 #### dojo/chat 接口系统提示
 
-定义 AI 为"控制型人格"模拟系统，要求：
-- 模拟特定负面人格特征
+定义 AI 为虚拟角色模拟系统，要求：
+- 模拟特定负面人格特征（控制型、回避型等）
 - 同时提供系统反馈（评分、分析、建议）
 - 严格遵循 JSON 格式返回
 
@@ -615,14 +661,16 @@ console.log(result.data.feedback.score);
 #### Q: API 调用返回 500 错误
 
 **可能原因**:
-1. OpenRouter API 密钥未配置或无效
+1. OpenRouter/DeepSeek API 密钥未配置或无效
 2. 网络连接问题
-3. OpenRouter 服务暂时不可用
+3. AI 服务暂时不可用
+4. MySQL/Redis 连接失败
 
 **解决方法**:
-1. 检查 `.env` 文件中的 `OPENROUTER_API_KEY`
-2. 查看后端日志获取详细错误信息
-3. 验证网络连接和 OpenRouter 服务状态
+1. 检查 `backend/src/main/resources/application.yml` 中的 API 密钥配置
+2. 查看后端日志 (`backend/logs/`) 获取详细错误信息
+3. 验证网络连接和 AI 服务状态
+4. 检查数据库和缓存服务是否正常运行
 
 #### Q: 请求频繁，返回 429 错误
 

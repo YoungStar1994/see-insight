@@ -34,13 +34,16 @@
 ## 🛠 技术架构
 
 - **前端框架**：[Vue 3](https://vuejs.org/) + [Vite 7](https://vite.dev/) (Composition API + `<script setup>`)
+- **后端框架**：[Spring Boot 3.4](https://spring.io/projects/spring-boot) (Java 21)
 - **状态管理**：[Pinia](https://pinia.vuejs.org/) (Vue 官方推荐)
 - **路由系统**：[Vue Router 4](https://router.vuejs.org/)
 - **样式系统**：[Tailwind CSS 4](https://tailwindcss.com/) (含 Glassmorphism 毛玻璃特效)
 - **图标库**：[Lucide Vue Next](https://lucide.dev/)
-- **AI 引擎**：[OpenRouter](https://openrouter.ai/) (集成 **DeepSeek-V3** 模型)
+- **AI 引擎**：[OpenRouter](https://openrouter.ai/) / [DeepSeek](https://deepseek.com/) (集成 **DeepSeek-V3** 模型)
+- **数据库**：[MySQL 8.0](https://www.mysql.com/)
+- **缓存**：[Redis](https://redis.io/)
 - **移动端**：[Capacitor](https://capacitorjs.com/) (Android 原生打包)
-- **测试框架**：Vitest (前端) + Jest (后端)
+- **测试框架**：Vitest (前端) + JUnit (后端)
 
 ---
 
@@ -64,14 +67,17 @@ See/
 │   │   └── utils/              # 工具函数
 │   ├── android/                # Capacitor Android 项目
 │   └── __tests__/              # 前端测试文件
-├── backend/                    # Express 5 后端
-│   ├── routes/                 # 路由处理
-│   ├── services/               # 业务逻辑
-│   ├── middleware/             # 中间件
-│   ├── validators/             # 输入验证
-│   ├── utils/                  # 工具函数
-│   ├── __tests__/              # 后端测试文件
-│   └── index.js                # 入口文件
+├── backend/                    # Spring Boot 3 后端 (Java)
+│   ├── src/main/java/com/insight/
+│   │   ├── controller/         # REST API 控制器
+│   │   ├── service/            # 业务逻辑服务
+│   │   ├── config/             # 配置类
+│   │   ├── entity/             # 实体类
+│   │   ├── mapper/             # MyBatis 映射
+│   │   └── util/               # 工具类
+│   └── src/main/resources/
+│       ├── application.yml     # 应用配置
+│       └── mappers/            # MyBatis XML
 ├── AGENTS.md                   # AI 代理开发指南
 ├── DEVELOPMENT_GUIDE.md        # 详细开发文档
 └── package.json                # 根目录脚本
@@ -88,11 +94,33 @@ cd see-insight
 ```
 
 ### 2. 环境配置
-在根目录下创建 `.env` 文件：
+
+**后端配置** (`backend/src/main/resources/application.yml`):
+```yaml
+openrouter:
+  api:
+    key: ${OPENROUTER_API_KEY:your_key}
+    url: https://openrouter.ai/api/v1
+  model: deepseek/deepseek-chat
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/insight
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:password}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+server:
+  port: 8080
+```
+
+**前端配置** (`frontend/.env.development`):
 ```env
-OPENROUTER_API_KEY=你的API密钥
-PORT=9080
-NODE_ENV=development
+VITE_API_BASE_URL=http://localhost:8080/insight
+VITE_USE_MOCK=false
 ```
 
 ### 3. 安装依赖
@@ -147,10 +175,11 @@ npm run test              # 监听模式
 npm run test:run          # 运行一次
 ```
 
-### 后端测试 (Jest)
+### 后端测试 (JUnit)
 ```bash
 cd backend
-npm test                  # 运行所有测试
+mvn test                  # 运行所有测试
+mvn test -Dtest=ClassName # 运行指定测试类
 ```
 
 ---
@@ -161,9 +190,17 @@ npm test                  # 运行所有测试
 |------|------|
 | `npm run dev` | 启动前后端开发服务器 |
 | `npm run dev:frontend` | 仅前端开发服务器 |
-| `npm run dev:backend` | 仅后端服务器 |
+| `npm run dev:backend` | 仅后端服务器 (Spring Boot) |
 | `npm run build` | 构建前端生产版本 |
 | `npm run install:all` | 安装所有依赖 |
+
+**Java 后端命令:**
+```bash
+cd backend
+mvn spring-boot:run       # 开发模式启动
+mvn clean package         # 构建 JAR
+java -jar target/insight-java-0.0.1-SNAPSHOT.jar  # 运行生产包
+```
 
 ---
 

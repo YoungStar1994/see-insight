@@ -13,6 +13,48 @@
 - 添加 API 版本控制
 - 实现更多 AI 人格类型
 
+## [2.0.0] - 2025-01-29
+
+### 重大变更
+- **后端架构升级**: 从 Express.js (Node.js) 迁移到 Spring Boot 3.4 (Java 21)
+  - 新的后端技术栈: Spring Boot + MyBatis + MySQL + Redis
+  - Maven 构建系统替代 npm
+  - JUnit 测试框架替代 Jest
+  - SLF4J/Logback 日志框架
+
+### 新增
+- **Java 后端功能**
+  - RESTful API 控制器 (InsightController, UserController, AIController)
+  - 业务服务层 (AIService, UserService, RedisService, SmsService, WechatService)
+  - 数据访问层 (MyBatis mappers)
+  - 统一响应封装 (ResultBean)
+  - 全局异常处理
+  - Bucket4j 速率限制
+  - OCR 图像识别 (Tess4J)
+  - Swagger/OpenAPI 文档
+
+- **用户认证**
+  - 手机号注册/登录
+  - 短信验证码
+  - 图形验证码
+  - 微信小程序登录
+  - JWT Token 认证
+
+- **数据存储**
+  - MySQL 8.0 数据库支持
+  - Redis 缓存服务
+  - 用户表结构和实体类
+
+### 技术改进
+- **后端**: 类型安全、更好的并发处理、企业级架构
+- **性能**: 连接池管理、缓存支持、更好的资源利用
+- **可维护性**: 分层架构、依赖注入、面向接口编程
+
+### 文档更新
+- 更新 AGENTS.md 反映 Java 技术栈
+- 更新 README.md 项目结构描述
+- 更新 API_DOCUMENTATION.md 后端技术描述
+
 ## [1.0.0] - 2024-01-21
 
 ### 新增
