@@ -240,17 +240,17 @@ class InsightControllerTest {
     @Test
     @DisplayName("saveAnalysisHistory - 无效 token 应返回 401")
     void saveAnalysisHistory_InvalidToken_ReturnsUnauthorized() {
-        when(userMapper.findByUuid(anyString())).thenReturn(null);
-        ResultBean result = insightController.saveHistory("Bearer invalid", new HashMap<>());
+        jakarta.servlet.http.HttpServletRequest mockRequest = mock(jakarta.servlet.http.HttpServletRequest.class);
+        when(mockRequest.getAttribute("userId")).thenReturn(null);
+        ResultBean result = insightController.saveHistory(mockRequest, new HashMap<>());
         assertEquals("401", result.getCode());
     }
 
     @Test
     @DisplayName("saveAnalysisHistory - 正常请求应返回成功")
     void saveAnalysisHistory_ValidRequest_ReturnsSuccess() {
-        com.insight.entity.User mockUser = new com.insight.entity.User();
-        mockUser.setId(1L);
-        when(userMapper.findByUuid("valid-token")).thenReturn(mockUser);
+        jakarta.servlet.http.HttpServletRequest mockRequest = mock(jakarta.servlet.http.HttpServletRequest.class);
+        when(mockRequest.getAttribute("userId")).thenReturn(1L);
         
         Map<String, String> req = new HashMap<>();
         req.put("conversationText", "test");
@@ -260,7 +260,7 @@ class InsightControllerTest {
             return 1;
         });
 
-        ResultBean result = insightController.saveHistory("Bearer valid-token", req);
+        ResultBean result = insightController.saveHistory(mockRequest, req);
         assertEquals("200", result.getCode());
         assertNotNull(result.getData());
     }
@@ -268,14 +268,13 @@ class InsightControllerTest {
     @Test
     @DisplayName("getHistoryList - 正常请求应返回分页数据")
     void getHistoryList_ValidRequest_ReturnsSuccess() {
-        com.insight.entity.User mockUser = new com.insight.entity.User();
-        mockUser.setId(1L);
-        when(userMapper.findByUuid("valid-token")).thenReturn(mockUser);
+        jakarta.servlet.http.HttpServletRequest mockRequest = mock(jakarta.servlet.http.HttpServletRequest.class);
+        when(mockRequest.getAttribute("userId")).thenReturn(1L);
         
         when(analysisHistoryMapper.selectByUserId(eq(1L), anyInt(), anyInt())).thenReturn(new ArrayList<>());
         when(analysisHistoryMapper.countByUserId(eq(1L))).thenReturn(0);
 
-        ResultBean result = insightController.getHistoryList("Bearer valid-token", 1, 10);
+        ResultBean result = insightController.getHistoryList(mockRequest, 1, 10);
         assertEquals("200", result.getCode());
         @SuppressWarnings("unchecked")
         Map<String, Object> data = (Map<String, Object>) result.getData();
@@ -286,9 +285,8 @@ class InsightControllerTest {
     @Test
     @DisplayName("saveDojoHistory - 正常请求应返回成功")
     void saveDojoHistory_ValidRequest_ReturnsSuccess() {
-        com.insight.entity.User mockUser = new com.insight.entity.User();
-        mockUser.setId(1L);
-        when(userMapper.findByUuid("valid-token")).thenReturn(mockUser);
+        jakarta.servlet.http.HttpServletRequest mockRequest = mock(jakarta.servlet.http.HttpServletRequest.class);
+        when(mockRequest.getAttribute("userId")).thenReturn(1L);
         
         Map<String, Object> req = new HashMap<>();
         req.put("sessionId", "session-123");
@@ -298,7 +296,7 @@ class InsightControllerTest {
             return 1;
         });
 
-        ResultBean result = insightController.saveDojoHistory("Bearer valid-token", req);
+        ResultBean result = insightController.saveDojoHistory(mockRequest, req);
         assertEquals("200", result.getCode());
         assertNotNull(result.getData());
     }
@@ -306,28 +304,26 @@ class InsightControllerTest {
     @Test
     @DisplayName("getDojoHistoryList - 正常请求应返回数据")
     void getDojoHistoryList_ValidRequest_ReturnsSuccess() {
-        com.insight.entity.User mockUser = new com.insight.entity.User();
-        mockUser.setId(1L);
-        when(userMapper.findByUuid("valid-token")).thenReturn(mockUser);
+        jakarta.servlet.http.HttpServletRequest mockRequest = mock(jakarta.servlet.http.HttpServletRequest.class);
+        when(mockRequest.getAttribute("userId")).thenReturn(1L);
         
         when(dojoConversationMapper.selectByUserId(eq(1L), anyInt(), anyInt())).thenReturn(new ArrayList<>());
         when(dojoConversationMapper.countByUserId(eq(1L))).thenReturn(0);
 
-        ResultBean result = insightController.getDojoHistoryList("Bearer valid-token", 1, 10);
+        ResultBean result = insightController.getDojoHistoryList(mockRequest, 1, 10);
         assertEquals("200", result.getCode());
     }
 
     @Test
     @DisplayName("getDashboardStats - 正常请求应返回统计数据")
     void getDashboardStats_ValidRequest_ReturnsSuccess() {
-        com.insight.entity.User mockUser = new com.insight.entity.User();
-        mockUser.setId(1L);
-        when(userMapper.findByUuid("valid-token")).thenReturn(mockUser);
+        jakarta.servlet.http.HttpServletRequest mockRequest = mock(jakarta.servlet.http.HttpServletRequest.class);
+        when(mockRequest.getAttribute("userId")).thenReturn(1L);
         
         when(analysisHistoryMapper.countByUserId(1L)).thenReturn(10);
         when(dojoConversationMapper.countByUserId(1L)).thenReturn(5);
 
-        ResultBean result = insightController.getDashboardStats("Bearer valid-token");
+        ResultBean result = insightController.getDashboardStats(mockRequest);
         assertEquals("200", result.getCode());
         @SuppressWarnings("unchecked")
         Map<String, Object> data = (Map<String, Object>) result.getData();

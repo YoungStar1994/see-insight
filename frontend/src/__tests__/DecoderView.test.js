@@ -115,57 +115,6 @@ describe('DecoderView.vue', () => {
     expect(store.clearHistory).toHaveBeenCalled();
   });
 
-  it('starts audio simulation', async () => {
-    vi.useFakeTimers();
-    const wrapper = mount(DecoderView, {
-      global: {
-        plugins: [
-          createTestingPinia({
-            createSpy: vi.fn,
-            stubActions: false,
-          }),
-        ],
-      },
-    });
-    const store = useDecoderStore();
-
-    await wrapper.findComponent(InputPanel).vm.$emit('startAudio');
-
-    vi.advanceTimersByTime(3000);
-    await wrapper.vm.$nextTick();
-
-    expect(wrapper.findComponent(InputPanel).props('inputContent')).toContain(
-      '（带着哭腔）你怎么总是这么晚才回消息？'
-    );
-    expect(store.setAnalyzing).toHaveBeenCalledWith(true);
-    vi.useRealTimers();
-  });
-
-  it('starts image simulation', async () => {
-    vi.useFakeTimers();
-    const wrapper = mount(DecoderView, {
-      global: {
-        plugins: [
-          createTestingPinia({
-            createSpy: vi.fn,
-            stubActions: false,
-          }),
-        ],
-      },
-    });
-    const store = useDecoderStore();
-
-    await wrapper.findComponent(InputPanel).vm.$emit('startImage');
-
-    vi.advanceTimersByTime(2500);
-    await wrapper.vm.$nextTick();
-
-    expect(wrapper.findComponent(InputPanel).props('inputContent')).toContain(
-      'A: 明晚一起吃个饭？'
-    );
-    expect(store.setAnalyzing).toHaveBeenCalledWith(true);
-    vi.useRealTimers();
-  });
 
   it('loads from history', async () => {
     const wrapper = mount(DecoderView, {

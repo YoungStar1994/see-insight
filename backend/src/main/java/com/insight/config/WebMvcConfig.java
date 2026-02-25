@@ -21,7 +21,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 .addPathPatterns("/insight/**")   // 拦截所有的业务接口
                 .addPathPatterns("/api/ai/**")    // 拦截部分AI通用接口，如需放开可单独 exclude
                 .excludePathPatterns("/api/users/**") // 登录、注册等接口不拦截
-                .excludePathPatterns("/insight/health") // 健康检查不拦截
+                .excludePathPatterns("/insight/health", "/insight/analyze", "/insight/dojo/chat", "/insight/dojo/config") // 公共免登录接口不拦截
                 .excludePathPatterns("/swagger-ui/**", "/v3/api-docs/**"); // Swagger等静态资源不拦截
     }
 }

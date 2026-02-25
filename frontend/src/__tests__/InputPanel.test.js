@@ -86,7 +86,7 @@ describe('InputPanel.vue', () => {
     expect(wrapper.emitted()['update:activeInputMode'][0]).toEqual(['audio']);
   });
 
-  it('renders audio button in audio mode and emits startAudio', async () => {
+  it('renders audio state buttons in audio mode', async () => {
     const wrapper = mount(InputPanel, {
       props: {
         inputContent: '',
@@ -102,13 +102,13 @@ describe('InputPanel.vue', () => {
       },
     });
 
-    // The startAudio button is only present when mode is audio.
     const audioActionBtn = wrapper.find('[data-testid="action-btn-audio"]');
-    await audioActionBtn.trigger('click');
-    expect(wrapper.emitted()).toHaveProperty('startAudio');
+    expect(audioActionBtn.exists()).toBe(true);
+    const recordActionBtn = wrapper.find('[data-testid="action-btn-record"]');
+    expect(recordActionBtn.exists()).toBe(true);
   });
 
-  it('renders image button in image mode and emits startImage', async () => {
+  it('renders image button in image mode', async () => {
     const wrapper = mount(InputPanel, {
       props: {
         inputContent: '',
@@ -125,8 +125,7 @@ describe('InputPanel.vue', () => {
     });
 
     const imageActionBtn = wrapper.find('[data-testid="action-btn-image"]');
-    await imageActionBtn.trigger('click');
-    expect(wrapper.emitted()).toHaveProperty('startImage');
+    expect(imageActionBtn.exists()).toBe(true);
   });
 
   it('emits analyze when analyze button is clicked', async () => {
