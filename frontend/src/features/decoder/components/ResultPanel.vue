@@ -96,15 +96,18 @@ const getEmotionColorClass = (color) => {
       <!-- Gottman Flags -->
       <div
         v-if="result.gottmanCheck && result.gottmanCheck.length"
-        class="flex flex-wrap gap-2 mb-4"
+        class="flex flex-col gap-2 mb-4"
       >
-        <span
+        <div
           v-for="(flag, idx) in result.gottmanCheck"
           :key="'gottman-' + idx"
-          class="flex items-center gap-1 px-3 py-1.5 bg-red-500/10 border border-red-500/20 rounded-full text-xs font-black text-red-500 uppercase tracking-wider"
+          class="flex flex-col sm:flex-row sm:items-center gap-2 px-3 py-2 bg-red-500/10 border border-red-500/20 rounded-lg"
         >
-          <Flame :size="12" /> {{ flag.label }} ({{ flag.severity }})
-        </span>
+          <span class="flex items-center gap-1 text-xs font-black text-red-500 uppercase tracking-wider whitespace-nowrap">
+            <Flame :size="12" /> {{ flag.label }} ({{ flag.severity }})
+          </span>
+          <span v-if="flag.detail" class="text-xs text-red-400/80">{{ flag.detail }}</span>
+        </div>
       </div>
 
       <p
@@ -383,17 +386,6 @@ const getEmotionColorClass = (color) => {
           >
             {{ result.egoAnalysis.state }}
           </div>
-          <div
-            class="h-2 flex-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"
-          >
-            <div
-              class="h-full bg-blue-500 transition-all duration-1000"
-              :style="{ width: `${result.egoAnalysis.score}%` }"
-            ></div>
-          </div>
-          <span class="text-xs font-mono text-slate-400"
-            >{{ result.egoAnalysis.score }}%</span
-          >
         </div>
         <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
           {{ result.egoAnalysis.description }}
