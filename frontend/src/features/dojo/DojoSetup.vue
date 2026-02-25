@@ -5,6 +5,7 @@ import { useDojoStore } from '@/stores/dojo';
 import {
   Users,
   BookOpen,
+  History as HistoryIcon,
   Loader2,
   Play,
   Sword,
@@ -12,14 +13,16 @@ import {
   AlertTriangle,
   RefreshCcw,
 } from 'lucide-vue-next';
+import { useUserStore } from '@/stores/user';
 import BaseButton from '@/components/ui/BaseButton.vue';
 
 const dojoStore = useDojoStore();
+const userStore = useUserStore();
 
 const loading = ref(true);
 const error = ref(null);
-const configData = ref({ characters: {}, scenarios: {} });
-const selectedTab = ref('characters'); // 'characters' | 'scenarios'
+const configData = ref({ characters: {}, scenarios: {}, history: {} });
+const selectedTab = ref('characters'); // 'characters' | 'scenarios' | 'history'
 const selectedId = ref('controller');
 
 const loadConfig = async () => {
@@ -27,12 +30,31 @@ const loadConfig = async () => {
   error.value = null;
   try {
     const data = await dojoApi.getConfig();
+    let historyMap = {};
+    if (userStore.isAuthenticated) {
+      try {
+        const hData = await historyApi.getDojoHistoryList(1, 20);
+        if (hData && hData.list) {
+          hData.list.forEach(item => {
+            historyMap[item.id] = {
+              ...item,
+              name: `演练记录: ${new Date(item.createdAt).toLocaleString('zh-CN')}`,
+              description: `得分: ${item.feedbackScore || '未完成'} | 对手: ${item.characterId || item.scenarioId || '未知'}`
+            };
+          });
+        }
+      } catch (e) {
+        console.warn('获取历史记录失败', e);
+      }
+    }
+
     if (data && (data.characters || data.scenarios)) {
-      configData.value = data;
+      configData.value = { ...data, history: historyMap };
       // Auto-select first item if current selection is not in the list
       if (
-        !data.characters[selectedId.value] &&
-        !data.scenarios[selectedId.value]
+        !configData.value.characters[selectedId.value] &&
+        !configData.value.scenarios[selectedId.value] &&
+        !configData.value.history[selectedId.value]
       ) {
         const firstId =
           Object.keys(data.characters)[0] || Object.keys(data.scenarios)[0];
@@ -60,6 +82,27 @@ const currentSelection = computed(() => {
 
 const handleStart = () => {
   if (!currentSelection.value) return;
+
+  if (selectedTab.value === 'history') {
+    // 处理历史记录还原
+    try {
+      const messages = JSON.parse(currentSelection.value.messages || '[]');
+      dojoStore.configureDojo({
+        characterId: currentSelection.value.characterId,
+        scenarioId: currentSelection.value.scenarioId,
+        name: currentSelection.value.name,
+        opening: messages.length > 0 ? messages[0].content : '',
+        description: '回放演练历史...',
+      });
+      // 覆盖消息历史
+      setTimeout(() => {
+        dojoStore.messages = messages;
+      }, 50);
+    } catch (e) {
+      console.error(e);
+    }
+    return;
+  }
 
   const config = {
     characterId: selectedTab.value === 'characters' ? selectedId.value : null,
@@ -133,7 +176,7 @@ const selectItem = (id) => {
           class="flex p-1 bg-slate-100 dark:bg-slate-800/50 backdrop-blur-md rounded-xl border border-slate-200 dark:border-white/10"
         >
           <button
-            v-for="tab in ['characters', 'scenarios']"
+            v-for="tab in ['characters', 'scenarios', 'history']"
             :key="tab"
             @click="
               selectedTab = tab;
@@ -147,8 +190,9 @@ const selectItem = (id) => {
             "
           >
             <Users v-if="tab === 'characters'" :size="16" />
-            <BookOpen v-else :size="16" />
-            {{ tab === 'characters' ? '性格对手' : '剧本挑战' }}
+            <BookOpen v-else-if="tab === 'scenarios'" :size="16" />
+            <HistoryIcon v-else :size="16" />
+            {{ tab === 'characters' ? '性格对手' : tab === 'scenarios' ? '剧本挑战' : '历史回溯' }}
           </button>
         </div>
 
@@ -212,7 +256,7 @@ const selectItem = (id) => {
               <span
                 class="text-xs font-black text-purple-500 dark:text-purple-400 uppercase tracking-widest mb-2 block"
               >
-                {{ selectedTab === 'characters' ? '当前对手' : '当前剧本' }}
+                {{ selectedTab === 'characters' ? '当前对手' : selectedTab === 'scenarios' ? '当前剧本' : '演练回访' }}
               </span>
               <h2
                 class="text-2xl md:text-4xl font-black text-[var(--text-primary)] mb-4"
@@ -268,7 +312,7 @@ const selectItem = (id) => {
                 class="shadow-lg shadow-purple-900/40 transform hover:scale-105"
                 :icon="Play"
               >
-                <span>开始演练</span>
+                <span>{{ selectedTab === 'history' ? '查看回放' : '开始演练' }}</span>
               </BaseButton>
             </div>
           </div>

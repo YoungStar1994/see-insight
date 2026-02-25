@@ -152,3 +152,69 @@ export const healthApi = {
   },
 };
 
+
+
+export const historyApi = {
+  /**
+   * 保存分析历史记录
+   * @param {Object} historyData - 历史记录数据
+   * @returns {Promise<Object>}
+   */
+  async saveAnalysisHistory(historyData) {
+    const response = await api.post('/insight/history/save', historyData);
+    const res = response.data;
+    if (res.code && res.code !== '200') {
+      throw new Error(res.message || '保存历史记录失败');
+    }
+    return res.data;
+  },
+
+  /**
+   * 获取分析历史记录列表
+   * @param {number} page - 页码，默认1
+   * @param {number} size - 每页大小，默认10
+   * @returns {Promise<Object>}
+   */
+  async getHistoryList(page = 1, size = 10) {
+    const response = await api.get('/insight/history/list', {
+      params: { page, size }
+    });
+    const res = response.data;
+    if (res.code && res.code !== '200') {
+      throw new Error(res.message || '获取历史记录失败');
+    }
+    return res.data;
+  },
+
+  /**
+   * 保存演练场对话历史
+   * @param {Object} conversationData - 对话数据
+   * @returns {Promise<Object>}
+   */
+  async saveDojoHistory(conversationData) {
+    const response = await api.post('/insight/dojo/history/save', conversationData);
+    const res = response.data;
+    if (res.code && res.code !== '200') {
+      throw new Error(res.message || '保存对话历史失败');
+    }
+    return res.data;
+  },
+
+  /**
+   * 获取演练场对话历史记录列表
+   * @param {number} page - 页码，默认1
+   * @param {number} size - 每页大小，默认10
+   * @returns {Promise<Object>}
+   */
+  async getDojoHistoryList(page = 1, size = 10) {
+    const response = await api.get('/insight/dojo/history/list', {
+      params: { page, size }
+    });
+    const res = response.data;
+    if (res.code && res.code !== '200') {
+      throw new Error(res.message || '获取演练场历史记录失败');
+    }
+    return res.data;
+  }
+};
+

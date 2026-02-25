@@ -11,6 +11,7 @@ public interface UserMapper {
     User findById(Long id);
     User findByOpenid(String openid);
     User findByPhone(String phone);
+    User findByUuid(String uuid);
     void insert(User user);
     void update(User user);
     void delete(Long id);

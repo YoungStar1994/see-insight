@@ -29,6 +29,15 @@ class InsightControllerTest {
     @Mock
     private DojoConfig dojoConfig;
 
+    @Mock
+    private com.insight.mapper.UserMapper userMapper;
+
+    @Mock
+    private com.insight.mapper.AnalysisHistoryMapper analysisHistoryMapper;
+
+    @Mock
+    private com.insight.mapper.DojoConversationMapper dojoConversationMapper;
+
     @InjectMocks
     private InsightController insightController;
 
@@ -226,5 +235,104 @@ class InsightControllerTest {
         assertEquals("ok", data.get("status"));
         assertEquals("insight-java", data.get("service"));
         assertNotNull(data.get("time"));
+    }
+
+    @Test
+    @DisplayName("saveAnalysisHistory - 无效 token 应返回 401")
+    void saveAnalysisHistory_InvalidToken_ReturnsUnauthorized() {
+        when(userMapper.findByUuid(anyString())).thenReturn(null);
+        ResultBean result = insightController.saveHistory("Bearer invalid", new HashMap<>());
+        assertEquals("401", result.getCode());
+    }
+
+    @Test
+    @DisplayName("saveAnalysisHistory - 正常请求应返回成功")
+    void saveAnalysisHistory_ValidRequest_ReturnsSuccess() {
+        com.insight.entity.User mockUser = new com.insight.entity.User();
+        mockUser.setId(1L);
+        when(userMapper.findByUuid("valid-token")).thenReturn(mockUser);
+        
+        Map<String, String> req = new HashMap<>();
+        req.put("conversationText", "test");
+        when(analysisHistoryMapper.insert(any())).thenAnswer(invocation -> {
+            com.insight.entity.AnalysisHistory arg = invocation.getArgument(0);
+            arg.setId(100L);
+            return 1;
+        });
+
+        ResultBean result = insightController.saveHistory("Bearer valid-token", req);
+        assertEquals("200", result.getCode());
+        assertNotNull(result.getData());
+    }
+
+    @Test
+    @DisplayName("getHistoryList - 正常请求应返回分页数据")
+    void getHistoryList_ValidRequest_ReturnsSuccess() {
+        com.insight.entity.User mockUser = new com.insight.entity.User();
+        mockUser.setId(1L);
+        when(userMapper.findByUuid("valid-token")).thenReturn(mockUser);
+        
+        when(analysisHistoryMapper.selectByUserId(eq(1L), anyInt(), anyInt())).thenReturn(new ArrayList<>());
+        when(analysisHistoryMapper.countByUserId(eq(1L))).thenReturn(0);
+
+        ResultBean result = insightController.getHistoryList("Bearer valid-token", 1, 10);
+        assertEquals("200", result.getCode());
+        @SuppressWarnings("unchecked")
+        Map<String, Object> data = (Map<String, Object>) result.getData();
+        assertNotNull(data.get("list"));
+        assertEquals(0, data.get("total"));
+    }
+
+    @Test
+    @DisplayName("saveDojoHistory - 正常请求应返回成功")
+    void saveDojoHistory_ValidRequest_ReturnsSuccess() {
+        com.insight.entity.User mockUser = new com.insight.entity.User();
+        mockUser.setId(1L);
+        when(userMapper.findByUuid("valid-token")).thenReturn(mockUser);
+        
+        Map<String, Object> req = new HashMap<>();
+        req.put("sessionId", "session-123");
+        when(dojoConversationMapper.insert(any())).thenAnswer(invocation -> {
+            com.insight.entity.DojoConversation arg = invocation.getArgument(0);
+            arg.setId(200L);
+            return 1;
+        });
+
+        ResultBean result = insightController.saveDojoHistory("Bearer valid-token", req);
+        assertEquals("200", result.getCode());
+        assertNotNull(result.getData());
+    }
+
+    @Test
+    @DisplayName("getDojoHistoryList - 正常请求应返回数据")
+    void getDojoHistoryList_ValidRequest_ReturnsSuccess() {
+        com.insight.entity.User mockUser = new com.insight.entity.User();
+        mockUser.setId(1L);
+        when(userMapper.findByUuid("valid-token")).thenReturn(mockUser);
+        
+        when(dojoConversationMapper.selectByUserId(eq(1L), anyInt(), anyInt())).thenReturn(new ArrayList<>());
+        when(dojoConversationMapper.countByUserId(eq(1L))).thenReturn(0);
+
+        ResultBean result = insightController.getDojoHistoryList("Bearer valid-token", 1, 10);
+        assertEquals("200", result.getCode());
+    }
+
+    @Test
+    @DisplayName("getDashboardStats - 正常请求应返回统计数据")
+    void getDashboardStats_ValidRequest_ReturnsSuccess() {
+        com.insight.entity.User mockUser = new com.insight.entity.User();
+        mockUser.setId(1L);
+        when(userMapper.findByUuid("valid-token")).thenReturn(mockUser);
+        
+        when(analysisHistoryMapper.countByUserId(1L)).thenReturn(10);
+        when(dojoConversationMapper.countByUserId(1L)).thenReturn(5);
+
+        ResultBean result = insightController.getDashboardStats("Bearer valid-token");
+        assertEquals("200", result.getCode());
+        @SuppressWarnings("unchecked")
+        Map<String, Object> data = (Map<String, Object>) result.getData();
+        assertEquals(10, data.get("analysisCount"));
+        assertEquals(5, data.get("dojoCount"));
+        assertEquals(1.0, data.get("wisdomScore"));
     }
 }

@@ -1,15 +1,16 @@
 <script setup>
-import { ref, watch, nextTick } from 'vue';
+import { ref, watch, nextTick, onMounted } from 'vue';
 import { Sparkles, MessageSquareQuote, AlertTriangle } from 'lucide-vue-next';
-import { analyzeApi, aiApi } from '@/services/api';
+import { analyzeApi, aiApi, historyApi } from '@/services/api';
 import { useDecoderStore } from '@/stores/decoder';
+import { useUserStore } from '@/stores/user';
 import { simulationService } from '@/services/simulationService';
 import { RELATIONSHIP_OPTIONS, PRESETS } from '@/constants/decoder';
 import InputPanel from './components/InputPanel.vue';
 import ResultPanel from './components/ResultPanel.vue';
 import HistoryPanel from './components/HistoryPanel.vue';
-
 const decoderStore = useDecoderStore();
+const userStore = useUserStore();
 
 const inputContent = ref('');
 const activeInputMode = ref('text');
@@ -101,6 +102,22 @@ const handleAnalyze = async (manualContent = null) => {
     // 清理已选文件
     pendingImages.value = [];
     pendingAudio.value = null;
+    // 异步保存历史到后端（不影响主流程）
+    if (userStore.isAuthenticated) {
+      const originalText = result.extractedContent || contentToAnalyze || '';
+      historyApi.saveAnalysisHistory({
+        conversationText: originalText,
+        relationship: selectedRelationship.value,
+        subtext: JSON.stringify(result.subtext || []),
+        emotions: JSON.stringify(result.emotions || []),
+        powerBalance: result.powerBalance ? JSON.stringify(result.powerBalance) : null,
+        flags: JSON.stringify(result.flags || []),
+        strategies: JSON.stringify(result.strategies || {}),
+        analysisSummary: result.analysisSummary || null,
+      }).catch(err => {
+        console.warn('[Decoder] 历史记录保存失败（不影响使用）:', err.message);
+      });
+    }
   } catch (err) {
     decoderStore.setError(err.message || '分析失败，请检查网络或配置');
   } finally {
@@ -152,6 +169,41 @@ const loadFromHistory = (item) => {
 };
 
 const presets = PRESETS;
+
+onMounted(async () => {
+  if (userStore.isAuthenticated) {
+    try {
+      const res = await historyApi.getHistoryList(1, 50);
+      if (res && res.list && res.list.length > 0) {
+        const mappedList = res.list.map(item => {
+          let parsedResult = {};
+          try {
+            parsedResult = {
+              subtext: JSON.parse(item.subtext || '[]'),
+              emotions: JSON.parse(item.emotions || '[]'),
+              powerBalance: item.powerBalance ? JSON.parse(item.powerBalance) : null,
+              flags: JSON.parse(item.flags || '[]'),
+              strategies: JSON.parse(item.strategies || '{}'),
+              analysisSummary: item.analysisSummary
+            };
+          } catch (e) {
+            console.warn('Failed to parse history item:', e);
+          }
+          return {
+            id: item.id,
+            originalContent: item.conversationText,
+            preview: item.conversationText.substring(0, 50) + (item.conversationText.length > 50 ? '...' : ''),
+            timestamp: item.createdAt,
+            result: parsedResult
+          };
+        });
+        decoderStore.setHistory(mappedList);
+      }
+    } catch (e) {
+      console.warn("Failed to load history list:", e);
+    }
+  }
+});
 </script>
 
 <template>

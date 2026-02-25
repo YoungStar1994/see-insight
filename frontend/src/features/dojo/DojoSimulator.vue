@@ -15,13 +15,15 @@ import {
   Maximize2,
   Minimize2,
 } from 'lucide-vue-next';
-import { dojoApi } from '@/services/api';
+import { dojoApi, historyApi } from '@/services/api';
 import { useDojoStore } from '@/stores/dojo';
 import DojoSetup from './DojoSetup.vue';
 import BaseInput from '@/components/ui/BaseInput.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
-
+import { useUserStore } from '@/stores/user';
 const dojoStore = useDojoStore();
+const userStore = useUserStore();
+const dojoSessionId = ref(`dojo-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`);
 
 const chatContainer = ref(null);
 const error = ref(null);
@@ -82,6 +84,25 @@ const handleSend = async () => {
       content: data.reply,
       feedback: data.feedback,
     });
+
+    // 异步保存对话历史（不影响主流程）
+    if (userStore.isAuthenticated && data.feedback) {
+      const allMessages = messages.value.map((m) => ({
+        role: m.role,
+        content: m.content,
+      }));
+      historyApi.saveDojoHistory({
+        sessionId: dojoSessionId.value,
+        characterId: currentConfig.value.characterId || null,
+        scenarioId: currentConfig.value.scenarioId || null,
+        messages: JSON.stringify(allMessages),
+        feedbackScore: data.feedback.score || null,
+        feedbackAnalysis: data.feedback.analysis || null,
+        feedbackSuggestion: data.feedback.suggestion || null,
+      }).catch(err => {
+        console.warn('[Dojo] 对话历史保存失败（不影响使用）:', err.message);
+      });
+    }
   } catch (err) {
     error.value = err.message;
     console.error('[Dojo] 发送失败:', err.message);

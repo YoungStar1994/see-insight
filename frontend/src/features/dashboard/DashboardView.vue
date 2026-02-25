@@ -1,7 +1,7 @@
 <script setup>
+import { ref, computed, onMounted } from 'vue';
 import {
   LayoutDashboard,
-  Users,
   MessageSquare,
   TrendingUp,
   Activity,
@@ -11,38 +11,89 @@ import {
   ChevronUp,
   Star,
 } from 'lucide-vue-next';
+import api from '@/services/axiosInstance';
+import { useUserStore } from '@/stores/user';
 
-const stats = [
+const userStore = useUserStore();
+
+// 状态
+const loading = ref(false);
+const statsData = ref(null);
+const trendsData = ref([]);
+
+// 加载数据
+async function loadDashboardData() {
+  if (!userStore.isAuthenticated) return;
+  loading.value = true;
+  try {
+    const [statsRes, trendsRes] = await Promise.all([
+      api.get('/insight/dashboard/stats'),
+      api.get('/insight/dashboard/trends', { params: { days: 30 } }),
+    ]);
+    if (statsRes.data.code === '200') {
+      statsData.value = statsRes.data.data;
+    }
+    if (trendsRes.data.code === '200') {
+      trendsData.value = trendsRes.data.data.trends || [];
+    }
+  } catch (err) {
+    console.warn('[Dashboard] 数据加载失败，展示默认值:', err.message);
+  } finally {
+    loading.value = false;
+  }
+}
+
+onMounted(() => {
+  loadDashboardData();
+});
+
+// 动态统计数据
+const stats = computed(() => [
   {
     label: '对话解码总数',
-    value: '142',
+    value: statsData.value ? String(statsData.value.analysisCount) : '--',
     icon: MessageSquare,
     color: 'text-purple-400',
-    trend: '+12%',
+    trend: statsData.value ? `+${statsData.value.analysisCount}` : '--',
   },
   {
     label: '演练场实战',
-    value: '28',
+    value: statsData.value ? String(statsData.value.dojoCount) : '--',
     icon: Activity,
     color: 'text-blue-400',
-    trend: '+5',
+    trend: statsData.value ? `+${statsData.value.dojoCount}` : '--',
   },
   {
     label: '识别红旗次数',
-    value: '64',
+    value: '--',
     icon: Shield,
     color: 'text-risk-high',
-    trend: '+18%',
+    trend: '--',
   },
   {
     label: '社交智慧评分',
-    value: '8.4',
+    value: statsData.value ? String(statsData.value.wisdomScore) : '--',
     icon: Star,
     color: 'text-amber-400',
-    trend: '+0.2',
+    trend: statsData.value ? `+${statsData.value.wisdomScore}` : '--',
   },
-];
+]);
 
+// 趋势图：将后端返回的数据转为SVG路径
+const trendPath = computed(() => {
+  if (!trendsData.value || trendsData.value.length === 0) {
+    return 'M0 250 Q 100 230 200 180 T 400 120 T 600 80 T 800 50';
+  }
+  const data = trendsData.value;
+  const maxCount = Math.max(...data.map(d => Number(d.count)), 1);
+  const points = data.map((d, i) => {
+    const x = (i / Math.max(data.length - 1, 1)) * 800;
+    const y = 280 - (Number(d.count) / maxCount) * 250;
+    return `${x},${y}`;
+  });
+  if (points.length === 1) return `M0 280 L800 ${points[0].split(',')[1]}`;
+  return `M${points.join(' L')}`;
+});
 const insights = [
   { label: '煤气灯识别', percentage: 40, color: 'bg-risk-high' },
   { label: '情感勒索', percentage: 25, color: 'bg-risk-mid' },
@@ -149,7 +200,7 @@ const insights = [
 
               <!-- Blue Line (Insights) -->
               <path
-                d="M0 250 Q 100 230 200 180 T 400 120 T 600 80 T 800 50"
+                :d="trendPath"
                 fill="none"
                 stroke="url(#blue-grad)"
                 stroke-width="4"
