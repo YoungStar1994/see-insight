@@ -19,11 +19,11 @@ export default defineConfig({
   server: {
     proxy: {
       '/insight': {
-        target: 'http://43.143.243.160:8080',
+        target: 'http://localhost:8080',
         changeOrigin: true,
       },
       '/api': {
-        target: 'http://43.143.243.160:8080',
+        target: 'http://localhost:8080',
         changeOrigin: true,
       }
     }

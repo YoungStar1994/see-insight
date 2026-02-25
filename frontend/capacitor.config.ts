@@ -11,7 +11,7 @@ const config: CapacitorConfig = {
     // 这样 WebView 加载为 http://localhost，可以请求 HTTP 后端
     androidScheme: 'http',
     // 允许向后端服务器导航/请求
-    allowNavigation: ['http://43.143.243.160:8080/*']
+    allowNavigation: ['http://localhost:8080/*']
   },
   android: {
     // 允许混合内容 (作为备选)
