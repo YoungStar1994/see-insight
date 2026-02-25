@@ -148,7 +148,9 @@ public class AIServiceImpl implements AIService {
                     throw new IllegalArgumentException("只允许上传PNG和JPG文件");
                 }
 
-                String fileName = System.currentTimeMillis() + "_" + originalFilename;
+                // 防御路径遍历漏洞：清理原始文件名
+                String safeFilename = originalFilename.replaceAll("[\\\\/:*?\"<>|]", "_");
+                String fileName = System.currentTimeMillis() + "_" + safeFilename;
                 String filePath = userDirPath + File.separator + fileName;
 
                 File destFile = new File(filePath);
@@ -161,6 +163,13 @@ public class AIServiceImpl implements AIService {
                     }
                 } catch (TesseractException e) {
                     log.error("OCR 识别失败: {}", e.getMessage(), e);
+                } finally {
+                    // 修复临时文件泄露：无论识别成功与否，删除上传到磁盘的图片文件
+                    if (destFile.exists()) {
+                        if (!destFile.delete()) {
+                            log.warn("未能成功删除临时文件: {}", destFile.getAbsolutePath());
+                        }
+                    }
                 }
             }
         }

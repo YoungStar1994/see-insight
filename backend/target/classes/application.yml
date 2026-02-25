@@ -20,6 +20,12 @@ spring:
       password: 
       database: 0
 
+  # 文件上传限制，防止 OOM 与大体积攻击
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
 server:
   port: 8080
   address: ${SERVER_IP:0.0.0.0}

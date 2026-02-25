@@ -156,14 +156,18 @@ public class UserServiceImpl implements UserService {
     }
 
     /**
-     * MD5加密
-     * @param str 待加密字符串
-     * @return 加密后的字符串
+     * 密码哈希加密，使用 SHA-256 加盐，替代原有的不安全 MD5
+     * @param str 待加密明文密码
+     * @return 加密后的哈希字符串
      */
     private String md5Encrypt(String str) {
         try {
-            MessageDigest md = MessageDigest.getInstance("MD5");
-            byte[] bytes = md.digest(str.getBytes());
+            // 使用静态常量强盐值（实际生产中应从配置读取或每个用户独立生成随机盐）
+            String salt = "S3e!nS1ghT#2026_xY@9";
+            String saltedPass = str + salt;
+            
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] bytes = md.digest(saltedPass.getBytes());
             StringBuilder sb = new StringBuilder();
             for (byte b : bytes) {
                 String hex = Integer.toHexString(b & 0xff);
@@ -174,8 +178,8 @@ public class UserServiceImpl implements UserService {
             }
             return sb.toString();
         } catch (NoSuchAlgorithmException e) {
-            log.error("MD5 encryption error: {}", e.getMessage());
-            return str;
+            log.error("Hash encryption error: {}", e.getMessage());
+            throw new RuntimeException("系统加密算法异常", e);
         }
     }
 

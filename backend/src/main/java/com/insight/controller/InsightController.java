@@ -222,14 +222,13 @@ public class InsightController {
     @GetMapping("/history/list")
     @Operation(summary = "查询分析历史", description = "分页查询用户的分析历史记录")
     public ResultBean getHistoryList(
-            @RequestHeader("Authorization") String authHeader,
+            jakarta.servlet.http.HttpServletRequest request,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        // 1. 验证token
-        String token = authHeader.replace("Bearer ", "");
-        User user = userMapper.findByUuid(token);
-        if (user == null) {
+        // 1. 从拦截器中获取用户ID
+        Long userId = (Long) request.getAttribute("userId");
+        if (userId == null) {
             return ResultBean.error("未登录或token无效");
         }
 
@@ -237,8 +236,8 @@ public class InsightController {
         int offset = (page - 1) * size;
 
         // 3. 查询数据
-        List<AnalysisHistory> list = analysisHistoryMapper.selectByUserId(user.getId(), offset, size);
-        int total = analysisHistoryMapper.countByUserId(user.getId());
+        List<AnalysisHistory> list = analysisHistoryMapper.selectByUserId(userId, offset, size);
+        int total = analysisHistoryMapper.countByUserId(userId);
 
         // 4. 构建响应
         Map<String, Object> data = new HashMap<>();
@@ -260,17 +259,13 @@ public class InsightController {
     @PostMapping("/history/save")
     @Operation(summary = "保存分析历史", description = "保存用户的对话分析历史记录")
     public ResultBean saveHistory(
-            @Parameter(description = "Authorization头", required = true)
-            @RequestHeader("Authorization") String authHeader,
+            jakarta.servlet.http.HttpServletRequest httpRequest,
             @Parameter(description = "分析历史数据", required = true)
             @RequestBody Map<String, String> request) {
 
-        // 1. 从Authorization头中提取token
-        String token = authHeader.replace("Bearer ", "");
-
-        // 2. 通过token获取用户ID
-        User user = userMapper.findByUuid(token);
-        if (user == null) {
+        // 1. 从拦截器获取用户ID
+        Long userId = (Long) httpRequest.getAttribute("userId");
+        if (userId == null) {
             log.warn("Save history failed: invalid token");
             return ResultBean.error("401", "未登录或token无效");
         }
@@ -284,7 +279,7 @@ public class InsightController {
         try {
             // 4. 创建AnalysisHistory对象
             AnalysisHistory history = new AnalysisHistory();
-            history.setUserId(user.getId());
+            history.setUserId(userId);
             history.setConversationText(conversationText);
             history.setRelationship(request.get("relationship"));
             history.setSubtext(request.get("subtext"));
@@ -297,7 +292,7 @@ public class InsightController {
             // 5. 保存到数据库
             analysisHistoryMapper.insert(history);
 
-            log.info("Save history success: userId={}, historyId={}", user.getId(), history.getId());
+            log.info("Save history success: userId={}, historyId={}", userId, history.getId());
             return ResultBean.success(Map.of("id", history.getId()), "保存成功");
 
         } catch (Exception e) {
@@ -316,15 +311,13 @@ public class InsightController {
     @PostMapping("/dojo/history/save")
     @Operation(summary = "保存演练场对话", description = "保存用户的演练场对话记录")
     public ResultBean saveDojoHistory(
-            @Parameter(description = "Authorization头", required = true)
-            @RequestHeader("Authorization") String authHeader,
+            jakarta.servlet.http.HttpServletRequest httpRequest,
             @Parameter(description = "对话历史数据", required = true)
             @RequestBody Map<String, Object> request) {
 
-        // 1. 验证token
-        String token = authHeader.replace("Bearer ", "");
-        User user = userMapper.findByUuid(token);
-        if (user == null) {
+        // 1. 验证拦截器里的用户ID
+        Long userId = (Long) httpRequest.getAttribute("userId");
+        if (userId == null) {
             log.warn("Save dojo history failed: invalid token");
             return ResultBean.error("401", "未登录或token无效");
         }
@@ -332,7 +325,7 @@ public class InsightController {
         try {
             // 2. 创建DojoConversation对象
             DojoConversation conversation = new DojoConversation();
-            conversation.setUserId(user.getId());
+            conversation.setUserId(userId);
             conversation.setSessionId((String) request.get("sessionId"));
             conversation.setCharacterId((String) request.get("characterId"));
             conversation.setScenarioId((String) request.get("scenarioId"));
@@ -344,7 +337,7 @@ public class InsightController {
             // 3. 保存到数据库
             dojoConversationMapper.insert(conversation);
 
-            log.info("Save dojo history success: userId={}, conversationId={}", user.getId(), conversation.getId());
+            log.info("Save dojo history success: userId={}, conversationId={}", userId, conversation.getId());
             return ResultBean.success(Map.of("id", conversation.getId()), "保存成功");
 
         } catch (Exception e) {
@@ -364,14 +357,13 @@ public class InsightController {
     @GetMapping("/dojo/history/list")
     @Operation(summary = "查询演练场历史", description = "分页查询用户的演练场对话记录")
     public ResultBean getDojoHistoryList(
-            @RequestHeader("Authorization") String authHeader,
+            jakarta.servlet.http.HttpServletRequest request,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        // 1. 验证token
-        String token = authHeader.replace("Bearer ", "");
-        User user = userMapper.findByUuid(token);
-        if (user == null) {
+        // 1. 取出用户ID
+        Long userId = (Long) request.getAttribute("userId");
+        if (userId == null) {
             return ResultBean.error("未登录或token无效");
         }
 
@@ -379,8 +371,8 @@ public class InsightController {
         int offset = (page - 1) * size;
 
         // 3. 查询数据
-        List<DojoConversation> list = dojoConversationMapper.selectByUserId(user.getId(), offset, size);
-        int total = dojoConversationMapper.countByUserId(user.getId());
+        List<DojoConversation> list = dojoConversationMapper.selectByUserId(userId, offset, size);
+        int total = dojoConversationMapper.countByUserId(userId);
 
         // 4. 构建响应
         Map<String, Object> data = new HashMap<>();
@@ -399,17 +391,16 @@ public class InsightController {
     @GetMapping("/dashboard/stats")
     @Operation(summary = "Dashboard统计", description = "获取用户分析次数、演练次数等统计数据")
     public ResultBean getDashboardStats(
-            @RequestHeader("Authorization") String authHeader) {
+            jakarta.servlet.http.HttpServletRequest request) {
 
-        String token = authHeader.replace("Bearer ", "");
-        User user = userMapper.findByUuid(token);
-        if (user == null) {
+        Long userId = (Long) request.getAttribute("userId");
+        if (userId == null) {
             return ResultBean.error("未登录或token无效");
         }
 
         try {
-            int analysisCount = analysisHistoryMapper.countByUserId(user.getId());
-            int dojoCount = dojoConversationMapper.countByUserId(user.getId());
+            int analysisCount = analysisHistoryMapper.countByUserId(userId);
+            int dojoCount = dojoConversationMapper.countByUserId(userId);
             double wisdomScore = Math.min(10.0, Math.round((analysisCount * 0.05 + dojoCount * 0.1) * 10.0) / 10.0);
 
             Map<String, Object> stats = new HashMap<>();
@@ -430,17 +421,16 @@ public class InsightController {
     @GetMapping("/dashboard/trends")
     @Operation(summary = "成长曲线", description = "获取用户指定天数内的分析趋势数据")
     public ResultBean getDashboardTrends(
-            @RequestHeader("Authorization") String authHeader,
+            jakarta.servlet.http.HttpServletRequest request,
             @RequestParam(defaultValue = "30") int days) {
 
-        String token = authHeader.replace("Bearer ", "");
-        User user = userMapper.findByUuid(token);
-        if (user == null) {
+        Long userId = (Long) request.getAttribute("userId");
+        if (userId == null) {
             return ResultBean.error("未登录或token无效");
         }
 
         try {
-            List<Map<String, Object>> trends = analysisHistoryMapper.countByDays(user.getId(), days);
+            List<Map<String, Object>> trends = analysisHistoryMapper.countByDays(userId, days);
             Map<String, Object> data = new HashMap<>();
             data.put("trends", trends);
             data.put("days", days);
