@@ -2,6 +2,7 @@ package com.insight.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.insight.common.ResultBean;
+import com.insight.service.AuthTokenService;
 import com.insight.entity.User;
 import com.insight.mapper.UserMapper;
 import jakarta.servlet.http.HttpServletRequest;
@@ -27,6 +28,9 @@ public class AuthInterceptor implements HandlerInterceptor {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private AuthTokenService authTokenService;
+
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         // 放行跨域 OPTIONS 请求
@@ -40,12 +44,24 @@ public class AuthInterceptor implements HandlerInterceptor {
             String token = authHeader.replace("Bearer ", "").trim();
 
             if (!token.isEmpty()) {
-                // 验证令牌并查询用户
+                // 游客 token 不入库，直接放行
+                if (token.startsWith("guest-")) {
+                    request.setAttribute("userId", 0L);
+                    log.debug("Guest user authenticated. token: {}", token);
+                    return true;
+                }
+
+                Long userId = authTokenService.resolveUserId(token);
+                if (userId != null) {
+                    request.setAttribute("userId", userId);
+                    log.debug("User authenticated successfully by access token. UserId: {}", userId);
+                    return true;
+                }
+
                 User user = userMapper.findByUuid(token);
                 if (user != null) {
-                    // 将用户ID存入 request
                     request.setAttribute("userId", user.getId());
-                    log.debug("User authenticated successfully. UserId: {}", user.getId());
+                    log.debug("User authenticated successfully by legacy token. UserId: {}", user.getId());
                     return true;
                 }
             }
@@ -56,7 +72,7 @@ public class AuthInterceptor implements HandlerInterceptor {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType("application/json;charset=UTF-8");
         PrintWriter writer = response.getWriter();
-        ResultBean result = new ResultBean("401", "未登录或登录已过期", null);
+        ResultBean result = new ResultBean("401", "未登录或token无效", null);
         writer.write(objectMapper.writeValueAsString(result));
         writer.flush();
         writer.close();

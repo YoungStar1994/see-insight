@@ -282,6 +282,13 @@ onUnmounted(() => {
           >
             <Square :size="14" class="text-white" />
           </button>
+
+          <button
+            @click="cancelRecording"
+            class="px-3 py-1.5 rounded-lg border border-slate-300/20 bg-white/5 text-slate-200 hover:bg-white/10 transition-colors text-xs font-medium"
+          >
+            取消
+          </button>
         </div>
 
         <!-- 录音错误提示 -->

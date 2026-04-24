@@ -16,6 +16,9 @@ public interface AnalysisHistoryMapper {
     
     @Select("SELECT * FROM analysis_history WHERE user_id = #{userId} ORDER BY created_at DESC LIMIT #{limit} OFFSET #{offset}")
     List<AnalysisHistory> selectByUserId(@Param("userId") Long userId, @Param("offset") int offset, @Param("limit") int limit);
+
+    @Select("SELECT * FROM analysis_history WHERE user_id = #{userId} ORDER BY created_at DESC")
+    List<AnalysisHistory> selectAllByUserId(@Param("userId") Long userId);
     
     @Select("SELECT COUNT(*) FROM analysis_history WHERE user_id = #{userId}")
     int countByUserId(@Param("userId") Long userId);

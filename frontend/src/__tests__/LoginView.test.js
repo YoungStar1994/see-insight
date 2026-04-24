@@ -3,10 +3,9 @@ import { mount } from '@vue/test-utils';
 import { createTestingPinia } from '@pinia/testing';
 import LoginView from '@/features/auth/LoginView.vue';
 import { useUserStore } from '@/stores/user';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { authService } from '@/services/auth';
 
-// Mock dependecies
 vi.mock('vue-router', () => ({
   useRouter: vi.fn(),
   useRoute: vi.fn(),
@@ -17,18 +16,24 @@ vi.mock('@/services/auth', () => ({
     getCaptcha: vi.fn(),
     sendCode: vi.fn(),
     login: vi.fn(),
+    register: vi.fn(),
+    refreshToken: vi.fn(),
+    logout: vi.fn(),
+    getCurrentUser: vi.fn(),
+    loginByCode: vi.fn(),
     wechatLogin: vi.fn(),
     guestLogin: vi.fn(),
   },
 }));
 
-// Mock useToast because it's a composable used in the component
 vi.mock('@/composables/useToast', () => ({
   useToast: () => ({
     success: vi.fn(),
     error: vi.fn(),
   }),
 }));
+
+const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('LoginView.vue', () => {
   let wrapper;
@@ -38,16 +43,16 @@ describe('LoginView.vue', () => {
   beforeEach(() => {
     pushMock = vi.fn();
     useRouter.mockReturnValue({ push: pushMock });
-
-    // Reset auth service mocks
+    useRoute.mockReturnValue({ query: {} });
     vi.clearAllMocks();
+
     authService.getCaptcha.mockResolvedValue({
       data: { image: 'mock-img', key: 'mock-key' },
     });
 
     const pinia = createTestingPinia({
       createSpy: vi.fn,
-    }); // Stub actions by default unless configured otherwise
+    });
 
     wrapper = mount(LoginView, {
       global: {
@@ -59,76 +64,101 @@ describe('LoginView.vue', () => {
     userStore.setUser = vi.fn();
   });
 
-  it('renders login form correctly', () => {
+  it('默认渲染登录模式', () => {
     expect(wrapper.find('h2').text()).toContain('Insight');
     expect(wrapper.find('input[type="tel"]').exists()).toBe(true);
-    // Find the button that handles send code
-    const buttons = wrapper.findAll('button');
-    const sendCodeBtn = buttons.find((b) => b.text().includes('获取验证码'));
-    expect(sendCodeBtn.exists()).toBe(true);
+    expect(wrapper.find('#password').exists()).toBe(true);
+    expect(wrapper.text()).toContain('手机号登录');
+    expect(wrapper.find('#username').exists()).toBe(false);
   });
 
-  it('validates phone number', async () => {
-    const phoneInput = wrapper.find('input[type="tel"]');
+  it('切换到注册模式后展示注册表单并拉取验证码', async () => {
+    const registerTab = wrapper
+      .findAll('button')
+      .find((button) => button.text() === '注册');
 
-    await phoneInput.setValue('123'); // Invalid phone
-    expect(wrapper.vm.isValidPhone).toBe(false);
+    await registerTab.trigger('click');
+    await wrapper.find('input[type="tel"]').setValue('13812345678');
+    await flushPromises();
 
-    await phoneInput.setValue('13812345678'); // Valid phone
-    expect(wrapper.vm.isValidPhone).toBe(true);
+    expect(wrapper.find('#username').exists()).toBe(true);
+    expect(wrapper.find('#confirmPassword').exists()).toBe(true);
+    expect(authService.getCaptcha).toHaveBeenCalledWith(
+      '13812345678',
+      expect.stringContaining('dev-')
+    );
   });
 
-  it('fetches captcha when phone is valid', async () => {
-    const phoneInput = wrapper.find('input[type="tel"]');
-    await phoneInput.setValue('13812345678');
-
-    // Watcher should trigger
-    await wrapper.vm.$nextTick();
-    expect(authService.getCaptcha).toHaveBeenCalled();
-  });
-
-  it('handles login flow success', async () => {
-    // Fill form
-    wrapper.vm.phone = '13812345678';
-    wrapper.vm.code = '123456';
-    wrapper.vm.agree = true;
-
+  it('登录成功后写入用户状态并跳转', async () => {
     authService.login.mockResolvedValue({
       data: {
-        user: { id: 1, name: 'User' },
-        token: 'mock-token',
+        user: { id: 1, name: 'User', nickname: 'User' },
+        accessToken: 'mock-token',
+        refreshToken: 'mock-refresh-token',
       },
     });
 
-    // Click login
-    // Find login button - usually the one with "登录 / 注册"
-    const buttons = wrapper.findAll('button');
-    const loginBtn = buttons.find((b) => b.text().includes('登录 / 注册'));
-    await loginBtn.trigger('click');
+    await wrapper.find('input[type="tel"]').setValue('13812345678');
+    await wrapper.find('#password').setValue('12345678');
+    await wrapper.find('#agreement').setValue(true);
 
-    // Wait for async
-    await wrapper.vm.$nextTick();
-    // Wait for promise resolution (microtasks)
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    const submitButton = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('手机号登录'));
 
-    expect(authService.login).toHaveBeenCalledWith('13812345678', '123456');
+    await submitButton.trigger('click');
+    await flushPromises();
+
+    expect(authService.login).toHaveBeenCalledWith('13812345678', '12345678');
     expect(userStore.setUser).toHaveBeenCalledWith(
-      { id: 1, name: 'User' },
-      'mock-token'
+      { id: 1, name: 'User', nickname: 'User' },
+      'mock-token',
+      'mock-refresh-token'
     );
     expect(pushMock).toHaveBeenCalledWith('/');
   });
 
-  it('shows error if agreement not checked', async () => {
-    wrapper.vm.phone = '13812345678';
-    wrapper.vm.code = '123456';
-    wrapper.vm.agree = false;
+  it('注册成功后写入用户状态并跳转', async () => {
+    authService.register.mockResolvedValue({
+      data: {
+        user: { id: 2, name: 'Tester', nickname: 'Tester' },
+        accessToken: 'register-token',
+        refreshToken: 'register-refresh-token',
+      },
+    });
 
-    const buttons = wrapper.findAll('button');
-    const loginBtn = buttons.find((b) => b.text().includes('登录 / 注册'));
-    await loginBtn.trigger('click');
+    const registerTab = wrapper
+      .findAll('button')
+      .find((button) => button.text() === '注册');
+    await registerTab.trigger('click');
 
-    expect(authService.login).not.toHaveBeenCalled();
-    // Ideally check for toast error call, but toast is mocked inside component setup, specialized expectations might be needed or just rely on logic
+    await wrapper.find('input[type="tel"]').setValue('13812345678');
+    await flushPromises();
+    await wrapper.find('#username').setValue('Tester');
+    await wrapper.find('#password').setValue('12345678');
+    await wrapper.find('#confirmPassword').setValue('12345678');
+    await wrapper.find('#captcha').setValue('1234');
+    await wrapper.find('#code').setValue('654321');
+    await wrapper.find('#agreement').setValue(true);
+
+    const submitButton = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('创建账户'));
+
+    await submitButton.trigger('click');
+    await flushPromises();
+
+    expect(authService.register).toHaveBeenCalledWith(
+      '13812345678',
+      '654321',
+      '12345678',
+      'Tester'
+    );
+    expect(userStore.setUser).toHaveBeenCalledWith(
+      { id: 2, name: 'Tester', nickname: 'Tester' },
+      'register-token',
+      'register-refresh-token'
+    );
+    expect(pushMock).toHaveBeenCalledWith('/');
   });
 });

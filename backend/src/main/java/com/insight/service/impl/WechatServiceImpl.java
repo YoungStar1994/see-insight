@@ -2,6 +2,7 @@ package com.insight.service.impl;
 
 import com.insight.entity.User;
 import com.insight.mapper.UserMapper;
+import com.insight.service.AuthTokenService;
 import com.insight.service.WechatService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,9 @@ public class WechatServiceImpl implements WechatService {
 
     @Autowired
     private UserMapper userMapper;
+
+    @Autowired
+    private AuthTokenService authTokenService;
 
     private final RestTemplate restTemplate = new RestTemplate();
 
@@ -46,7 +50,11 @@ public class WechatServiceImpl implements WechatService {
         String unionid = (String) sessionInfo.get("unionid");
 
         // 2. 根据 openid 查询用户
-        User user = userMapper.findByOpenid(openid);
+        Map<String, Object> userMap = userMapper.findByOpenid(openid);
+        User user = null;
+        if (userMap != null) {
+            user = mapToUser(userMap);
+        }
 
         // 3. 如果用户不存在，创建新用户
         if (user == null) {
@@ -56,14 +64,37 @@ public class WechatServiceImpl implements WechatService {
             log.info("Found existing user with openid: {}", openid);
         }
 
-        // 4. 生成登录凭证（这里简化处理，实际项目中应该使用 JWT）
-        String token = generateToken(user.getId());
+        Map<String, Object> safeUser = new HashMap<>();
+        safeUser.put("id", user.getId());
+        safeUser.put("name", user.getName());
+        safeUser.put("nickname", user.getName());
+        safeUser.put("openid", user.getOpenid());
+        safeUser.put("unionid", user.getUnionid());
 
-        // 5. 返回登录结果
-        Map<String, Object> result = new HashMap<>();
-        result.put("user", user);
-        result.put("token", token);
+        Map<String, Object> result = new HashMap<>(authTokenService.issueTokens(user));
+        result.put("user", safeUser);
         return result;
+    }
+
+    /**
+     * 将 MyBatis 查询结果 Map 转换为 User 实体
+     */
+    private User mapToUser(Map<String, Object> map) {
+        if (map == null) return null;
+        User u = new User();
+        Object id = map.get("id");
+        if (id instanceof Number) {
+            u.setId(((Number) id).longValue());
+        }
+        u.setName((String) map.get("name"));
+        u.setEmail((String) map.get("email"));
+        u.setIdNumber((String) map.get("idNumber"));
+        u.setPhone((String) map.get("phone"));
+        u.setPassword((String) map.get("password"));
+        u.setOpenid((String) map.get("openid"));
+        u.setUnionid((String) map.get("unionid"));
+        u.setUuid((String) map.get("uuid"));
+        return u;
     }
 
     /**
@@ -94,13 +125,5 @@ public class WechatServiceImpl implements WechatService {
         user.setPassword(""); // 微信登录用户不需要密码
         userMapper.insert(user);
         return user;
-    }
-
-    /**
-     * 生成登录凭证
-     */
-    private String generateToken(Long userId) {
-        // 实际项目中应该使用 JWT 生成 token
-        return "mock-token-" + userId + "-" + System.currentTimeMillis();
     }
 }

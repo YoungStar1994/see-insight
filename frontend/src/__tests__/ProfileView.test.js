@@ -4,11 +4,18 @@ import { createTestingPinia } from '@pinia/testing';
 import ProfileView from '@/features/profile/ProfileView.vue';
 import { useUserStore } from '@/stores/user';
 import { useRouter } from 'vue-router';
+import { authService } from '@/services/auth';
 
 // Mock vue-router
 vi.mock('vue-router', () => ({
   useRouter: vi.fn(),
   useRoute: vi.fn(),
+}));
+
+vi.mock('@/services/auth', () => ({
+  authService: {
+    logout: vi.fn(),
+  },
 }));
 
 describe('ProfileView.vue', () => {
@@ -19,6 +26,7 @@ describe('ProfileView.vue', () => {
   beforeEach(() => {
     pushMock = vi.fn();
     useRouter.mockReturnValue({ push: pushMock });
+    authService.logout.mockResolvedValue({ data: null });
 
     const pinia = createTestingPinia({
       createSpy: vi.fn,

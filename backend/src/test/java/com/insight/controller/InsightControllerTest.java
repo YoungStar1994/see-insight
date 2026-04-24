@@ -1,8 +1,10 @@
 package com.insight.controller;
 
 import com.insight.common.ResultBean;
+import com.insight.config.CustomDojoConfig;
 import com.insight.config.DojoConfig;
 import com.insight.service.AIService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,6 +32,9 @@ class InsightControllerTest {
     private DojoConfig dojoConfig;
 
     @Mock
+    private CustomDojoConfig customDojoConfig;
+
+    @Mock
     private com.insight.mapper.UserMapper userMapper;
 
     @Mock
@@ -37,6 +42,9 @@ class InsightControllerTest {
 
     @Mock
     private com.insight.mapper.DojoConversationMapper dojoConversationMapper;
+
+    @Mock
+    private ObjectMapper objectMapper;
 
     @InjectMocks
     private InsightController insightController;
@@ -124,6 +132,9 @@ class InsightControllerTest {
     @DisplayName("dojoChat - 正常对话请求应返回成功")
     void dojoChat_ValidRequest_ReturnsSuccess() {
         // Arrange
+        jakarta.servlet.http.HttpServletRequest mockRequest = mock(jakarta.servlet.http.HttpServletRequest.class);
+        when(mockRequest.getAttribute("userId")).thenReturn(1L);
+
         Map<String, Object> request = new HashMap<>();
         request.put("messages", List.of(Map.of("role", "user", "content", "你好")));
         request.put("characterId", "controller");
@@ -146,7 +157,7 @@ class InsightControllerTest {
         when(aiService.getReasoningDetails(mockResponse)).thenReturn(null);
 
         // Act
-        ResultBean result = insightController.dojoChat(request);
+        ResultBean result = insightController.dojoChat(mockRequest, request);
 
         // Assert
         assertEquals("200", result.getCode());
@@ -158,11 +169,12 @@ class InsightControllerTest {
     @DisplayName("dojoChat - 空消息列表应返回 400 错误")
     void dojoChat_EmptyMessages_ReturnsBadRequest() {
         // Arrange
+        jakarta.servlet.http.HttpServletRequest mockRequest = mock(jakarta.servlet.http.HttpServletRequest.class);
         Map<String, Object> request = new HashMap<>();
         request.put("messages", List.of());
 
         // Act
-        ResultBean result = insightController.dojoChat(request);
+        ResultBean result = insightController.dojoChat(mockRequest, request);
 
         // Assert
         assertEquals("400", result.getCode());
@@ -173,6 +185,9 @@ class InsightControllerTest {
     @DisplayName("dojoChat - 使用场景ID应正确加载场景")
     void dojoChat_WithScenarioId_LoadsScenario() {
         // Arrange
+        jakarta.servlet.http.HttpServletRequest mockRequest = mock(jakarta.servlet.http.HttpServletRequest.class);
+        when(mockRequest.getAttribute("userId")).thenReturn(1L);
+
         Map<String, Object> request = new HashMap<>();
         request.put("messages", List.of(Map.of("role", "user", "content", "好的")));
         request.put("scenarioId", "refuse_loan");
@@ -191,7 +206,7 @@ class InsightControllerTest {
         when(aiService.getReasoningDetails(mockResponse)).thenReturn(null);
 
         // Act
-        ResultBean result = insightController.dojoChat(request);
+        ResultBean result = insightController.dojoChat(mockRequest, request);
 
         // Assert
         assertEquals("200", result.getCode());
@@ -202,14 +217,23 @@ class InsightControllerTest {
     @DisplayName("getDojoConfig - 应返回角色和场景配置")
     void getDojoConfig_ReturnsConfig() {
         // Arrange
+        jakarta.servlet.http.HttpServletRequest mockRequest = mock(jakarta.servlet.http.HttpServletRequest.class);
+        when(mockRequest.getAttribute("userId")).thenReturn(1L);
+
         Map<String, DojoConfig.Character> characters = Map.of("controller", mockCharacter);
         Map<String, DojoConfig.Scenario> scenarios = Map.of("refuse_loan", mockScenario);
+        Map<String, Object> characterView = Map.of("controller", Map.of("name", "控制型人格 (The Controller)"));
+        Map<String, Object> scenarioView = Map.of("refuse_loan", Map.of("name", "拒绝借钱"));
 
         when(dojoConfig.getCharacters()).thenReturn(characters);
         when(dojoConfig.getScenarios()).thenReturn(scenarios);
+        when(customDojoConfig.buildCharactersView(characters, 1L)).thenReturn(characterView);
+        when(customDojoConfig.buildScenariosView(scenarios, 1L)).thenReturn(scenarioView);
+        when(customDojoConfig.getCustomRoleViews(1L)).thenReturn(List.of());
+        when(customDojoConfig.getCustomScenarioViews(1L)).thenReturn(List.of());
 
         // Act
-        ResultBean result = insightController.getDojoConfig();
+        ResultBean result = insightController.getDojoConfig(mockRequest);
 
         // Assert
         assertEquals("200", result.getCode());
@@ -219,6 +243,64 @@ class InsightControllerTest {
         Map<String, Object> data = (Map<String, Object>) result.getData();
         assertNotNull(data.get("characters"));
         assertNotNull(data.get("scenarios"));
+        assertNotNull(data.get("customRoles"));
+        assertNotNull(data.get("customScenarios"));
+    }
+
+    @Test
+    @DisplayName("saveCustomRole - 正常请求应返回成功")
+    void saveCustomRole_ValidRequest_ReturnsSuccess() {
+        jakarta.servlet.http.HttpServletRequest mockRequest = mock(jakarta.servlet.http.HttpServletRequest.class);
+        when(mockRequest.getAttribute("userId")).thenReturn(1L);
+
+        Map<String, String> req = new HashMap<>();
+        req.put("name", "边界压迫者");
+        req.put("description", "总喜欢逼问你的底线");
+        req.put("behaviorStyle", "控制型");
+        req.put("difficulty", "困难");
+
+        com.insight.entity.CustomDojoRole role = new com.insight.entity.CustomDojoRole();
+        role.setId("custom-role-1");
+        role.setName("边界压迫者");
+        role.setDescription("总喜欢逼问你的底线");
+        role.setBehaviorStyle("控制型");
+        role.setDifficulty("困难");
+        role.setOpening("先按我的规则来。");
+
+        when(customDojoConfig.saveCustomRole(1L, "边界压迫者", "总喜欢逼问你的底线", "控制型", "困难"))
+                .thenReturn(role);
+        when(customDojoConfig.toRoleView(role)).thenReturn(Map.of("id", "custom-role-1", "name", "边界压迫者"));
+
+        ResultBean result = insightController.saveCustomRole(mockRequest, req);
+        assertEquals("200", result.getCode());
+    }
+
+    @Test
+    @DisplayName("saveCustomScenario - 正常请求应返回成功")
+    void saveCustomScenario_ValidRequest_ReturnsSuccess() {
+        jakarta.servlet.http.HttpServletRequest mockRequest = mock(jakarta.servlet.http.HttpServletRequest.class);
+        when(mockRequest.getAttribute("userId")).thenReturn(1L);
+
+        Map<String, String> req = new HashMap<>();
+        req.put("name", "绩效谈判");
+        req.put("description", "你需要争取合理资源");
+        req.put("objective", "拿到明确支持");
+        req.put("possibleReactions", "对方会反复压价并转移话题");
+
+        com.insight.entity.CustomDojoScenario scenario = new com.insight.entity.CustomDojoScenario();
+        scenario.setId("custom-scenario-1");
+        scenario.setName("绩效谈判");
+        scenario.setDescription("你需要争取合理资源");
+        scenario.setObjective("拿到明确支持");
+        scenario.setPossibleReactions("对方会反复压价并转移话题");
+        scenario.setOpening("对方会反复压价并转移话题");
+
+        when(customDojoConfig.saveCustomScenario(1L, "绩效谈判", "你需要争取合理资源", "拿到明确支持", "对方会反复压价并转移话题"))
+                .thenReturn(scenario);
+        when(customDojoConfig.toScenarioView(scenario)).thenReturn(Map.of("id", "custom-scenario-1", "name", "绩效谈判"));
+
+        ResultBean result = insightController.saveCustomScenario(mockRequest, req);
+        assertEquals("200", result.getCode());
     }
 
     @Test

@@ -21,7 +21,7 @@ describe('useCaptcha.js', () => {
       useCaptcha();
 
     captchaCode.value = 'old input';
-    const refreshPromise = refreshCaptcha();
+    const refreshPromise = refreshCaptcha('13812345678', 'test-device-1');
     expect(loading.value).toBe(true);
 
     await refreshPromise;
@@ -36,7 +36,7 @@ describe('useCaptcha.js', () => {
     authService.getCaptcha.mockRejectedValue(new Error('Network error'));
 
     const { refreshCaptcha, loading } = useCaptcha();
-    await refreshCaptcha();
+    await refreshCaptcha('13812345678', 'test-device-1');
 
     expect(loading.value).toBe(false);
     expect(consoleSpy).toHaveBeenCalled();

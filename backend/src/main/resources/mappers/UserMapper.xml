@@ -1,26 +1,38 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.insight.mapper.UserMapper">
-    <select id="findAll" resultType="com.insight.entity.User">
-        SELECT id, name, email, idNumber, phone, password, openid, unionid, uuid FROM user
+    <resultMap id="userResultMap" type="com.insight.entity.User">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="email" property="email"/>
+        <result column="id_number" property="idNumber"/>
+        <result column="phone" property="phone"/>
+        <result column="password" property="password"/>
+        <result column="openid" property="openid"/>
+        <result column="unionid" property="unionid"/>
+        <result column="uuid" property="uuid"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="userResultMap">
+        SELECT id, name, email, id_number, phone, password, openid, unionid, uuid FROM user
     </select>
-    <select id="findById" parameterType="java.lang.Long" resultType="com.insight.entity.User">
-        SELECT id, name, email, idNumber, phone, password, openid, unionid, uuid FROM user WHERE id = #{id}
+    <select id="findById" parameterType="java.lang.Long" resultMap="userResultMap">
+        SELECT id, name, email, id_number, phone, password, openid, unionid, uuid FROM user WHERE id = #{id}
     </select>
     <select id="findByOpenid" parameterType="java.lang.String" resultType="com.insight.entity.User">
-        SELECT id, name, email, idNumber, phone, password, openid, unionid, uuid FROM user WHERE openid = #{openid}
+        SELECT id, name, email, id_number AS idNumber, phone, password, openid, unionid, uuid FROM user WHERE openid = #{openid}
     </select>
     <select id="findByPhone" parameterType="java.lang.String" resultType="com.insight.entity.User">
-        SELECT id, name, email, idNumber, phone, password, openid, unionid, uuid FROM user WHERE phone = #{phone}
+        SELECT id, name, email, id_number AS idNumber, phone, password, openid, unionid, uuid FROM user WHERE phone = #{phone}
     </select>
     <select id="findByUuid" parameterType="java.lang.String" resultType="com.insight.entity.User">
-        SELECT id, name, email, idNumber, phone, password, openid, unionid, uuid FROM user WHERE uuid = #{uuid}
+        SELECT id, name, email, id_number AS idNumber, phone, password, openid, unionid, uuid FROM user WHERE uuid = #{uuid}
     </select>
     <insert id="insert" parameterType="com.insight.entity.User" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO user (name, email, idNumber, phone, password, openid, unionid, uuid) VALUES (#{name}, #{email}, #{idNumber}, #{phone}, #{password}, #{openid}, #{unionid}, #{uuid})
+        INSERT INTO user (name, email, id_number, phone, password, openid, unionid, uuid) VALUES (#{name}, #{email}, #{idNumber}, #{phone}, #{password}, #{openid}, #{unionid}, #{uuid})
     </insert>
     <update id="update" parameterType="com.insight.entity.User">
-        UPDATE user SET name = #{name}, email = #{email}, idNumber = #{idNumber}, phone = #{phone}, password = #{password}, openid = #{openid}, unionid = #{unionid}, uuid = #{uuid} WHERE id = #{id}
+        UPDATE user SET name = #{name}, email = #{email}, id_number = #{idNumber}, phone = #{phone}, password = #{password}, openid = #{openid}, unionid = #{unionid}, uuid = #{uuid} WHERE id = #{id}
     </update>
     <delete id="delete" parameterType="java.lang.Long">
         DELETE FROM user WHERE id = #{id}

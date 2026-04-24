@@ -9,12 +9,38 @@ vi.mock('vue-router', () => ({
   useRoute: () => ({ path: '/decoder' }),
 }));
 
+const localStorageMock = (() => {
+  let store = {};
+  return {
+    getItem: vi.fn((key) => store[key] || null),
+    setItem: vi.fn((key, value) => {
+      store[key] = value.toString();
+    }),
+    removeItem: vi.fn((key) => {
+      delete store[key];
+    }),
+    clear: vi.fn(() => {
+      store = {};
+    }),
+  };
+})();
+Object.defineProperty(window, 'localStorage', { value: localStorageMock });
+
 describe('MainLayout.vue 100%', () => {
   it('covers everything', async () => {
     const wrapper = mount(MainLayout, {
       global: {
         plugins: [createTestingPinia({ createSpy: vi.fn, stubActions: false })],
-        stubs: { SettingsModal: true },
+        stubs: {
+          Eye: { template: '<span />' },
+          Shield: { template: '<span />' },
+          LayoutDashboard: { template: '<span />' },
+          BrainCircuit: { template: '<span />' },
+          Settings: { template: '<span />' },
+          User: { template: '<span />' },
+          X: { template: '<span />' },
+          SettingsModal: { template: '<div />' },
+        },
       },
     });
 
@@ -32,8 +58,5 @@ describe('MainLayout.vue 100%', () => {
     const settingsBtn = navBtns.find((b) => b.text().includes('设置'));
     await settingsBtn.trigger('click');
     expect(wrapper.vm.isSettingsOpen).toBe(true);
-
-    // Match watcher path sync (Line 29)
-    // Manual trigger or simulate route change
   });
 });

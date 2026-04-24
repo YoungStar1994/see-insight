@@ -9,6 +9,7 @@ public class DojoConversation {
     private Long userId;
     private String sessionId;
     private String characterId;
+    private String customCharacterId;
     private String scenarioId;
     private String messages; // JSON string
     private Integer feedbackScore;

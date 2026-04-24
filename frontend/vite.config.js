@@ -45,10 +45,6 @@ export default defineConfig({
         'node_modules/**'
       ]
     },
-    poolOptions: {
-      threads: {
-        singleThread: true
-      }
-    }
+    threads: false
   }
 })

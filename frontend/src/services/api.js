@@ -29,6 +29,50 @@ export const dojoApi = {
     return res.data;
   },
 
+  async createCustomRole(payload) {
+    const response = await api.post('/insight/dojo/custom-role', payload);
+    const res = response.data;
+
+    if (res.code && res.code !== '200') {
+      throw new Error(res.message || '创建自定义角色失败');
+    }
+
+    return res.data;
+  },
+
+  async getCustomRoles() {
+    const response = await api.get('/insight/dojo/custom-roles');
+    const res = response.data;
+
+    if (res.code && res.code !== '200') {
+      throw new Error(res.message || '获取自定义角色失败');
+    }
+
+    return res.data;
+  },
+
+  async createCustomScenario(payload) {
+    const response = await api.post('/insight/dojo/custom-scenario', payload);
+    const res = response.data;
+
+    if (res.code && res.code !== '200') {
+      throw new Error(res.message || '创建自定义剧本失败');
+    }
+
+    return res.data;
+  },
+
+  async getCustomScenarios() {
+    const response = await api.get('/insight/dojo/custom-scenarios');
+    const res = response.data;
+
+    if (res.code && res.code !== '200') {
+      throw new Error(res.message || '获取自定义剧本失败');
+    }
+
+    return res.data;
+  },
+
   async sendMessage(messages, config = {}) {
     const { characterId, scenarioId } = config;
 
@@ -152,6 +196,55 @@ export const healthApi = {
   },
 };
 
+export const dashboardApi = {
+  async getStats() {
+    const response = await api.get('/insight/dashboard/stats');
+    const res = response.data;
+    if (res.code && res.code !== '200') {
+      throw new Error(res.message || '获取统计数据失败');
+    }
+    return res.data;
+  },
+
+  async getTrends(days = 30) {
+    const response = await api.get('/insight/dashboard/trends', {
+      params: { days },
+    });
+    const res = response.data;
+    if (res.code && res.code !== '200') {
+      throw new Error(res.message || '获取趋势数据失败');
+    }
+    return res.data;
+  },
+
+  async getKeywords() {
+    const response = await api.get('/insight/dashboard/keywords');
+    const res = response.data;
+    if (res.code && res.code !== '200') {
+      throw new Error(res.message || '获取关键词失败');
+    }
+    return res.data;
+  },
+
+  async getPatterns() {
+    const response = await api.get('/insight/dashboard/patterns');
+    const res = response.data;
+    if (res.code && res.code !== '200') {
+      throw new Error(res.message || '获取模式分布失败');
+    }
+    return res.data;
+  },
+
+  async getRadar() {
+    const response = await api.get('/insight/dashboard/radar');
+    const res = response.data;
+    if (res.code && res.code !== '200') {
+      throw new Error(res.message || '获取雷达图数据失败');
+    }
+    return res.data;
+  },
+};
+
 
 
 export const historyApi = {
@@ -217,4 +310,3 @@ export const historyApi = {
     return res.data;
   }
 };
-

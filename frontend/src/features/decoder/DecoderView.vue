@@ -145,6 +145,10 @@ const clearHistory = () => {
   decoderStore.clearHistory();
 };
 
+const applyPreset = (presetText) => {
+  inputContent.value = presetText;
+};
+
 const loadFromHistory = (item) => {
   isRestoringHistory.value = true;
   inputContent.value = item.content || item.originalContent;
@@ -240,6 +244,28 @@ onMounted(async () => {
           >
             {{ rel }}
           </button>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            <MessageSquareQuote :size="14" class="text-purple-400" />
+            <span>快捷模板</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button
+              v-for="preset in presets"
+              :key="preset.label"
+              @click="applyPreset(preset.text)"
+              class="px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 border"
+              :class="
+                inputContent === preset.text
+                  ? 'bg-purple-600 text-white border-purple-500 shadow-md shadow-purple-500/20'
+                  : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-purple-300 dark:hover:border-purple-700'
+              "
+            >
+              {{ preset.label }}
+            </button>
+          </div>
         </div>
 
         <InputPanel

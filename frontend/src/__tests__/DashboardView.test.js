@@ -25,6 +25,8 @@ describe('DashboardView.vue Master', () => {
     expect(wrapper.text()).toContain('情感勒索');
     expect(wrapper.text()).toContain('共情响应');
     expect(wrapper.text()).toContain('边界设立');
+    expect(wrapper.text()).toContain('语义关键词云');
+    expect(wrapper.text()).toContain('社交能力雷达');
 
     // AI Review
     expect(wrapper.text()).toContain('AI 总结');

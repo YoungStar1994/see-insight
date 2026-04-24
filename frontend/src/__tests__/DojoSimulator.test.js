@@ -2,13 +2,27 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { createTestingPinia } from '@pinia/testing';
 import DojoSimulator from '@/features/dojo/DojoSimulator.vue';
-import { dojoApi } from '@/services/api';
+import { dojoApi, historyApi } from '@/services/api';
 import { useDojoStore } from '@/stores/dojo';
 import BaseInput from '@/components/ui/BaseInput.vue';
 
 vi.mock('@/services/api', () => ({
   dojoApi: {
+    getConfig: vi.fn().mockResolvedValue({
+      characters: { controller: { name: 'Test', opening: 'Hi', description: 'Test' } },
+      scenarios: {},
+      customRoles: [],
+      customScenarios: [],
+    }),
     sendMessage: vi.fn(),
+    createCustomRole: vi.fn(),
+    getCustomRoles: vi.fn().mockResolvedValue([]),
+    createCustomScenario: vi.fn(),
+    getCustomScenarios: vi.fn().mockResolvedValue([]),
+  },
+  historyApi: {
+    getDojoHistoryList: vi.fn().mockResolvedValue({ list: [] }),
+    saveDojoHistory: vi.fn(),
   },
 }));
 
@@ -19,6 +33,7 @@ describe('DojoSimulator.vue', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    historyApi.saveDojoHistory.mockResolvedValue({ id: 1 });
   });
 
   const createWrapper = (state = {}) => {

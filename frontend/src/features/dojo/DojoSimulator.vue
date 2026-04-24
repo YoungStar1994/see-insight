@@ -94,6 +94,7 @@ const handleSend = async () => {
       historyApi.saveDojoHistory({
         sessionId: dojoSessionId.value,
         characterId: currentConfig.value.characterId || null,
+        customCharacterId: currentConfig.value.customCharacterId || null,
         scenarioId: currentConfig.value.scenarioId || null,
         messages: JSON.stringify(allMessages),
         feedbackScore: data.feedback.score || null,

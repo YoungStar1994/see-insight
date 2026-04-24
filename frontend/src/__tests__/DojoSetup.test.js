@@ -2,12 +2,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { createTestingPinia } from '@pinia/testing';
 import DojoSetup from '@/features/dojo/DojoSetup.vue';
-import { dojoApi } from '@/services/api';
+import { dojoApi, historyApi } from '@/services/api';
 import { useDojoStore } from '@/stores/dojo';
 
 vi.mock('@/services/api', () => ({
   dojoApi: {
     getConfig: vi.fn(),
+  },
+  historyApi: {
+    getDojoHistoryList: vi.fn(),
   },
 }));
 
@@ -24,6 +27,7 @@ describe('DojoSetup.vue', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    historyApi.getDojoHistoryList.mockResolvedValue({ list: [] });
   });
 
   const createWrapper = (apiMock = () => {}) => {

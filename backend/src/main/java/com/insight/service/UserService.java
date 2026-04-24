@@ -13,19 +13,20 @@ public interface UserService {
      * @param deviceId 设备唯一标识
      * @param phone 手机号
      * @param ip 请求IP
-     * @return 生成的验证码
+     * @return CaptchaResult 包含 key、image、code
      */
-    String generateCaptcha(String deviceId, String phone, String ip);
+    CaptchaService.CaptchaResult generateCaptcha(String deviceId, String phone, String ip);
 
     /**
      * 验证验证码
      * @param deviceId 设备唯一标识
      * @param phone 手机号
-     * @param captcha 验证码
+     * @param captchaKey 验证码 Redis key（UUID）
+     * @param captcha 用户输入的验证码
      * @param ip 请求IP
      * @return 验证结果
      */
-    boolean verifyCaptcha(String deviceId, String phone, String captcha, String ip);
+    boolean verifyCaptcha(String deviceId, String phone, String captchaKey, String captcha, String ip);
 
     /**
      * 检查手机号是否已注册
@@ -90,6 +91,17 @@ public interface UserService {
      */
     Map<String, Object> phoneLogin(String phone, String password);
 
+    Map<String, Object> refreshAccessToken(String refreshToken);
+
+    /**
+     * 短信验证码登录/注册
+     * 用户未注册则自动注册并登录，已注册则直接登录
+     * @param phone 手机号
+     * @param code 短信验证码
+     * @return 登录结果
+     */
+    Map<String, Object> loginByCode(String phone, String code);
+
     /**
      * 根据短信验证码重置密码
      * @param phone 手机号
@@ -98,4 +110,8 @@ public interface UserService {
      * @return 重置结果
      */
     Map<String, Object> resetPassword(String phone, String code, String newPassword);
+
+    User getCurrentUser(Long userId);
+
+    void logout(String token);
 }

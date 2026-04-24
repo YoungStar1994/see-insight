@@ -2,6 +2,7 @@
 import { useRouter } from 'vue-router';
 import { useUserStore } from '@/stores/user';
 import { useToast } from '@/composables/useToast';
+import { authService } from '@/services/auth';
 import { User, LogOut, Phone } from 'lucide-vue-next';
 
 // Use store
@@ -9,10 +10,16 @@ const userStore = useUserStore();
 const router = useRouter();
 const { success } = useToast();
 
-const handleLogout = () => {
-  userStore.logout();
-  success('已退出登录');
-  router.push('/login');
+const handleLogout = async () => {
+  try {
+    await authService.logout();
+  } catch (error) {
+    console.warn('Logout request failed', error);
+  } finally {
+    userStore.logout();
+    success('已退出登录');
+    router.push('/login');
+  }
 };
 </script>
 

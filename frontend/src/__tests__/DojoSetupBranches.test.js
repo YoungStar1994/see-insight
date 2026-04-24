@@ -2,14 +2,16 @@ import { describe, it, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { createTestingPinia } from '@pinia/testing';
 import DojoSetup from '@/features/dojo/DojoSetup.vue';
-import { dojoApi } from '@/services/api';
+import { dojoApi, historyApi } from '@/services/api';
 
 vi.mock('@/services/api', () => ({
   dojoApi: { getConfig: vi.fn() },
+  historyApi: { getDojoHistoryList: vi.fn() },
 }));
 
 describe('DojoSetup.vue Branches', () => {
   it('covers auto-select and traits', async () => {
+    historyApi.getDojoHistoryList.mockResolvedValue({ list: [] });
     const mockConfig = {
       characters: { c1: { name: 'C1', traits: ['T1'] } },
       scenarios: {},
@@ -38,6 +40,7 @@ describe('DojoSetup.vue Branches', () => {
   });
 
   it('handles error retry', async () => {
+    historyApi.getDojoHistoryList.mockResolvedValue({ list: [] });
     dojoApi.getConfig
       .mockRejectedValueOnce(new Error('fail'))
       .mockResolvedValueOnce({ characters: {}, scenarios: {} });
