@@ -53,5 +53,9 @@ describe('SettingsModal.vue', () => {
     const closeButton = wrapper.findAll('button').at(0);
     await closeButton.trigger('click');
     expect(wrapper.emitted()).toHaveProperty('close');
+
+    const backdrop = wrapper.find('.bg-slate-950\\/60');
+    await backdrop.trigger('click');
+    expect(wrapper.emitted().close.length).toBe(2);
   });
 });

@@ -1,5 +1,3 @@
-import { Capacitor } from '@capacitor/core';
-
 /**
  * 音频录制服务
  * 支持Web和Android/iOS平台
@@ -47,16 +45,18 @@ class AudioRecorder {
           noiseSuppression: true,
           autoGainControl: true,
           sampleRate: 44100,
-        }
+        },
       });
 
       // 创建音频上下文用于音量检测
-      this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      this.audioContext = new (
+        window.AudioContext || window.webkitAudioContext
+      )();
       const source = this.audioContext.createMediaStreamSource(this.stream);
       this.analyser = this.audioContext.createAnalyser();
       this.analyser.fftSize = 256;
       source.connect(this.analyser);
-      
+
       const bufferLength = this.analyser.frequencyBinCount;
       this.dataArray = new Uint8Array(bufferLength);
 
@@ -74,7 +74,7 @@ class AudioRecorder {
         'audio/ogg;codecs=opus',
         'audio/wav',
       ];
-      
+
       let selectedMimeType = '';
       for (const type of mimeTypes) {
         if (MediaRecorder.isTypeSupported(type)) {
@@ -109,12 +109,14 @@ class AudioRecorder {
       // 开始录音，每100ms收集一次数据
       this.mediaRecorder.start(100);
       this.isRecording = true;
-
     } catch (error) {
       this.cleanup();
-      
+
       // 处理特定错误
-      if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+      if (
+        error.name === 'NotAllowedError' ||
+        error.name === 'PermissionDeniedError'
+      ) {
         throw new Error('麦克风权限被拒绝，请在设置中允许访问麦克风');
       } else if (error.name === 'NotFoundError') {
         throw new Error('未找到麦克风设备');
@@ -134,17 +136,17 @@ class AudioRecorder {
       if (!this.isRecording || !this.analyser) return;
 
       this.analyser.getByteFrequencyData(this.dataArray);
-      
+
       // 计算平均音量
       let sum = 0;
       for (let i = 0; i < this.dataArray.length; i++) {
         sum += this.dataArray[i];
       }
       const average = sum / this.dataArray.length;
-      
+
       // 转换为0-100的音量值
       const volume = Math.min(100, Math.round((average / 128) * 100));
-      
+
       if (this.onVolumeChange) {
         this.onVolumeChange(volume);
       }
@@ -173,7 +175,7 @@ class AudioRecorder {
 
     return new Promise((resolve, reject) => {
       const startTime = this.mediaRecorder.startTime || Date.now();
-      
+
       this.mediaRecorder.onstop = () => {
         try {
           const endTime = Date.now();
@@ -182,12 +184,12 @@ class AudioRecorder {
           // 创建Blob
           const mimeType = this.mediaRecorder.mimeType || 'audio/webm';
           const blob = new Blob(this.audioChunks, { type: mimeType });
-          
+
           // 创建File对象
           const extension = this.getExtensionFromMimeType(mimeType);
           const fileName = `recording_${Date.now()}.${extension}`;
           const file = new File([blob], fileName, { type: mimeType });
-          
+
           // 创建URL
           const url = URL.createObjectURL(blob);
 
@@ -230,7 +232,7 @@ class AudioRecorder {
 
     // 停止所有轨道
     if (this.stream) {
-      this.stream.getTracks().forEach(track => track.stop());
+      this.stream.getTracks().forEach((track) => track.stop());
       this.stream = null;
     }
 
@@ -269,13 +271,13 @@ class AudioRecorder {
       'audio/ogg;codecs=opus': 'ogg',
       'audio/wav': 'wav',
     };
-    
+
     for (const [type, ext] of Object.entries(typeMap)) {
       if (mimeType.includes(type)) {
         return ext;
       }
     }
-    
+
     return 'webm';
   }
 }

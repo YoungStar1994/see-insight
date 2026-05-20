@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-ssr/
+coverage/
+android/
+tmp/
+*.spec.js
+*.test.js

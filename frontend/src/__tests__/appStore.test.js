@@ -58,4 +58,3 @@ describe('App Store 100% Final', () => {
     );
   });
 });
-

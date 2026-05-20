@@ -34,7 +34,9 @@ const agree = ref(false);
 const loading = ref(false);
 
 const readStorage = (key) =>
-  typeof localStorage?.getItem === 'function' ? localStorage.getItem(key) : null;
+  typeof localStorage?.getItem === 'function'
+    ? localStorage.getItem(key)
+    : null;
 
 const writeStorage = (key, value) => {
   if (typeof localStorage?.setItem === 'function') {
@@ -42,11 +44,13 @@ const writeStorage = (key, value) => {
   }
 };
 
-const deviceId = readStorage('device_id') || (() => {
-  const id = `dev-${Math.random().toString(36).slice(2, 13)}${Date.now()}`;
-  writeStorage('device_id', id);
-  return id;
-})();
+const deviceId =
+  readStorage('device_id') ||
+  (() => {
+    const id = `dev-${Math.random().toString(36).slice(2, 13)}${Date.now()}`;
+    writeStorage('device_id', id);
+    return id;
+  })();
 
 const isRegisterMode = computed(() => mode.value === 'register');
 const isValidPhone = computed(() => /^1[3-9]\d{9}$/.test(phone.value));
@@ -194,7 +198,9 @@ const handleSubmit = async () => {
       await handleLogin();
     }
   } catch (error) {
-    toastError(error.message || (isRegisterMode.value ? '注册失败' : '登录失败'));
+    toastError(
+      error.message || (isRegisterMode.value ? '注册失败' : '登录失败')
+    );
   } finally {
     loading.value = false;
   }
@@ -236,9 +242,15 @@ const handleGuestLogin = async () => {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col justify-center items-center p-4 relative overflow-hidden">
-    <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
-      <div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-purple-600/20 rounded-full blur-[120px] animate-pulse-slow"></div>
+  <div
+    class="min-h-screen flex flex-col justify-center items-center p-4 relative overflow-hidden"
+  >
+    <div
+      class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none"
+    >
+      <div
+        class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-purple-600/20 rounded-full blur-[120px] animate-pulse-slow"
+      ></div>
       <div
         class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-indigo-600/20 rounded-full blur-[120px] animate-pulse-slow"
         style="animation-delay: 1.5s"
@@ -246,26 +258,40 @@ const handleGuestLogin = async () => {
     </div>
 
     <div class="w-full max-w-md space-y-8 relative z-10">
-      <div class="text-center animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <div class="inline-flex items-center justify-center p-3 bg-gradient-to-br from-purple-500/20 to-indigo-500/20 rounded-2xl mb-4 backdrop-blur-sm border border-white/10 shadow-lg">
+      <div
+        class="text-center animate-in fade-in slide-in-from-bottom-4 duration-700"
+      >
+        <div
+          class="inline-flex items-center justify-center p-3 bg-gradient-to-br from-purple-500/20 to-indigo-500/20 rounded-2xl mb-4 backdrop-blur-sm border border-white/10 shadow-lg"
+        >
           <MessageSquare class="text-purple-500 w-8 h-8" />
         </div>
-        <h2 class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-indigo-600 tracking-tight">
+        <h2
+          class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-indigo-600 tracking-tight"
+        >
           Insight
         </h2>
         <p class="mt-3 text-slate-500 dark:text-gray-400 font-medium">
-          {{ isRegisterMode ? '创建你的 AI 社交账户' : '洞察一切的 AI 社交助手' }}
+          {{
+            isRegisterMode ? '创建你的 AI 社交账户' : '洞察一切的 AI 社交助手'
+          }}
         </p>
       </div>
 
-      <BaseCard class="space-y-6 shadow-2xl border-white/40 dark:border-white/10 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-100">
-        <div class="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100/80 dark:bg-white/5 p-1.5 border border-slate-200/70 dark:border-white/10">
+      <BaseCard
+        class="space-y-6 shadow-2xl border-white/40 dark:border-white/10 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-100"
+      >
+        <div
+          class="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100/80 dark:bg-white/5 p-1.5 border border-slate-200/70 dark:border-white/10"
+        >
           <button
             type="button"
             class="rounded-xl px-4 py-2.5 text-sm font-semibold transition-all"
-            :class="mode === 'login'
-              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+            :class="
+              mode === 'login'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            "
             @click="switchMode('login')"
           >
             登录
@@ -273,9 +299,11 @@ const handleGuestLogin = async () => {
           <button
             type="button"
             class="rounded-xl px-4 py-2.5 text-sm font-semibold transition-all"
-            :class="mode === 'register'
-              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+            :class="
+              mode === 'register'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            "
             @click="switchMode('register')"
           >
             注册
@@ -318,7 +346,10 @@ const handleGuestLogin = async () => {
           />
 
           <template v-if="isRegisterMode">
-            <div v-if="isValidPhone" class="flex gap-3 animate-in fade-in slide-in-from-top-2">
+            <div
+              v-if="isValidPhone"
+              class="flex gap-3 animate-in fade-in slide-in-from-top-2"
+            >
               <div class="flex-1">
                 <BaseInput
                   id="captcha"
@@ -339,7 +370,10 @@ const handleGuestLogin = async () => {
                   alt="captcha"
                   class="w-full h-full object-cover"
                 />
-                <span v-else class="text-xs text-slate-500 dark:text-gray-400 animate-pulse">
+                <span
+                  v-else
+                  class="text-xs text-slate-500 dark:text-gray-400 animate-pulse"
+                >
                   加载中...
                 </span>
               </div>
@@ -366,8 +400,14 @@ const handleGuestLogin = async () => {
             </div>
           </template>
 
-          <div class="rounded-2xl border border-slate-200/70 dark:border-white/10 bg-slate-50/80 dark:bg-white/5 px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
-            {{ isRegisterMode ? '注册将使用手机号 + 短信验证码创建账户。' : '请输入手机号和密码直接登录。' }}
+          <div
+            class="rounded-2xl border border-slate-200/70 dark:border-white/10 bg-slate-50/80 dark:bg-white/5 px-4 py-3 text-sm text-slate-500 dark:text-slate-400"
+          >
+            {{
+              isRegisterMode
+                ? '注册将使用手机号 + 短信验证码创建账户。'
+                : '请输入手机号和密码直接登录。'
+            }}
           </div>
 
           <div class="flex items-center pt-1">
@@ -385,12 +425,14 @@ const handleGuestLogin = async () => {
               <a
                 href="#"
                 class="text-purple-600 dark:text-purple-400 hover:text-purple-500 dark:hover:text-purple-300 font-semibold underline decoration-2 decoration-transparent hover:decoration-purple-400 transition-all"
-              >服务协议</a>
+                >服务协议</a
+              >
               和
               <a
                 href="#"
                 class="text-purple-600 dark:text-purple-400 hover:text-purple-500 dark:hover:text-purple-300 font-semibold underline decoration-2 decoration-transparent hover:decoration-purple-400 transition-all"
-              >隐私政策</a>
+                >隐私政策</a
+              >
             </label>
           </div>
         </div>
@@ -408,10 +450,14 @@ const handleGuestLogin = async () => {
 
         <div class="relative py-2">
           <div class="absolute inset-0 flex items-center">
-            <div class="w-full border-t border-slate-200 dark:border-white/10"></div>
+            <div
+              class="w-full border-t border-slate-200 dark:border-white/10"
+            ></div>
           </div>
           <div class="relative flex justify-center text-sm">
-            <span class="px-4 bg-white/80 dark:bg-slate-900/80 backdrop-blur text-slate-500 dark:text-slate-400 rounded-full">
+            <span
+              class="px-4 bg-white/80 dark:bg-slate-900/80 backdrop-blur text-slate-500 dark:text-slate-400 rounded-full"
+            >
               其他登录方式
             </span>
           </div>
@@ -424,8 +470,16 @@ const handleGuestLogin = async () => {
             @click="handleWechatLogin"
           >
             <span class="mr-2 text-green-600 dark:text-green-500">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M8.696 15.864L7.042 18.069C6.98 18.151 6.861 18.182 6.764 18.14L3.845 16.92C1.658 15.688 0.134 13.565 0.134 11.077C0.134 6.839 4.397 3.385 10.088 3.385C15.779 3.385 20.042 6.839 20.042 11.077C20.042 11.455 19.998 11.82 19.929 12.181C19.866 12.508 19.78 12.822 19.67 13.125C19.982 13.082 20.306 13.061 20.634 13.061C26.155 13.061 30.634 16.591 30.634 20.931C30.634 22.828 29.816 24.569 28.435 25.962L27.086 28.508C27.027 28.618 26.892 28.666 26.777 28.613L24.498 27.568C23.337 28.324 21.996 28.799 20.635 28.799C20.485 28.799 20.334 28.795 20.187 28.791C19.518 29.742 18.258 30.435 16.805 30.435C16.805 30.435 16.805 30.435 16.805 30.435C15.856 30.435 15.009 30.144 14.332 29.664L14.331 29.664C13.251 28.895 12.571 27.702 12.571 26.377C12.571 24.453 14.288 22.846 16.805 22.846C19.323 22.846 21.039 24.453 21.039 26.377C21.039 28.169 19.467 29.646 17.228 29.882C17.087 29.897 16.948 29.905 16.805 29.905C15.827 29.905 14.908 29.626 14.125 29.135L8.696 15.864Z" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path
+                  d="M8.696 15.864L7.042 18.069C6.98 18.151 6.861 18.182 6.764 18.14L3.845 16.92C1.658 15.688 0.134 13.565 0.134 11.077C0.134 6.839 4.397 3.385 10.088 3.385C15.779 3.385 20.042 6.839 20.042 11.077C20.042 11.455 19.998 11.82 19.929 12.181C19.866 12.508 19.78 12.822 19.67 13.125C19.982 13.082 20.306 13.061 20.634 13.061C26.155 13.061 30.634 16.591 30.634 20.931C30.634 22.828 29.816 24.569 28.435 25.962L27.086 28.508C27.027 28.618 26.892 28.666 26.777 28.613L24.498 27.568C23.337 28.324 21.996 28.799 20.635 28.799C20.485 28.799 20.334 28.795 20.187 28.791C19.518 29.742 18.258 30.435 16.805 30.435C16.805 30.435 16.805 30.435 16.805 30.435C15.856 30.435 15.009 30.144 14.332 29.664L14.331 29.664C13.251 28.895 12.571 27.702 12.571 26.377C12.571 24.453 14.288 22.846 16.805 22.846C19.323 22.846 21.039 24.453 21.039 26.377C21.039 28.169 19.467 29.646 17.228 29.882C17.087 29.897 16.948 29.905 16.805 29.905C15.827 29.905 14.908 29.626 14.125 29.135L8.696 15.864Z"
+                />
               </svg>
             </span>
             微信登录

@@ -36,7 +36,13 @@ defineProps({
   },
 });
 
-const emit = defineEmits(['analyze', 'startImage', 'imageSelected', 'audioSelected', 'recordingStateChange']);
+const emit = defineEmits([
+  'analyze',
+  'startImage',
+  'imageSelected',
+  'audioSelected',
+  'recordingStateChange',
+]);
 
 const inputModes = [
   { id: 'text', icon: Type, label: '文字' },
@@ -45,7 +51,10 @@ const inputModes = [
 ];
 
 const canSubmit = computed(
-  () => (inputContent.value && inputContent.value.trim()) || selectedFiles.value.length > 0 || selectedAudio.value !== null
+  () =>
+    (inputContent.value && inputContent.value.trim()) ||
+    selectedFiles.value.length > 0 ||
+    selectedAudio.value !== null
 );
 
 const triggerFileInput = () => {
@@ -60,17 +69,17 @@ const handleFileChange = (event) => {
   const files = Array.from(event.target.files);
   if (files.length === 0) return;
 
-  files.forEach(file => {
+  files.forEach((file) => {
     const reader = new FileReader();
     reader.onload = (e) => {
       selectedFiles.value.push({
         file,
-        url: e.target.result // 这里是 base64 数据
+        url: e.target.result, // 这里是 base64 数据
       });
     };
     reader.readAsDataURL(file);
   });
-  
+
   emit('imageSelected', files);
 };
 
@@ -82,9 +91,9 @@ const handleAudioChange = (event) => {
   selectedAudio.value = {
     file,
     name: file.name,
-    size: (file.size / 1024 / 1024).toFixed(2) // MB
+    size: (file.size / 1024 / 1024).toFixed(2), // MB
   };
-  
+
   emit('audioSelected', file);
 };
 
@@ -107,7 +116,7 @@ const startRecording = async () => {
     await audioRecorder.start({
       onVolumeChange: (volume) => {
         recordingVolume.value = volume;
-      }
+      },
     });
 
     isRecording.value = true;
@@ -118,7 +127,6 @@ const startRecording = async () => {
     recordingTimer = setInterval(() => {
       recordingDuration.value++;
     }, 1000);
-
   } catch (error) {
     recordingError.value = error.message;
     console.error('录音启动失败:', error);
@@ -147,7 +155,6 @@ const stopRecording = async () => {
     };
 
     emit('audioSelected', result.file);
-
   } catch (error) {
     recordingError.value = error.message;
     console.error('录音停止失败:', error);
@@ -187,7 +194,7 @@ onUnmounted(() => {
     clearInterval(recordingTimer);
   }
   audioRecorder.cleanup();
-  
+
   // Base64 预览图不需要手动调用 revokeObjectURL 清理
 });
 </script>
@@ -265,16 +272,16 @@ onUnmounted(() => {
               class="w-1 bg-red-500 rounded-full transition-all duration-100"
               :style="{
                 height: `${Math.max(20, Math.min(100, recordingVolume * (0.5 + i * 0.2)))}%`,
-                opacity: 0.4 + (i * 0.15)
+                opacity: 0.4 + i * 0.15,
               }"
             />
           </div>
-          
+
           <!-- 录音时长 -->
           <span class="text-red-400 font-mono text-sm">
             {{ formatDuration(recordingDuration) }}
           </span>
-          
+
           <!-- 停止按钮 -->
           <button
             @click="stopRecording"
@@ -347,12 +354,21 @@ onUnmounted(() => {
     </div>
 
     <!-- 图片预览区域 -->
-    <div v-if="selectedFiles.length > 0" class="flex flex-wrap gap-3 mt-4 animate-in fade-in zoom-in-95">
-      <div v-for="(item, index) in selectedFiles" :key="index" class="relative group">
-        <div class="w-20 h-20 rounded-xl overflow-hidden border border-white/10 shadow-lg">
+    <div
+      v-if="selectedFiles.length > 0"
+      class="flex flex-wrap gap-3 mt-4 animate-in fade-in zoom-in-95"
+    >
+      <div
+        v-for="(item, index) in selectedFiles"
+        :key="index"
+        class="relative group"
+      >
+        <div
+          class="w-20 h-20 rounded-xl overflow-hidden border border-white/10 shadow-lg"
+        >
           <img :src="item.url" class="w-full h-full object-cover" />
         </div>
-        <button 
+        <button
           @click="removeFile(index)"
           class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shadow-md"
         >
@@ -362,15 +378,24 @@ onUnmounted(() => {
     </div>
 
     <!-- 语音文件预览区域 -->
-    <div v-if="selectedAudio" class="flex items-center gap-3 mt-4 p-3 bg-white/5 rounded-xl border border-white/10 animate-in fade-in zoom-in-95">
-      <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center">
+    <div
+      v-if="selectedAudio"
+      class="flex items-center gap-3 mt-4 p-3 bg-white/5 rounded-xl border border-white/10 animate-in fade-in zoom-in-95"
+    >
+      <div
+        class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"
+      >
         <Mic :size="18" class="text-purple-400" />
       </div>
       <div class="flex-1 min-w-0">
-        <p class="text-sm text-[var(--text-primary)] truncate">{{ selectedAudio.name }}</p>
+        <p class="text-sm text-[var(--text-primary)] truncate">
+          {{ selectedAudio.name }}
+        </p>
         <p class="text-xs text-slate-500">
           {{ selectedAudio.size }} MB
-          <span v-if="selectedAudio.duration">· {{ formatDuration(selectedAudio.duration) }}</span>
+          <span v-if="selectedAudio.duration"
+            >· {{ formatDuration(selectedAudio.duration) }}</span
+          >
         </p>
       </div>
       <button

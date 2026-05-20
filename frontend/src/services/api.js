@@ -125,7 +125,7 @@ export const aiApi = {
   async deepseek(userMessage, systemMessage) {
     const response = await api.post('/api/ai/deepseek', {
       userMessage,
-      systemMessage
+      systemMessage,
     });
     const res = response.data;
     if (res.code && res.code !== '200') {
@@ -180,7 +180,7 @@ export const aiApi = {
       throw new Error(res.message || '语音分析失败');
     }
     return res.data;
-  }
+  },
 };
 
 export const healthApi = {
@@ -245,8 +245,6 @@ export const dashboardApi = {
   },
 };
 
-
-
 export const historyApi = {
   /**
    * 保存分析历史记录
@@ -270,7 +268,7 @@ export const historyApi = {
    */
   async getHistoryList(page = 1, size = 10) {
     const response = await api.get('/insight/history/list', {
-      params: { page, size }
+      params: { page, size },
     });
     const res = response.data;
     if (res.code && res.code !== '200') {
@@ -285,7 +283,10 @@ export const historyApi = {
    * @returns {Promise<Object>}
    */
   async saveDojoHistory(conversationData) {
-    const response = await api.post('/insight/dojo/history/save', conversationData);
+    const response = await api.post(
+      '/insight/dojo/history/save',
+      conversationData
+    );
     const res = response.data;
     if (res.code && res.code !== '200') {
       throw new Error(res.message || '保存对话历史失败');
@@ -301,12 +302,12 @@ export const historyApi = {
    */
   async getDojoHistoryList(page = 1, size = 10) {
     const response = await api.get('/insight/dojo/history/list', {
-      params: { page, size }
+      params: { page, size },
     });
     const res = response.data;
     if (res.code && res.code !== '200') {
       throw new Error(res.message || '获取演练场历史记录失败');
     }
     return res.data;
-  }
+  },
 };

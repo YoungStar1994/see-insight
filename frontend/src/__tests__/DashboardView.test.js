@@ -7,8 +7,8 @@ describe('DashboardView.vue Master', () => {
   it('renders all template blocks', () => {
     const wrapper = mount(DashboardView, {
       global: {
-        plugins: [createTestingPinia({ createSpy: vi.fn })]
-      }
+        plugins: [createTestingPinia({ createSpy: vi.fn })],
+      },
     });
 
     // Stats

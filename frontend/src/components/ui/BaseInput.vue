@@ -1,10 +1,9 @@
 <script setup>
-import { computed } from 'vue';
 import { cn } from '@/utils/cn';
 
 const modelValue = defineModel();
 
-const props = defineProps({
+defineProps({
   label: {
     type: String,
     default: '',

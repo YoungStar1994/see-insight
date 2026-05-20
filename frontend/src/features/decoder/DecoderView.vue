@@ -4,7 +4,6 @@ import { Sparkles, MessageSquareQuote, AlertTriangle } from 'lucide-vue-next';
 import { analyzeApi, aiApi, historyApi } from '@/services/api';
 import { useDecoderStore } from '@/stores/decoder';
 import { useUserStore } from '@/stores/user';
-import { simulationService } from '@/services/simulationService';
 import { RELATIONSHIP_OPTIONS, PRESETS } from '@/constants/decoder';
 import InputPanel from './components/InputPanel.vue';
 import ResultPanel from './components/ResultPanel.vue';
@@ -15,12 +14,10 @@ const userStore = useUserStore();
 const inputContent = ref('');
 const activeInputMode = ref('text');
 const isRecording = ref(false);
-const isScanning = ref(false);
 const selectedRelationship = ref(RELATIONSHIP_OPTIONS[0]);
 
 const relationshipOptions = RELATIONSHIP_OPTIONS;
 
-const error = ref(null);
 const isRestoringHistory = ref(false);
 const pendingImages = ref([]); // 暂存待分析的图片文件
 const pendingAudio = ref(null); // 暂存待分析的语音文件
@@ -33,7 +30,7 @@ const handleAudioSelected = (file) => {
   pendingAudio.value = file;
 };
 
-watch(inputContent, (newVal) => {
+watch(inputContent, () => {
   if (!isRestoringHistory.value) {
     decoderStore.clearResult();
   }
@@ -43,7 +40,7 @@ const handleAnalyze = async (manualContent = null) => {
   const contentToAnalyze = manualContent || inputContent.value;
   const hasImages = pendingImages.value.length > 0;
   const hasAudio = pendingAudio.value !== null;
-  
+
   if (!contentToAnalyze.trim() && !hasImages && !hasAudio) return;
   if (decoderStore.isAnalyzing) return;
 
@@ -61,7 +58,7 @@ const handleAnalyze = async (manualContent = null) => {
     } else if (hasImages) {
       // 如果有图片，调用多模态接口分析（目前处理第一张图片）
       data = await aiApi.analyzeImage(
-        pendingImages.value[0], 
+        pendingImages.value[0],
         selectedRelationship.value
       );
     } else {
@@ -71,7 +68,7 @@ const handleAnalyze = async (manualContent = null) => {
         selectedRelationship.value
       );
     }
-    
+
     if (!data || !data.result) {
       throw new Error('分析结果格式不正确或为空');
     }
@@ -80,11 +77,13 @@ const handleAnalyze = async (manualContent = null) => {
     // 根据输入类型生成预览文本
     let previewText;
     if (hasAudio) {
-      previewText = "[语音消息]";
+      previewText = '[语音消息]';
     } else if (hasImages) {
-      previewText = "[图片消息]";
+      previewText = '[图片消息]';
     } else {
-      previewText = contentToAnalyze.substring(0, 30) + (contentToAnalyze.length > 30 ? '...' : '');
+      previewText =
+        contentToAnalyze.substring(0, 30) +
+        (contentToAnalyze.length > 30 ? '...' : '');
     }
 
     // 如果有提取的内容（图片/语音识别），填充到输入框
@@ -93,7 +92,10 @@ const handleAnalyze = async (manualContent = null) => {
     }
 
     decoderStore.addToHistory({
-      originalContent: result.extractedContent || contentToAnalyze || (hasImages ? "[图片分析]" : hasAudio ? "[语音分析]" : ""),
+      originalContent:
+        result.extractedContent ||
+        contentToAnalyze ||
+        (hasImages ? '[图片分析]' : hasAudio ? '[语音分析]' : ''),
       preview: previewText,
       timestamp: new Date().toLocaleString(),
       ...result,
@@ -105,18 +107,25 @@ const handleAnalyze = async (manualContent = null) => {
     // 异步保存历史到后端（不影响主流程）
     if (userStore.isAuthenticated) {
       const originalText = result.extractedContent || contentToAnalyze || '';
-      historyApi.saveAnalysisHistory({
-        conversationText: originalText,
-        relationship: selectedRelationship.value,
-        subtext: JSON.stringify(result.subtext || []),
-        emotions: JSON.stringify(result.emotions || []),
-        powerBalance: result.powerBalance ? JSON.stringify(result.powerBalance) : null,
-        flags: JSON.stringify(result.flags || []),
-        strategies: JSON.stringify(result.strategies || {}),
-        analysisSummary: result.analysisSummary || null,
-      }).catch(err => {
-        console.warn('[Decoder] 历史记录保存失败（不影响使用）:', err.message);
-      });
+      historyApi
+        .saveAnalysisHistory({
+          conversationText: originalText,
+          relationship: selectedRelationship.value,
+          subtext: JSON.stringify(result.subtext || []),
+          emotions: JSON.stringify(result.emotions || []),
+          powerBalance: result.powerBalance
+            ? JSON.stringify(result.powerBalance)
+            : null,
+          flags: JSON.stringify(result.flags || []),
+          strategies: JSON.stringify(result.strategies || {}),
+          analysisSummary: result.analysisSummary || null,
+        })
+        .catch((err) => {
+          console.warn(
+            '[Decoder] 历史记录保存失败（不影响使用）:',
+            err.message
+          );
+        });
     }
   } catch (err) {
     decoderStore.setError(err.message || '分析失败，请检查网络或配置');
@@ -128,17 +137,6 @@ const handleAnalyze = async (manualContent = null) => {
 // 音频录音状态（由InputPanel内部管理，这里保留用于兼容）
 const handleRecordingStateChange = (state) => {
   isRecording.value = state.isRecording;
-};
-
-const startImageSimulation = () => {
-  simulationService.simulateImage(
-    () => { isScanning.value = true; },
-    (text) => {
-      isScanning.value = false;
-      inputContent.value = text;
-      handleAnalyze();
-    }
-  );
 };
 
 const clearHistory = () => {
@@ -179,16 +177,18 @@ onMounted(async () => {
     try {
       const res = await historyApi.getHistoryList(1, 50);
       if (res && res.list && res.list.length > 0) {
-        const mappedList = res.list.map(item => {
+        const mappedList = res.list.map((item) => {
           let parsedResult = {};
           try {
             parsedResult = {
               subtext: JSON.parse(item.subtext || '[]'),
               emotions: JSON.parse(item.emotions || '[]'),
-              powerBalance: item.powerBalance ? JSON.parse(item.powerBalance) : null,
+              powerBalance: item.powerBalance
+                ? JSON.parse(item.powerBalance)
+                : null,
               flags: JSON.parse(item.flags || '[]'),
               strategies: JSON.parse(item.strategies || '{}'),
-              analysisSummary: item.analysisSummary
+              analysisSummary: item.analysisSummary,
             };
           } catch (e) {
             console.warn('Failed to parse history item:', e);
@@ -196,15 +196,17 @@ onMounted(async () => {
           return {
             id: item.id,
             originalContent: item.conversationText,
-            preview: item.conversationText.substring(0, 50) + (item.conversationText.length > 50 ? '...' : ''),
+            preview:
+              item.conversationText.substring(0, 50) +
+              (item.conversationText.length > 50 ? '...' : ''),
             timestamp: item.createdAt,
-            result: parsedResult
+            result: parsedResult,
           };
         });
         decoderStore.setHistory(mappedList);
       }
     } catch (e) {
-      console.warn("Failed to load history list:", e);
+      console.warn('Failed to load history list:', e);
     }
   }
 });
@@ -247,7 +249,9 @@ onMounted(async () => {
         </div>
 
         <div class="flex flex-col gap-3">
-          <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          <div
+            class="flex items-center gap-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400"
+          >
             <MessageSquareQuote :size="14" class="text-purple-400" />
             <span>快捷模板</span>
           </div>

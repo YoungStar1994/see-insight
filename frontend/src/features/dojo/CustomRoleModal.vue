@@ -56,20 +56,29 @@ const handleSubmit = () => {
     v-if="isOpen"
     class="fixed inset-0 z-50 flex items-center justify-center p-4"
   >
-    <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-md" @click="emit('close')"></div>
+    <div
+      class="absolute inset-0 bg-slate-950/80 backdrop-blur-md"
+      @click="emit('close')"
+    ></div>
 
     <div
       class="relative w-full max-w-2xl overflow-hidden rounded-[30px] border border-white/10 bg-slate-950/95 shadow-[0_30px_120px_rgba(0,0,0,0.55)] animate-scale-in"
     >
-      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(168,85,247,0.2),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(99,102,241,0.18),transparent_36%)]"></div>
+      <div
+        class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(168,85,247,0.2),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(99,102,241,0.18),transparent_36%)]"
+      ></div>
 
       <div class="relative z-10 p-6 md:p-8">
         <div class="flex items-start justify-between gap-4 mb-8">
           <div>
-            <p class="text-[11px] uppercase tracking-[0.32em] text-purple-300/70 font-black mb-2">
+            <p
+              class="text-[11px] uppercase tracking-[0.32em] text-purple-300/70 font-black mb-2"
+            >
               Custom role lab
             </p>
-            <h2 class="text-2xl md:text-3xl font-black text-white">创建自定义角色</h2>
+            <h2 class="text-2xl md:text-3xl font-black text-white">
+              创建自定义角色
+            </h2>
             <p class="text-sm text-slate-300/70 mt-3 max-w-xl leading-6">
               把你最想练习的对象写成一个可复用的压力人格模型。
             </p>
@@ -148,23 +157,35 @@ const handleSubmit = () => {
           <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
             <div class="flex items-center gap-2 text-purple-300 mb-2">
               <Users :size="16" />
-              <span class="text-xs font-black uppercase tracking-[0.2em]">风格基调</span>
+              <span class="text-xs font-black uppercase tracking-[0.2em]"
+                >风格基调</span
+              >
             </div>
-            <p class="text-sm text-slate-300 leading-6">{{ behaviorStyle }}，会成为对话开场和施压节奏的核心线索。</p>
+            <p class="text-sm text-slate-300 leading-6">
+              {{ behaviorStyle }}，会成为对话开场和施压节奏的核心线索。
+            </p>
           </div>
           <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
             <div class="flex items-center gap-2 text-amber-300 mb-2">
               <AlertTriangle :size="16" />
-              <span class="text-xs font-black uppercase tracking-[0.2em]">训练强度</span>
+              <span class="text-xs font-black uppercase tracking-[0.2em]"
+                >训练强度</span
+              >
             </div>
-            <p class="text-sm text-slate-300 leading-6">{{ difficulty }}，用于提示你这类对象的情绪负载强度。</p>
+            <p class="text-sm text-slate-300 leading-6">
+              {{ difficulty }}，用于提示你这类对象的情绪负载强度。
+            </p>
           </div>
           <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
             <div class="flex items-center gap-2 text-indigo-300 mb-2">
               <Target :size="16" />
-              <span class="text-xs font-black uppercase tracking-[0.2em]">即时生成</span>
+              <span class="text-xs font-black uppercase tracking-[0.2em]"
+                >即时生成</span
+              >
             </div>
-            <p class="text-sm text-slate-300 leading-6">系统会自动为该角色生成首句开场，创建后即可开始模拟。</p>
+            <p class="text-sm text-slate-300 leading-6">
+              系统会自动为该角色生成首句开场，创建后即可开始模拟。
+            </p>
           </div>
         </div>
 

@@ -1,6 +1,16 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { BookOpen, History as HistoryIcon, Loader2, Play, Plus, RefreshCcw, Target, Users, AlertTriangle } from 'lucide-vue-next';
+import {
+  BookOpen,
+  History as HistoryIcon,
+  Loader2,
+  Play,
+  Plus,
+  RefreshCcw,
+  Target,
+  Users,
+  AlertTriangle,
+} from 'lucide-vue-next';
 import { dojoApi, historyApi } from '@/services/api';
 import { useDojoStore } from '@/stores/dojo';
 import { useUserStore } from '@/stores/user';
@@ -37,7 +47,8 @@ const tabOptions = [
   { id: 'history', label: '历史回溯', icon: HistoryIcon },
 ];
 
-const getFirstId = (tab, source = configData.value) => Object.keys(source?.[tab] || {})[0] || '';
+const getFirstId = (tab, source = configData.value) =>
+  Object.keys(source?.[tab] || {})[0] || '';
 
 const buildHistoryMap = async () => {
   if (!userStore.isAuthenticated) {
@@ -85,8 +96,8 @@ const syncSelection = (nextConfig) => {
     return;
   }
 
-  const firstAvailableTab = ['characters', 'scenarios', 'history'].find(
-    (tab) => getFirstId(tab, nextConfig)
+  const firstAvailableTab = ['characters', 'scenarios', 'history'].find((tab) =>
+    getFirstId(tab, nextConfig)
   );
 
   selectedTab.value = firstAvailableTab || 'characters';
@@ -193,11 +204,14 @@ const handleStart = () => {
     try {
       const messages = JSON.parse(currentSelection.value.messages || '[]');
       dojoStore.configureDojo({
-        characterId: currentSelection.value.customCharacterId || currentSelection.value.characterId,
+        characterId:
+          currentSelection.value.customCharacterId ||
+          currentSelection.value.characterId,
         customCharacterId: currentSelection.value.customCharacterId || null,
         scenarioId: currentSelection.value.scenarioId,
         name: currentSelection.value.name,
-        opening: messages.length > 0 ? messages[0].content : '继续演练这段历史互动。',
+        opening:
+          messages.length > 0 ? messages[0].content : '继续演练这段历史互动。',
         description: '回放演练历史，复盘自己的节奏和判断。',
       });
 
@@ -250,7 +264,10 @@ const handleCreateScenario = async (payload) => {
     const result = await dojoApi.createCustomScenario(payload);
     isScenarioModalOpen.value = false;
     actionMessage.value = '自定义剧本已写入挑战列表，随时可以开练。';
-    await loadConfig({ tab: 'scenarios', id: result?.id || result?.scenario?.id });
+    await loadConfig({
+      tab: 'scenarios',
+      id: result?.id || result?.scenario?.id,
+    });
   } catch (requestError) {
     actionError.value = requestError.message || '创建自定义剧本失败';
   } finally {
@@ -279,7 +296,9 @@ const handleCreateScenario = async (payload) => {
       class="flex flex-col items-center gap-4 text-slate-500 my-12"
     >
       <Loader2 class="animate-spin w-8 h-8 md:w-10 md:h-10 text-purple-500" />
-      <span class="text-sm font-bold tracking-widest uppercase">正在加载配置...</span>
+      <span class="text-sm font-bold tracking-widest uppercase"
+        >正在加载配置...</span
+      >
     </div>
 
     <div
@@ -310,16 +329,24 @@ const handleCreateScenario = async (payload) => {
           <div
             class="rounded-[28px] border border-white/10 bg-slate-950/70 backdrop-blur-2xl p-5 shadow-[0_24px_80px_rgba(15,23,42,0.45)] overflow-hidden relative"
           >
-            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(168,85,247,0.18),transparent_42%),radial-gradient(circle_at_bottom_right,rgba(99,102,241,0.16),transparent_36%)]"></div>
+            <div
+              class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(168,85,247,0.18),transparent_42%),radial-gradient(circle_at_bottom_right,rgba(99,102,241,0.16),transparent_36%)]"
+            ></div>
             <div class="relative z-10 space-y-5">
               <div class="flex items-start justify-between gap-4">
                 <div>
-                  <p class="text-[11px] uppercase tracking-[0.3em] text-purple-300/70 font-black mb-2">
+                  <p
+                    class="text-[11px] uppercase tracking-[0.3em] text-purple-300/70 font-black mb-2"
+                  >
                     Forge your pressure test
                   </p>
-                  <h2 class="text-white text-xl font-black">打造专属演练对象</h2>
+                  <h2 class="text-white text-xl font-black">
+                    打造专属演练对象
+                  </h2>
                 </div>
-                <div class="w-11 h-11 rounded-2xl bg-white/8 border border-white/10 flex items-center justify-center text-purple-300">
+                <div
+                  class="w-11 h-11 rounded-2xl bg-white/8 border border-white/10 flex items-center justify-center text-purple-300"
+                >
                   <Target :size="18" />
                 </div>
               </div>
@@ -336,7 +363,9 @@ const handleCreateScenario = async (payload) => {
                   @click="isRoleModalOpen = true"
                 >
                   <div class="flex items-center gap-3 mb-3">
-                    <div class="w-10 h-10 rounded-2xl bg-purple-500/15 text-purple-300 flex items-center justify-center border border-purple-400/20">
+                    <div
+                      class="w-10 h-10 rounded-2xl bg-purple-500/15 text-purple-300 flex items-center justify-center border border-purple-400/20"
+                    >
                       <Users :size="18" />
                     </div>
                     <div>
@@ -344,7 +373,9 @@ const handleCreateScenario = async (payload) => {
                       <p class="text-xs text-slate-400">写入你的专属对手画像</p>
                     </div>
                   </div>
-                  <span class="text-xs font-bold uppercase tracking-[0.22em] text-purple-200/70 group-hover:text-purple-100">
+                  <span
+                    class="text-xs font-bold uppercase tracking-[0.22em] text-purple-200/70 group-hover:text-purple-100"
+                  >
                     New role
                   </span>
                 </button>
@@ -356,7 +387,9 @@ const handleCreateScenario = async (payload) => {
                   @click="isScenarioModalOpen = true"
                 >
                   <div class="flex items-center gap-3 mb-3">
-                    <div class="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-300 flex items-center justify-center border border-indigo-400/20">
+                    <div
+                      class="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-300 flex items-center justify-center border border-indigo-400/20"
+                    >
                       <BookOpen :size="18" />
                     </div>
                     <div>
@@ -364,7 +397,9 @@ const handleCreateScenario = async (payload) => {
                       <p class="text-xs text-slate-400">保存你真正想练的场景</p>
                     </div>
                   </div>
-                  <span class="text-xs font-bold uppercase tracking-[0.22em] text-indigo-200/70 group-hover:text-indigo-100">
+                  <span
+                    class="text-xs font-bold uppercase tracking-[0.22em] text-indigo-200/70 group-hover:text-indigo-100"
+                  >
                     New scenario
                   </span>
                 </button>
@@ -403,7 +438,9 @@ const handleCreateScenario = async (payload) => {
 
           <div class="flex items-center justify-between px-1">
             <div>
-              <p class="text-xs uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400 font-black">
+              <p
+                class="text-xs uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400 font-black"
+              >
                 当前池子
               </p>
               <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
@@ -539,19 +576,32 @@ const handleCreateScenario = async (payload) => {
                   </div>
 
                   <div
-                    v-if="selectedTab === 'scenarios' && currentSelection.possibleReactions"
+                    v-if="
+                      selectedTab === 'scenarios' &&
+                      currentSelection.possibleReactions
+                    "
                     class="grid grid-cols-1 md:grid-cols-2 gap-4"
                   >
-                    <div class="rounded-2xl border border-white/10 bg-slate-950/40 p-4">
-                      <p class="text-[11px] uppercase tracking-[0.22em] text-slate-400 font-black mb-2">
+                    <div
+                      class="rounded-2xl border border-white/10 bg-slate-950/40 p-4"
+                    >
+                      <p
+                        class="text-[11px] uppercase tracking-[0.22em] text-slate-400 font-black mb-2"
+                      >
                         目标设定
                       </p>
                       <p class="text-sm leading-6 text-slate-200">
-                        {{ currentSelection.objective || '稳住局势并拿回主动权。' }}
+                        {{
+                          currentSelection.objective || '稳住局势并拿回主动权。'
+                        }}
                       </p>
                     </div>
-                    <div class="rounded-2xl border border-white/10 bg-slate-950/40 p-4">
-                      <p class="text-[11px] uppercase tracking-[0.22em] text-slate-400 font-black mb-2">
+                    <div
+                      class="rounded-2xl border border-white/10 bg-slate-950/40 p-4"
+                    >
+                      <p
+                        class="text-[11px] uppercase tracking-[0.22em] text-slate-400 font-black mb-2"
+                      >
                         对方反应
                       </p>
                       <p class="text-sm leading-6 text-slate-200">
@@ -600,7 +650,9 @@ const handleCreateScenario = async (payload) => {
                     :disabled="!currentSelection"
                     @click="handleStart"
                   >
-                    <span>{{ selectedTab === 'history' ? '查看回放' : '开始演练' }}</span>
+                    <span>{{
+                      selectedTab === 'history' ? '查看回放' : '开始演练'
+                    }}</span>
                   </BaseButton>
                 </div>
               </div>
@@ -611,9 +663,12 @@ const handleCreateScenario = async (payload) => {
               class="relative z-10 h-full flex flex-col items-center justify-center text-center text-slate-400 gap-3"
             >
               <Target class="text-purple-400" :size="24" />
-              <p class="text-lg font-bold text-slate-200">这里还没有可预览内容</p>
+              <p class="text-lg font-bold text-slate-200">
+                这里还没有可预览内容
+              </p>
               <p class="max-w-md text-sm leading-6">
-                试着切换分类，或创建一个新的自定义角色 / 剧本，把真正棘手的局面收进演练场。
+                试着切换分类，或创建一个新的自定义角色 /
+                剧本，把真正棘手的局面收进演练场。
               </p>
             </div>
           </div>

@@ -3,17 +3,13 @@ import { ref, nextTick, onMounted, computed, watch } from 'vue';
 import {
   Shield,
   Send,
-  Loader2,
   RefreshCcw,
   Target,
   Zap,
-  ChevronRight,
   User,
   AlertTriangle,
   AlertCircle,
   X,
-  Maximize2,
-  Minimize2,
 } from 'lucide-vue-next';
 import { dojoApi, historyApi } from '@/services/api';
 import { useDojoStore } from '@/stores/dojo';
@@ -23,7 +19,9 @@ import BaseButton from '@/components/ui/BaseButton.vue';
 import { useUserStore } from '@/stores/user';
 const dojoStore = useDojoStore();
 const userStore = useUserStore();
-const dojoSessionId = ref(`dojo-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`);
+const dojoSessionId = ref(
+  `dojo-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+);
 
 const chatContainer = ref(null);
 const error = ref(null);
@@ -91,18 +89,20 @@ const handleSend = async () => {
         role: m.role,
         content: m.content,
       }));
-      historyApi.saveDojoHistory({
-        sessionId: dojoSessionId.value,
-        characterId: currentConfig.value.characterId || null,
-        customCharacterId: currentConfig.value.customCharacterId || null,
-        scenarioId: currentConfig.value.scenarioId || null,
-        messages: JSON.stringify(allMessages),
-        feedbackScore: data.feedback.score || null,
-        feedbackAnalysis: data.feedback.analysis || null,
-        feedbackSuggestion: data.feedback.suggestion || null,
-      }).catch(err => {
-        console.warn('[Dojo] 对话历史保存失败（不影响使用）:', err.message);
-      });
+      historyApi
+        .saveDojoHistory({
+          sessionId: dojoSessionId.value,
+          characterId: currentConfig.value.characterId || null,
+          customCharacterId: currentConfig.value.customCharacterId || null,
+          scenarioId: currentConfig.value.scenarioId || null,
+          messages: JSON.stringify(allMessages),
+          feedbackScore: data.feedback.score || null,
+          feedbackAnalysis: data.feedback.analysis || null,
+          feedbackSuggestion: data.feedback.suggestion || null,
+        })
+        .catch((err) => {
+          console.warn('[Dojo] 对话历史保存失败（不影响使用）:', err.message);
+        });
     }
   } catch (err) {
     error.value = err.message;

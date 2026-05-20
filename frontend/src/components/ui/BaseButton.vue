@@ -57,7 +57,6 @@ const variantClasses = {
     'bg-red-500 text-white hover:bg-red-600 shadow-lg hover:shadow-red-500/30 focus:ring-red-500 border border-transparent hover-scale',
 };
 
-
 const sizeClasses = {
   sm: 'px-3 py-1.5 text-xs',
   md: 'px-4 py-3 text-sm',

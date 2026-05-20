@@ -9,7 +9,9 @@ import BaseInput from '@/components/ui/BaseInput.vue';
 vi.mock('@/services/api', () => ({
   dojoApi: {
     getConfig: vi.fn().mockResolvedValue({
-      characters: { controller: { name: 'Test', opening: 'Hi', description: 'Test' } },
+      characters: {
+        controller: { name: 'Test', opening: 'Hi', description: 'Test' },
+      },
       scenarios: {},
       customRoles: [],
       customScenarios: [],

@@ -16,4 +16,3 @@ export const useAppStore = defineStore('app', () => {
 
   return { activeTab, setTab };
 });
-

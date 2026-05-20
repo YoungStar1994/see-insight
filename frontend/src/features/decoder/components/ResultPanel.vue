@@ -3,8 +3,6 @@ import { ref, computed } from 'vue';
 import {
   Sparkles,
   Flame,
-  AlertTriangle,
-  TrendingUp,
   HeartHandshake,
   Lightbulb,
   Shield,
@@ -42,16 +40,6 @@ const bigFiveData = computed(() => {
     value: value,
   }));
 });
-
-const getEmotionColorClass = (color) => {
-  const colors = {
-    red: 'bg-risk-high shadow-[0_0_12px_rgba(239,68,68,0.4)]',
-    orange: 'bg-risk-mid shadow-[0_0_12px_rgba(249,115,22,0.4)]',
-    safe: 'bg-safe shadow-[0_0_12px_rgba(34,197,94,0.4)]',
-    pink: 'bg-emotion shadow-[0_0_12px_rgba(236,72,153,0.4)]',
-  };
-  return colors[color] || colors.orange;
-};
 </script>
 
 <template>
@@ -103,10 +91,14 @@ const getEmotionColorClass = (color) => {
           :key="'gottman-' + idx"
           class="flex flex-col sm:flex-row sm:items-center gap-2 px-3 py-2 bg-red-500/10 border border-red-500/20 rounded-lg"
         >
-          <span class="flex items-center gap-1 text-xs font-black text-red-500 uppercase tracking-wider whitespace-nowrap">
+          <span
+            class="flex items-center gap-1 text-xs font-black text-red-500 uppercase tracking-wider whitespace-nowrap"
+          >
             <Flame :size="12" /> {{ flag.label }} ({{ flag.severity }})
           </span>
-          <span v-if="flag.detail" class="text-xs text-red-400/80">{{ flag.detail }}</span>
+          <span v-if="flag.detail" class="text-xs text-red-400/80">{{
+            flag.detail
+          }}</span>
         </div>
       </div>
 
@@ -263,11 +255,7 @@ const getEmotionColorClass = (color) => {
               <BrainCircuit :size="16" class="text-blue-500" /> BIG FIVE
               人格画像
             </h3>
-            <RadarSpectrum
-              :emotions="bigFiveData"
-              :size="260"
-              color="blue"
-            />
+            <RadarSpectrum :emotions="bigFiveData" :size="260" color="blue" />
           </div>
         </div>
       </BaseCard>
@@ -294,9 +282,7 @@ const getEmotionColorClass = (color) => {
             >
               事实层面 (Fact)
             </div>
-            <div
-              class="text-sm font-medium text-slate-700 dark:text-slate-200"
-            >
+            <div class="text-sm font-medium text-slate-700 dark:text-slate-200">
               {{ result.subtext.fact || '无事实信息' }}
             </div>
           </div>
@@ -310,9 +296,7 @@ const getEmotionColorClass = (color) => {
             >
               自我表达 (Self)
             </div>
-            <div
-              class="text-sm font-medium text-slate-700 dark:text-slate-200"
-            >
+            <div class="text-sm font-medium text-slate-700 dark:text-slate-200">
               {{ result.subtext.selfDisclosure || '无自我表达' }}
             </div>
           </div>
@@ -326,9 +310,7 @@ const getEmotionColorClass = (color) => {
             >
               关系层面 (Relation)
             </div>
-            <div
-              class="text-sm font-medium text-slate-700 dark:text-slate-200"
-            >
+            <div class="text-sm font-medium text-slate-700 dark:text-slate-200">
               {{ result.subtext.relationship || '无关系信息' }}
             </div>
           </div>
@@ -342,9 +324,7 @@ const getEmotionColorClass = (color) => {
             >
               诉求层面 (Appeal)
             </div>
-            <div
-              class="text-sm font-medium text-slate-700 dark:text-slate-200"
-            >
+            <div class="text-sm font-medium text-slate-700 dark:text-slate-200">
               {{ result.subtext.appeal || '无明确诉求' }}
             </div>
           </div>
@@ -365,7 +345,7 @@ const getEmotionColorClass = (color) => {
           coping: result.icebergAnalysis.copingStance,
           expectations: result.icebergAnalysis.expectations,
           yearnings: result.icebergAnalysis.yearnings,
-          self: result.icebergAnalysis.self
+          self: result.icebergAnalysis.self,
         }"
         class="md:col-span-2"
       />

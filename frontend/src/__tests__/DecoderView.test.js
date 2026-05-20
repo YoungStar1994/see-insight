@@ -133,7 +133,6 @@ describe('DecoderView.vue', () => {
     expect(store.clearHistory).toHaveBeenCalled();
   });
 
-
   it('loads from history', async () => {
     const wrapper = mount(DecoderView, {
       global: {

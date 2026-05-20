@@ -58,20 +58,29 @@ const handleSubmit = () => {
     v-if="isOpen"
     class="fixed inset-0 z-50 flex items-center justify-center p-4"
   >
-    <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-md" @click="emit('close')"></div>
+    <div
+      class="absolute inset-0 bg-slate-950/80 backdrop-blur-md"
+      @click="emit('close')"
+    ></div>
 
     <div
       class="relative w-full max-w-3xl overflow-hidden rounded-[30px] border border-white/10 bg-slate-950/95 shadow-[0_30px_120px_rgba(0,0,0,0.55)] animate-scale-in"
     >
-      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(79,70,229,0.22),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(14,165,233,0.18),transparent_40%)]"></div>
+      <div
+        class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(79,70,229,0.22),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(14,165,233,0.18),transparent_40%)]"
+      ></div>
 
       <div class="relative z-10 p-6 md:p-8">
         <div class="flex items-start justify-between gap-4 mb-8">
           <div>
-            <p class="text-[11px] uppercase tracking-[0.32em] text-indigo-300/70 font-black mb-2">
+            <p
+              class="text-[11px] uppercase tracking-[0.32em] text-indigo-300/70 font-black mb-2"
+            >
               Scenario forge
             </p>
-            <h2 class="text-2xl md:text-3xl font-black text-white">创建自定义剧本</h2>
+            <h2 class="text-2xl md:text-3xl font-black text-white">
+              创建自定义剧本
+            </h2>
             <p class="text-sm text-slate-300/70 mt-3 max-w-2xl leading-6">
               把现实里的谈判、试探、拉扯与越界，变成你能反复练习的情境脚本。
             </p>
@@ -138,23 +147,35 @@ const handleSubmit = () => {
           <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
             <div class="flex items-center gap-2 text-indigo-300 mb-2">
               <BookOpen :size="16" />
-              <span class="text-xs font-black uppercase tracking-[0.2em]">场景背景</span>
+              <span class="text-xs font-black uppercase tracking-[0.2em]"
+                >场景背景</span
+              >
             </div>
-            <p class="text-sm text-slate-300 leading-6">让系统理解局面结构，别只写一个抽象主题。</p>
+            <p class="text-sm text-slate-300 leading-6">
+              让系统理解局面结构，别只写一个抽象主题。
+            </p>
           </div>
           <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
             <div class="flex items-center gap-2 text-cyan-300 mb-2">
               <Target :size="16" />
-              <span class="text-xs font-black uppercase tracking-[0.2em]">目标约束</span>
+              <span class="text-xs font-black uppercase tracking-[0.2em]"
+                >目标约束</span
+              >
             </div>
-            <p class="text-sm text-slate-300 leading-6">明确你想守住什么、争取什么、绝不能失去什么。</p>
+            <p class="text-sm text-slate-300 leading-6">
+              明确你想守住什么、争取什么、绝不能失去什么。
+            </p>
           </div>
           <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
             <div class="flex items-center gap-2 text-amber-300 mb-2">
               <Sword :size="16" />
-              <span class="text-xs font-black uppercase tracking-[0.2em]">对抗线索</span>
+              <span class="text-xs font-black uppercase tracking-[0.2em]"
+                >对抗线索</span
+              >
             </div>
-            <p class="text-sm text-slate-300 leading-6">写出对方常用招数，系统会据此生成第一轮施压。</p>
+            <p class="text-sm text-slate-300 leading-6">
+              写出对方常用招数，系统会据此生成第一轮施压。
+            </p>
           </div>
         </div>
 

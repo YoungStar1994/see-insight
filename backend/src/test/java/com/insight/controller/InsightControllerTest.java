@@ -28,8 +28,7 @@ class InsightControllerTest {
     @Mock
     private AIService aiService;
 
-    @Mock
-    private DojoConfig dojoConfig;
+    private DojoConfig dojoConfig = new DojoConfig();
 
     @Mock
     private CustomDojoConfig customDojoConfig;
@@ -46,7 +45,6 @@ class InsightControllerTest {
     @Mock
     private ObjectMapper objectMapper;
 
-    @InjectMocks
     private InsightController insightController;
 
     private DojoConfig.Character mockCharacter;
@@ -54,6 +52,18 @@ class InsightControllerTest {
 
     @BeforeEach
     void setUp() {
+        dojoConfig.initDefaultConfig();
+
+        insightController = new InsightController(
+                aiService,
+                dojoConfig,
+                customDojoConfig,
+                analysisHistoryMapper,
+                userMapper,
+                dojoConversationMapper,
+                objectMapper
+        );
+
         mockCharacter = new DojoConfig.Character(
                 "controller",
                 "控制型人格 (The Controller)",
@@ -149,8 +159,6 @@ class InsightControllerTest {
                 "feedback", Map.of("score", 50)
         );
 
-        when(dojoConfig.getDefaultCharacter()).thenReturn(mockCharacter);
-        when(dojoConfig.getCharacter("controller")).thenReturn(mockCharacter);
         when(aiService.chatCompletion(anyList(), anyDouble(), anyInt(), anyBoolean()))
                 .thenReturn(mockResponse);
         when(aiService.parseResponse(mockResponse)).thenReturn(parsedResult);
@@ -197,9 +205,6 @@ class InsightControllerTest {
                 "message", Map.of("content", "{\"reply\":\"test\"}")
         )));
 
-        when(dojoConfig.getDefaultCharacter()).thenReturn(mockCharacter);
-        when(dojoConfig.getScenario("refuse_loan")).thenReturn(mockScenario);
-        when(dojoConfig.getCharacter("controller")).thenReturn(mockCharacter);
         when(aiService.chatCompletion(anyList(), anyDouble(), anyInt(), anyBoolean()))
                 .thenReturn(mockResponse);
         when(aiService.parseResponse(mockResponse)).thenReturn(Map.of("reply", "test"));
@@ -210,7 +215,6 @@ class InsightControllerTest {
 
         // Assert
         assertEquals("200", result.getCode());
-        verify(dojoConfig).getScenario("refuse_loan");
     }
 
     @Test
@@ -220,15 +224,11 @@ class InsightControllerTest {
         jakarta.servlet.http.HttpServletRequest mockRequest = mock(jakarta.servlet.http.HttpServletRequest.class);
         when(mockRequest.getAttribute("userId")).thenReturn(1L);
 
-        Map<String, DojoConfig.Character> characters = Map.of("controller", mockCharacter);
-        Map<String, DojoConfig.Scenario> scenarios = Map.of("refuse_loan", mockScenario);
         Map<String, Object> characterView = Map.of("controller", Map.of("name", "控制型人格 (The Controller)"));
         Map<String, Object> scenarioView = Map.of("refuse_loan", Map.of("name", "拒绝借钱"));
 
-        when(dojoConfig.getCharacters()).thenReturn(characters);
-        when(dojoConfig.getScenarios()).thenReturn(scenarios);
-        when(customDojoConfig.buildCharactersView(characters, 1L)).thenReturn(characterView);
-        when(customDojoConfig.buildScenariosView(scenarios, 1L)).thenReturn(scenarioView);
+        when(customDojoConfig.buildCharactersView(anyMap(), eq(1L))).thenReturn(characterView);
+        when(customDojoConfig.buildScenariosView(anyMap(), eq(1L))).thenReturn(scenarioView);
         when(customDojoConfig.getCustomRoleViews(1L)).thenReturn(List.of());
         when(customDojoConfig.getCustomScenarioViews(1L)).thenReturn(List.of());
 

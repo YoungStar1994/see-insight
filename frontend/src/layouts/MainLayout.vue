@@ -1,6 +1,5 @@
 <script setup>
 import {
-  Eye,
   Shield,
   LayoutDashboard,
   BrainCircuit,

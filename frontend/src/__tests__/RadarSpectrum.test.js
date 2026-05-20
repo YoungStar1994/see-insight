@@ -46,4 +46,26 @@ describe('RadarSpectrum.vue', () => {
     });
     expect(wrapper.find('svg').exists()).toBe(false);
   });
+
+  it('supports different theme colors', () => {
+    const wrapperBlue = mount(RadarSpectrum, {
+      props: { emotions: mockEmotions, color: 'blue' },
+    });
+    expect(wrapperBlue.vm.currentTheme.stroke).toBe('rgba(59, 130, 246, 0.8)');
+
+    const wrapperInvalid = mount(RadarSpectrum, {
+      props: { emotions: mockEmotions, color: 'unknown' },
+    });
+    expect(wrapperInvalid.vm.currentTheme.stroke).toBe('rgba(147, 51, 234, 0.8)');
+  });
+
+  it('handles missing emotions parameter gracefully', () => {
+    const wrapper = mount(RadarSpectrum, {
+      props: { emotions: undefined },
+    });
+    expect(wrapper.find('svg').exists()).toBe(false);
+    expect(wrapper.vm.points).toBe('');
+    expect(wrapper.vm.axisPoints).toEqual([]);
+    expect(wrapper.vm.webs).toEqual([]);
+  });
 });

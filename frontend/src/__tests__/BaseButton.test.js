@@ -48,4 +48,28 @@ describe('BaseButton.vue', () => {
     await wrapper.trigger('click');
     expect(wrapper.emitted()).not.toHaveProperty('click');
   });
+
+  it('renders router-link when "to" is provided', () => {
+    const wrapper = mount(BaseButton, {
+      props: { to: '/home' },
+      global: {
+        stubs: ['router-link']
+      }
+    });
+    expect(wrapper.vm.componentType).toBe('router-link');
+  });
+
+  it('renders correct loader and icon sizes when size is sm', () => {
+    const dummyIcon = { template: '<svg />' };
+    const wrapperWithLoader = mount(BaseButton, {
+      props: { loading: true, size: 'sm' },
+    });
+    expect(wrapperWithLoader.find('.animate-spin').exists()).toBe(true);
+
+    const wrapperWithIcon = mount(BaseButton, {
+      props: { icon: dummyIcon, size: 'sm' },
+    });
+    expect(wrapperWithIcon.findComponent(dummyIcon).exists()).toBe(true);
+  });
 });
+

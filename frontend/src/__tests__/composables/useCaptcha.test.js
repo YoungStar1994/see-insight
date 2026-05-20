@@ -42,4 +42,21 @@ describe('useCaptcha.js', () => {
     expect(consoleSpy).toHaveBeenCalled();
     consoleSpy.mockRestore();
   });
+
+  it('warns and returns when phone or deviceId is missing', async () => {
+    const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { refreshCaptcha, loading } = useCaptcha();
+
+    await refreshCaptcha('', 'test-device-1');
+    expect(consoleSpy).toHaveBeenCalledWith('refreshCaptcha requires phone and deviceId');
+    expect(loading.value).toBe(false);
+
+    consoleSpy.mockClear();
+    await refreshCaptcha('13812345678', '');
+    expect(consoleSpy).toHaveBeenCalledWith('refreshCaptcha requires phone and deviceId');
+    expect(loading.value).toBe(false);
+
+    consoleSpy.mockRestore();
+  });
 });
+

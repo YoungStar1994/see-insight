@@ -2,14 +2,14 @@
 import { Trash2, History } from 'lucide-vue-next';
 import BaseCard from '@/components/ui/BaseCard.vue';
 
-const props = defineProps({
+defineProps({
   history: {
     type: Array,
     default: () => [],
   },
 });
 
-const emit = defineEmits(['clear', 'select']);
+defineEmits(['clear', 'select']);
 
 const formatTime = (timestamp) => {
   return new Date(timestamp).toLocaleString('zh-CN');

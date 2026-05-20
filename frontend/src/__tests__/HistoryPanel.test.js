@@ -53,9 +53,12 @@ describe('HistoryPanel.vue', () => {
     const wrapper = mount(HistoryPanel, {
       props: { history: mockHistory },
     });
-    // This depends on the locale, but we can check if it renders something date-like or just check existence
-    // Since formatTime uses toLocaleString(), exact match might be flaky across environments if locale differs.
-    // However, we just check if it renders.
     expect(wrapper.text()).not.toContain('NaN');
+  });
+
+  it('handles missing history gracefully', () => {
+    const wrapper = mount(HistoryPanel);
+    expect(wrapper.text()).toContain('暂无分析记录');
+    expect(wrapper.find('button').exists()).toBe(false);
   });
 });

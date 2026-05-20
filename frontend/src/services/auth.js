@@ -22,7 +22,9 @@ const authRealService = {
     // 后端接口: /api/users/captcha/generate
     // 参数: deviceId, phone
     // 返回: { data: { key, image (base64), success, message }, code, message }
-    const response = await api.post(`/api/users/captcha/generate?phone=${phone}&deviceId=${deviceId}`);
+    const response = await api.post(
+      `/api/users/captcha/generate?phone=${phone}&deviceId=${deviceId}`
+    );
     return { data: response.data.data };
   },
 
@@ -87,7 +89,10 @@ const authRealService = {
   },
 
   async guestLogin() {
-    return unwrapResult(await api.post('/api/users/guest/login'), '游客登录失败');
+    return unwrapResult(
+      await api.post('/api/users/guest/login'),
+      '游客登录失败'
+    );
   },
 
   async loginByCode(phone, code) {

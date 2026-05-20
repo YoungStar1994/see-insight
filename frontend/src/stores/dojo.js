@@ -11,7 +11,8 @@ export const useDojoStore = defineStore('dojo', () => {
     customCharacterId: null,
     scenarioId: null,
     name: '控制型人格 (The Controller)',
-    description: '极度自信、喜欢指手画脚、贬低用户的判断力、对用户的时间和社交有强烈的掌控欲。',
+    description:
+      '极度自信、喜欢指手画脚、贬低用户的判断力、对用户的时间和社交有强烈的掌控欲。',
     opening:
       '你怎么又不接我电话？我不是说了吗，我有急事找你，你现在做事怎么一点交代都没有？',
   });

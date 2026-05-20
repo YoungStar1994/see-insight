@@ -15,4 +15,18 @@ describe('BaseCard.vue', () => {
     const wrapper = mount(BaseCard);
     expect(wrapper.classes()).toContain('glass-card');
   });
+
+  it('applies padding and hover effect conditionally', () => {
+    const wrapperWithProps = mount(BaseCard, {
+      props: { noPadding: true, hoverEffect: true },
+    });
+    expect(wrapperWithProps.classes()).not.toContain('p-6');
+    expect(wrapperWithProps.classes()).toContain('interactive');
+
+    const wrapperWithoutProps = mount(BaseCard, {
+      props: { noPadding: false, hoverEffect: false },
+    });
+    expect(wrapperWithoutProps.classes()).toContain('p-6');
+    expect(wrapperWithoutProps.classes()).not.toContain('interactive');
+  });
 });

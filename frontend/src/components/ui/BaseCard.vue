@@ -1,7 +1,7 @@
 <script setup>
 import { cn } from '@/utils/cn';
 
-const props = defineProps({
+defineProps({
   noPadding: {
     type: Boolean,
     default: false,

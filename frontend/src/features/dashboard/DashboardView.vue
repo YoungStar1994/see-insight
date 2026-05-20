@@ -54,13 +54,14 @@ async function loadDashboardData() {
   loading.value = true;
 
   try {
-    const [statsRes, trendsRes, keywordsRes, patternsRes, radarRes] = await Promise.all([
-      dashboardApi.getStats(),
-      dashboardApi.getTrends(30),
-      dashboardApi.getKeywords(),
-      dashboardApi.getPatterns(),
-      dashboardApi.getRadar(),
-    ]);
+    const [statsRes, trendsRes, keywordsRes, patternsRes, radarRes] =
+      await Promise.all([
+        dashboardApi.getStats(),
+        dashboardApi.getTrends(30),
+        dashboardApi.getKeywords(),
+        dashboardApi.getPatterns(),
+        dashboardApi.getRadar(),
+      ]);
 
     statsData.value = statsRes;
     trendsData.value = trendsRes.trends || [];
@@ -114,7 +115,7 @@ const trendPath = computed(() => {
     return 'M0 250 Q 100 230 200 180 T 400 120 T 600 80 T 800 50';
   }
   const data = trendsData.value;
-  const maxCount = Math.max(...data.map(d => Number(d.count)), 1);
+  const maxCount = Math.max(...data.map((d) => Number(d.count)), 1);
   const points = data.map((d, i) => {
     const x = (i / Math.max(data.length - 1, 1)) * 800;
     const y = 280 - (Number(d.count) / maxCount) * 250;
@@ -125,8 +126,10 @@ const trendPath = computed(() => {
 });
 
 const insights = computed(() => {
-  const source = patternsData.value.length ? patternsData.value : fallbackPatterns;
-  return source.map(item => ({
+  const source = patternsData.value.length
+    ? patternsData.value
+    : fallbackPatterns;
+  return source.map((item) => ({
     label: item.name,
     percentage: item.percentage,
     color: patternColors[item.name] || 'bg-purple-500',
@@ -138,7 +141,9 @@ const radarMetrics = computed(() => {
 });
 
 const dashboardSummary = computed(() => {
-  const topPattern = [...insights.value].sort((a, b) => b.percentage - a.percentage)[0]?.label || '模式洞察';
+  const topPattern =
+    [...insights.value].sort((a, b) => b.percentage - a.percentage)[0]?.label ||
+    '模式洞察';
   const topKeyword = keywordsData.value[0]?.word || '识别力';
   return `你最近最常捕捉到「${topPattern}」信号，且「${topKeyword}」正在成为你的优势维度。`;
 });
@@ -334,11 +339,15 @@ const dashboardSummary = computed(() => {
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
       <div class="lg:col-span-7 flex flex-col">
         <div class="glass-card p-8 flex-1 relative overflow-hidden">
-          <div class="absolute inset-x-0 top-0 h-24 bg-[radial-gradient(circle_at_top,_rgba(168,85,247,0.18),transparent_70%)]"></div>
+          <div
+            class="absolute inset-x-0 top-0 h-24 bg-[radial-gradient(circle_at_top,_rgba(168,85,247,0.18),transparent_70%)]"
+          ></div>
           <div class="relative z-10 h-full">
             <div class="mb-6 flex items-center gap-3">
               <Cloud class="text-purple-400" />
-              <h3 class="text-xl font-black text-[var(--text-primary)]">语义关键词云</h3>
+              <h3 class="text-xl font-black text-[var(--text-primary)]">
+                语义关键词云
+              </h3>
             </div>
             <KeywordCloud :keywords="keywordsData" />
           </div>
@@ -349,10 +358,14 @@ const dashboardSummary = computed(() => {
         <div class="glass-card p-8 flex-1 flex flex-col gap-8 overflow-hidden">
           <div class="flex items-center gap-3">
             <Orbit class="text-cyan-400" />
-            <h3 class="text-xl font-black text-[var(--text-primary)]">社交能力雷达</h3>
+            <h3 class="text-xl font-black text-[var(--text-primary)]">
+              社交能力雷达
+            </h3>
           </div>
 
-          <div class="rounded-[2rem] border border-white/10 bg-white/5 p-4 sm:p-6 backdrop-blur-xl">
+          <div
+            class="rounded-[2rem] border border-white/10 bg-white/5 p-4 sm:p-6 backdrop-blur-xl"
+          >
             <RadarSpectrum :emotions="radarMetrics" :size="320" color="blue" />
           </div>
         </div>

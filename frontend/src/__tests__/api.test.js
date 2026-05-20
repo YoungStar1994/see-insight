@@ -19,7 +19,11 @@ describe('API Services', () => {
   describe('analyzeApi', () => {
     it('calls /insight/analyze and returns data', async () => {
       api.post.mockResolvedValue({
-        data: { code: '200', data: { result: { atmosphere: 'sunny' } }, message: 'success' },
+        data: {
+          code: '200',
+          data: { result: { atmosphere: 'sunny' } },
+          message: 'success',
+        },
       });
       const res = await analyzeApi.analyze('hello', '情侣关系');
       expect(api.post).toHaveBeenCalledWith('/insight/analyze', {
@@ -51,7 +55,11 @@ describe('API Services', () => {
   describe('dojoApi', () => {
     it('calls /insight/dojo/config', async () => {
       api.get.mockResolvedValue({
-        data: { code: '200', data: { characters: {}, scenarios: {} }, message: 'success' },
+        data: {
+          code: '200',
+          data: { characters: {}, scenarios: {} },
+          message: 'success',
+        },
       });
       const res = await dojoApi.getConfig();
       expect(api.get).toHaveBeenCalledWith('/insight/dojo/config');
@@ -67,10 +75,16 @@ describe('API Services', () => {
 
     it('calls /insight/dojo/chat with messages and config', async () => {
       api.post.mockResolvedValue({
-        data: { code: '200', data: { reply: '哼', feedback: { score: 50 } }, message: 'success' },
+        data: {
+          code: '200',
+          data: { reply: '哼', feedback: { score: 50 } },
+          message: 'success',
+        },
       });
       const messages = [{ role: 'user', content: 'hello' }];
-      const res = await dojoApi.sendMessage(messages, { characterId: 'controller' });
+      const res = await dojoApi.sendMessage(messages, {
+        characterId: 'controller',
+      });
       expect(api.post).toHaveBeenCalledWith('/insight/dojo/chat', {
         messages,
         characterId: 'controller',
@@ -90,7 +104,11 @@ describe('API Services', () => {
   describe('healthApi', () => {
     it('calls /insight/health', async () => {
       api.get.mockResolvedValue({
-        data: { code: '200', data: { status: 'ok', service: 'insight-java' }, message: 'success' },
+        data: {
+          code: '200',
+          data: { status: 'ok', service: 'insight-java' },
+          message: 'success',
+        },
       });
       const res = await healthApi.check();
       expect(api.get).toHaveBeenCalledWith('/insight/health');
@@ -105,4 +123,3 @@ describe('API Services', () => {
     });
   });
 });
-

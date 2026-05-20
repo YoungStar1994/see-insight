@@ -57,4 +57,20 @@ describe('BaseInput.vue', () => {
     });
     expect(wrapper.find('input').attributes('type')).toBe('password');
   });
+
+  it('does not render label, icon or error when not provided', () => {
+    const wrapper = mount(BaseInput);
+    expect(wrapper.find('label').exists()).toBe(false);
+    expect(wrapper.find('.absolute.left-0').exists()).toBe(false);
+    expect(wrapper.find('.text-red-500').exists()).toBe(false);
+    expect(wrapper.find('input').attributes('id')).toBeDefined();
+  });
+
+  it('applies disabled state classes', () => {
+    const wrapper = mount(BaseInput, {
+      props: { disabled: true },
+    });
+    expect(wrapper.find('input').attributes('disabled')).toBeDefined();
+    expect(wrapper.find('input').classes()).toContain('opacity-50');
+  });
 });

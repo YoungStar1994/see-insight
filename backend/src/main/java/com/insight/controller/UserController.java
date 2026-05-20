@@ -53,7 +53,7 @@ public class UserController {
             return ResultBean.success(result);
         } catch (Exception e) {
             log.error("Error processing wechat login: {}", e.getMessage());
-            return new ResultBean("500", "Internal server error", "{}");
+            return ResultBean.error("Internal server error");
         }
     }
 
@@ -87,7 +87,7 @@ public class UserController {
             return ResultBean.success(result, "验证码生成成功");
         } catch (Exception e) {
             log.error("Error generating captcha: {}", e.getMessage());
-            return new ResultBean("500", "Internal server error", "{}");
+            return ResultBean.error("Internal server error");
         }
     }
 
@@ -141,7 +141,7 @@ public class UserController {
             return new ResultBean("500", "短信验证码发送失败", result);
         } catch (Exception e) {
             log.error("Error sending SMS code: {}", e.getMessage());
-            return new ResultBean("500", "Internal server error", "{}");
+            return ResultBean.error("Internal server error");
         }
     }
 
@@ -184,7 +184,7 @@ public class UserController {
             return ResultBean.success(result);
         } catch (Exception e) {
             log.error("Error processing register: {}", e.getMessage());
-            return new ResultBean("500", "Internal server error", "{}");
+            return ResultBean.error("Internal server error");
         }
     }
 
@@ -210,7 +210,7 @@ public class UserController {
             return ResultBean.success(result);
         } catch (Exception e) {
             log.error("Error processing phone login: {}", e.getMessage());
-            return new ResultBean("500", "Internal server error", "{}");
+            return ResultBean.error("Internal server error");
         }
     }
 
@@ -228,7 +228,7 @@ public class UserController {
             return ResultBean.success(result, "刷新成功");
         } catch (Exception e) {
             log.error("Error processing refresh token: {}", e.getMessage());
-            return new ResultBean("500", "Internal server error", "{}");
+            return ResultBean.error("Internal server error");
         }
     }
 
@@ -244,7 +244,7 @@ public class UserController {
             return ResultBean.success(currentUser);
         } catch (Exception e) {
             log.error("Error fetching current user: {}", e.getMessage());
-            return new ResultBean("500", "Internal server error", "{}");
+            return ResultBean.error("Internal server error");
         }
     }
 
@@ -257,7 +257,7 @@ public class UserController {
             return ResultBean.success(null, "退出成功");
         } catch (Exception e) {
             log.error("Error processing logout: {}", e.getMessage());
-            return new ResultBean("500", "Internal server error", "{}");
+            return ResultBean.error("Internal server error");
         }
     }
 
@@ -286,7 +286,7 @@ public class UserController {
             return ResultBean.success(result);
         } catch (Exception e) {
             log.error("Error processing reset password: {}", e.getMessage());
-            return new ResultBean("500", "Internal server error", "{}");
+            return ResultBean.error("Internal server error");
         }
     }
 
@@ -298,31 +298,24 @@ public class UserController {
     @Operation(summary = "游客登录", description = "无需注册，直接以游客身份登录")
     public ResultBean guestLogin() {
         log.info("Guest login request");
-        try {
-            // 生成临时游客用户信息（不持久化到数据库）
-            String guestUuid = "guest-" + UUID.randomUUID().toString().replace("-", "");
-            String guestName = "游客" + System.currentTimeMillis() % 10000;
+        String guestUuid = "guest-" + UUID.randomUUID().toString().replace("-", "");
+        String guestName = "游客" + System.currentTimeMillis() % 10000;
 
-            // 生成临时 token
-            String guestToken = guestUuid;
+        String guestToken = guestUuid;
 
-            Map<String, Object> result = new HashMap<>();
-            result.put("user", Map.of(
-                    "id", 0,
-                    "uuid", guestUuid,
-                    "name", guestName,
-                    "nickname", guestName,
-                    "phone", "",
-                    "isGuest", true
-            ));
-            result.put("token", guestToken);
+        Map<String, Object> result = new HashMap<>();
+        result.put("user", Map.of(
+                "id", 0,
+                "uuid", guestUuid,
+                "name", guestName,
+                "nickname", guestName,
+                "phone", "",
+                "isGuest", true
+        ));
+        result.put("token", guestToken);
 
-            log.info("Guest login successful: {}", guestUuid);
-            return ResultBean.success(result);
-        } catch (Exception e) {
-            log.error("Error processing guest login: {}", e.getMessage());
-            return new ResultBean("500", "Internal server error", "{}");
-        }
+        log.info("Guest login successful: {}", guestUuid);
+        return ResultBean.success(result);
     }
 
     /**
@@ -346,7 +339,7 @@ public class UserController {
             return ResultBean.success(result);
         } catch (Exception e) {
             log.error("Error processing login by code: {}", e.getMessage());
-            return new ResultBean("500", "Internal server error", "{}");
+            return ResultBean.error("Internal server error");
         }
     }
 

@@ -1,14 +1,11 @@
 <script setup>
 import { X } from 'lucide-vue-next';
-import { useAppStore } from '@/stores/app';
 
-const props = defineProps({
+defineProps({
   isOpen: Boolean,
 });
 
 const emit = defineEmits(['close']);
-
-const appStore = useAppStore();
 </script>
 
 <template>
@@ -37,14 +34,11 @@ const appStore = useAppStore();
       </div>
 
       <div class="space-y-6">
-        <div class="text-slate-500 text-sm italic">
-          暂无更多设置项
-        </div>
+        <div class="text-slate-500 text-sm italic">暂无更多设置项</div>
       </div>
     </div>
   </div>
 </template>
-
 
 <style scoped>
 .animate-scale-in {

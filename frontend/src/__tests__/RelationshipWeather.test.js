@@ -45,4 +45,26 @@ describe('RelationshipWeather.vue', () => {
     });
     expect(wrapper.text()).toContain(summary);
   });
+
+  it('respects explicitly provided atmosphere prop', () => {
+    const wrapperSunny = mount(RelationshipWeather, {
+      props: { atmosphere: 'sunny', summary: 'test' },
+    });
+    expect(wrapperSunny.text()).toContain('晴朗');
+
+    const wrapperStorm = mount(RelationshipWeather, {
+      props: { atmosphere: 'storm', summary: 'test' },
+    });
+    expect(wrapperStorm.text()).toContain('雷雨');
+
+    const wrapperFog = mount(RelationshipWeather, {
+      props: { atmosphere: 'fog', summary: 'test' },
+    });
+    expect(wrapperFog.text()).toContain('迷雾');
+
+    const wrapperCloudy = mount(RelationshipWeather, {
+      props: { atmosphere: 'cloudy', summary: 'test' },
+    });
+    expect(wrapperCloudy.text()).toContain('多云');
+  });
 });

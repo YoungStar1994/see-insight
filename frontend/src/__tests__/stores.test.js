@@ -61,10 +61,54 @@ describe('Store Isolation Tests', () => {
     expect(localStorageMock.removeItem).toHaveBeenCalledWith('user');
 
     // Test normal lifecycle
-    store.setUser({ id: 1, nickname: 'N' }, 'T');
+    store.setUser({ id: 1, nickname: 'N', name: 'ActualName' }, 'T', 'R');
     expect(store.token).toBe('T');
+    expect(store.refreshToken).toBe('R');
+    expect(store.user.nickname).toBe('N');
+    expect(store.user.name).toBe('ActualName');
+
+    // Test setUser fallback to default name and nickname when missing
+    store.setUser({ id: 2 }, null, null);
+    expect(store.token).toBeNull();
+    expect(store.refreshToken).toBeNull();
+    expect(store.user.nickname).toBe('用户');
+    expect(store.user.name).toBe('用户');
+    expect(localStorageMock.removeItem).toHaveBeenCalledWith('token');
+    expect(localStorageMock.removeItem).toHaveBeenCalledWith('refreshToken');
+
+    // Test normalizeUser with null
+    store.setUser(null, null, null);
+    expect(store.user).toBeNull();
+    expect(localStorageMock.removeItem).toHaveBeenCalledWith('user');
+
+    // Test updateAccessToken
+    store.updateAccessToken('new_access_token');
+    expect(store.token).toBe('new_access_token');
+    expect(store.isAuthenticated).toBe(true);
+
+    store.updateAccessToken(null);
+    expect(store.token).toBeNull();
+    expect(store.isAuthenticated).toBe(false);
+
+    // Test logout
     store.logout();
     expect(store.user).toBeNull();
+  });
+
+  it('covers user store when localStorage is unsupported', () => {
+    const originalSetItem = window.localStorage.setItem;
+    const originalRemoveItem = window.localStorage.removeItem;
+    
+    window.localStorage.setItem = undefined;
+    window.localStorage.removeItem = undefined;
+
+    const store = useUserStore();
+    store.setUser({ id: 1 }, 'token_without_localstorage');
+    store.updateAccessToken('new_token');
+    store.logout();
+
+    window.localStorage.setItem = originalSetItem;
+    window.localStorage.removeItem = originalRemoveItem;
   });
 
   it('covers app store themes and watchers', async () => {
@@ -82,6 +126,22 @@ describe('Store Isolation Tests', () => {
     const decoder = useDecoderStore();
     decoder.addToHistory({ originalContent: 'msg' });
     expect(decoder.history.length).toBe(1);
+
+    // Test setHistory
+    decoder.setHistory([{ id: 1, content: 'custom' }]);
+    expect(decoder.history.length).toBe(1);
+    expect(decoder.history[0].content).toBe('custom');
+
+    // Test clearResult, setError, setAnalyzing
+    decoder.clearResult();
+    expect(decoder.currentResult).toBeNull();
+
+    decoder.setAnalyzing(true);
+    expect(decoder.isAnalyzing).toBe(true);
+
+    decoder.setError('some error');
+    expect(decoder.error).toBe('some error');
+
     decoder.clearHistory();
     expect(decoder.history.length).toBe(0);
 
@@ -92,4 +152,3 @@ describe('Store Isolation Tests', () => {
     expect(dojo.messages.length).toBe(0);
   });
 });
-

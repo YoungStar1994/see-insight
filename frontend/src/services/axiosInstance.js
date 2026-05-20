@@ -55,9 +55,10 @@ const redirectToLogin = async () => {
     return;
   }
 
-  const redirect = currentRoute?.fullPath && currentRoute.fullPath !== '/login'
-    ? { redirect: currentRoute.fullPath }
-    : undefined;
+  const redirect =
+    currentRoute?.fullPath && currentRoute.fullPath !== '/login'
+      ? { redirect: currentRoute.fullPath }
+      : undefined;
 
   await router.push({ name: 'login', query: redirect });
 };
@@ -125,7 +126,8 @@ axiosInstance.interceptors.response.use(
     const originalRequest = error.config || {};
     const responseStatus = error.response?.status;
     const refreshToken = localStorage.getItem('refreshToken');
-    const isRefreshRequest = originalRequest.url?.includes('/api/users/refresh');
+    const isRefreshRequest =
+      originalRequest.url?.includes('/api/users/refresh');
 
     if (responseStatus === 401) {
       if (isRefreshRequest || originalRequest._retry || !refreshToken) {

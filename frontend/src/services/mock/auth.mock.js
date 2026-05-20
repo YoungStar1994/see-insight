@@ -18,7 +18,9 @@ export const authMockService = {
     if (captchaCode !== '1234') {
       throw new Error('图形验证码错误');
     }
-    console.log(`Sending code to ${phone} with captcha ${captchaCode}, key ${captchaKey} (MOCK)`);
+    console.log(
+      `Sending code to ${phone} with captcha ${captchaCode}, key ${captchaKey} (MOCK)`
+    );
     return new Promise((resolve) => setTimeout(resolve, 1000));
   },
 
