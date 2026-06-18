@@ -148,4 +148,42 @@ describe('InputPanel.vue', () => {
     await analyzeButton.trigger('click');
     expect(wrapper.emitted()).toHaveProperty('analyze');
   });
+
+  it('emits imageRemoved when an image preview is removed', async () => {
+    class MockFileReader {
+      readAsDataURL() {
+        this.onload({ target: { result: 'data:image/png;base64,a' } });
+      }
+    }
+    vi.stubGlobal('FileReader', MockFileReader);
+
+    const wrapper = mount(InputPanel, {
+      props: {
+        inputContent: '',
+        isAnalyzing: false,
+        activeInputMode: 'image',
+      },
+      global: {
+        plugins: [
+          createTestingPinia({
+            createSpy: vi.fn,
+          }),
+        ],
+      },
+    });
+
+    const file = new File(['image'], 'chat.png', { type: 'image/png' });
+    Object.defineProperty(wrapper.find('input[accept="image/*"]').element, 'files', {
+      value: [file],
+      configurable: true,
+    });
+    await wrapper.find('input[accept="image/*"]').trigger('change');
+    await wrapper.vm.$nextTick();
+
+    await wrapper.find('[data-testid="remove-image-0"]').trigger('click');
+    expect(wrapper.emitted()).toHaveProperty('imageRemoved');
+    expect(wrapper.emitted().imageRemoved[0]).toEqual([0]);
+
+    vi.unstubAllGlobals();
+  });
 });

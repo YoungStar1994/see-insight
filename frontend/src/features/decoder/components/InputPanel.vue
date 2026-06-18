@@ -40,7 +40,9 @@ const emit = defineEmits([
   'analyze',
   'startImage',
   'imageSelected',
+  'imageRemoved',
   'audioSelected',
+  'audioRemoved',
   'recordingStateChange',
 ]);
 
@@ -99,6 +101,7 @@ const handleAudioChange = (event) => {
 
 const removeFile = (index) => {
   selectedFiles.value.splice(index, 1);
+  emit('imageRemoved', index);
 };
 
 const removeAudio = () => {
@@ -106,6 +109,7 @@ const removeAudio = () => {
   if (audioInputRef.value) {
     audioInputRef.value.value = '';
   }
+  emit('audioRemoved');
 };
 
 // 开始麦克风录音
@@ -237,7 +241,13 @@ onUnmounted(() => {
         class="text-xs text-slate-500 w-full sm:w-auto text-center sm:text-left"
       >
         <Sparkles :size="12" class="inline mr-1" />
-        支持多轮对话、图片与语音分析
+        <span v-if="canSubmit">
+          将分析：
+          <span v-if="inputContent?.trim()">文字</span>
+          <span v-if="selectedFiles.length"> + 图片 {{ selectedFiles.length }} 张</span>
+          <span v-if="selectedAudio"> + 语音</span>
+        </span>
+        <span v-else>支持多轮对话、图片与语音分析</span>
       </div>
       <div class="flex gap-2 sm:gap-3 w-full sm:w-auto">
         <!-- 隐形文件输入 -->
@@ -369,6 +379,7 @@ onUnmounted(() => {
           <img :src="item.url" class="w-full h-full object-cover" />
         </div>
         <button
+          :data-testid="`remove-image-${index}`"
           @click="removeFile(index)"
           class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shadow-md"
         >
@@ -399,6 +410,7 @@ onUnmounted(() => {
         </p>
       </div>
       <button
+        data-testid="remove-audio"
         @click="removeAudio"
         class="bg-red-500/20 hover:bg-red-500 text-red-400 hover:text-white rounded-full p-1.5 transition-all"
       >

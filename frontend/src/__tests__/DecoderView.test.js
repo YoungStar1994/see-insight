@@ -161,4 +161,41 @@ describe('DecoderView.vue', () => {
     );
     expect(store.addToHistory).toHaveBeenCalled();
   });
+
+  it('keeps input after analysis failure so user can retry', async () => {
+    const wrapper = mount(DecoderView, {
+      global: {
+        plugins: [
+          createTestingPinia({
+            createSpy: vi.fn,
+            stubActions: false,
+          }),
+        ],
+      },
+    });
+    const store = useDecoderStore();
+
+    analyzeApi.analyze.mockRejectedValueOnce(new Error('Temporary failure'));
+    await wrapper
+      .findComponent(InputPanel)
+      .vm.$emit('update:inputContent', 'retry text');
+    await wrapper.findComponent(InputPanel).vm.$emit('analyze');
+    await new Promise(process.nextTick);
+
+    expect(store.setError).toHaveBeenCalledWith('Temporary failure');
+    expect(wrapper.findComponent(InputPanel).props('inputContent')).toBe(
+      'retry text'
+    );
+
+    analyzeApi.analyze.mockResolvedValueOnce({
+      result: { analysisSummary: 'ok' },
+    });
+    await wrapper.findComponent(InputPanel).vm.$emit('analyze');
+    await new Promise(process.nextTick);
+
+    expect(analyzeApi.analyze).toHaveBeenLastCalledWith(
+      'retry text',
+      '一般人际关系'
+    );
+  });
 });

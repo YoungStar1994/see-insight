@@ -21,18 +21,28 @@ const relationshipOptions = RELATIONSHIP_OPTIONS;
 const isRestoringHistory = ref(false);
 const pendingImages = ref([]); // 暂存待分析的图片文件
 const pendingAudio = ref(null); // 暂存待分析的语音文件
+const extractedContentNotice = ref(null);
 
 const handleImageSelected = (files) => {
   pendingImages.value = [...pendingImages.value, ...files];
+};
+
+const handleImageRemoved = (index) => {
+  pendingImages.value.splice(index, 1);
 };
 
 const handleAudioSelected = (file) => {
   pendingAudio.value = file;
 };
 
+const handleAudioRemoved = () => {
+  pendingAudio.value = null;
+};
+
 watch(inputContent, () => {
   if (!isRestoringHistory.value) {
     decoderStore.clearResult();
+    extractedContentNotice.value = null;
   }
 });
 
@@ -89,6 +99,7 @@ const handleAnalyze = async (manualContent = null) => {
     // 如果有提取的内容（图片/语音识别），填充到输入框
     if (result.extractedContent && (hasImages || hasAudio)) {
       inputContent.value = result.extractedContent;
+      extractedContentNotice.value = '识别文本已回填，请校对后可再次分析。';
     }
 
     decoderStore.addToHistory({
@@ -278,9 +289,18 @@ onMounted(async () => {
           :isAnalyzing="decoderStore.isAnalyzing"
           @analyze="handleAnalyze"
           @imageSelected="handleImageSelected"
+          @imageRemoved="handleImageRemoved"
           @audioSelected="handleAudioSelected"
+          @audioRemoved="handleAudioRemoved"
           @recordingStateChange="handleRecordingStateChange"
         />
+
+        <div
+          v-if="extractedContentNotice"
+          class="rounded-xl border border-blue-500/20 bg-blue-500/10 px-4 py-3 text-sm text-blue-300"
+        >
+          {{ extractedContentNotice }}
+        </div>
 
         <div
           v-if="decoderStore.error"
