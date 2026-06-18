@@ -52,6 +52,31 @@ class PromptsTest {
     }
 
     @Test
+    @DisplayName("getAnalysisSystemPrompt - 应包含产品化决策字段")
+    void getAnalysisSystemPrompt_ContainsDecisionFields() {
+        String prompt = Prompts.getAnalysisSystemPrompt("职场关系");
+
+        assertTrue(prompt.contains("riskLevel"));
+        assertTrue(prompt.contains("priorityInsight"));
+        assertTrue(prompt.contains("evidenceQuotes"));
+        assertTrue(prompt.contains("confidence"));
+        assertTrue(prompt.contains("nextReplies"));
+        assertTrue(prompt.contains("actionPlan"));
+        assertTrue(prompt.contains("followUpQuestions"));
+    }
+
+    @Test
+    @DisplayName("getAnalysisSystemPrompt - 应要求证据和限制而非思维链")
+    void getAnalysisSystemPrompt_ContainsEvidenceNotChainOfThoughtRule() {
+        String prompt = Prompts.getAnalysisSystemPrompt("一般关系");
+
+        assertTrue(prompt.contains("不要输出完整思维链"));
+        assertTrue(prompt.contains("引用原文关键句"));
+        assertTrue(prompt.contains("置信度"));
+        assertTrue(prompt.contains("不确定因素"));
+    }
+
+    @Test
     @DisplayName("getDojoSystemPrompt - 应包含角色信息")
     void getDojoSystemPrompt_ContainsCharacterInfo() {
         String prompt = Prompts.getDojoSystemPrompt(
