@@ -67,6 +67,16 @@ public class AIServiceImplTest {
         when(responseSpec.body(String.class)).thenReturn(responseBody);
     }
 
+    private Map<String, Object> openRouterResponse(String content) {
+        Map<String, Object> response = new HashMap<>();
+        Map<String, Object> message = new HashMap<>();
+        message.put("content", content);
+        Map<String, Object> choice = new HashMap<>();
+        choice.put("message", message);
+        response.put("choices", List.of(choice));
+        return response;
+    }
+
     @Test
     public void testSendDeepSeekRequest_Success() throws Exception {
         String mockResponse = "{\"choices\":[{\"message\":{\"content\":\"Hello from DeepSeek\"}}]}";
@@ -178,6 +188,60 @@ public class AIServiceImplTest {
         Map<String, Object> result = aiService.parseResponse(mockResponse);
         assertNotNull(result);
         assertEquals("friendly", result.get("subtext"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void testParseResponse_NormalizesCompleteDecisionFields() {
+        String content = """
+                {
+                  "analysisSummary": "关系中存在明显试探。",
+                  "riskLevel": {"level": "high", "label": "高风险", "reason": "持续越界"},
+                  "priorityInsight": {"title": "边界被测试", "summary": "对方在试探你的底线", "whyItMatters": "下一步需要清晰回应"},
+                  "evidenceQuotes": [{"quote": "你怎么又不回我", "speaker": "对方", "signal": "控制", "interpretation": "用责备制造压力"}],
+                  "confidence": {"score": 0.82, "label": "高", "limits": ["缺少前文"]},
+                  "nextReplies": [{"style": "firm", "label": "坚定回应", "text": "我会在方便时回复，但不接受被指责。", "whenToUse": "对方持续施压时", "risk": "可能短暂激化"}],
+                  "actionPlan": [{"step": 1, "title": "先稳住节奏", "description": "不要被对方催促牵走节奏"}],
+                  "followUpQuestions": ["之前是否有类似情况？"]
+                }
+                """;
+
+        Map<String, Object> result = aiService.parseResponse(openRouterResponse(content));
+
+        Map<String, Object> riskLevel = (Map<String, Object>) result.get("riskLevel");
+        assertEquals("high", riskLevel.get("level"));
+        assertEquals("高风险", riskLevel.get("label"));
+
+        List<Map<String, Object>> replies = (List<Map<String, Object>>) result.get("nextReplies");
+        assertEquals("firm", replies.get(0).get("style"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void testParseResponse_FillsMissingDecisionFields() {
+        Map<String, Object> result = aiService.parseResponse(openRouterResponse("{\"analysisSummary\":\"旧格式结果\"}"));
+
+        assertEquals("旧格式结果", result.get("analysisSummary"));
+        assertTrue(result.containsKey("riskLevel"));
+        assertTrue(result.containsKey("priorityInsight"));
+        assertTrue(result.containsKey("evidenceQuotes"));
+        assertTrue(result.containsKey("confidence"));
+        assertTrue(result.containsKey("nextReplies"));
+        assertTrue(result.containsKey("actionPlan"));
+        assertTrue(result.containsKey("followUpQuestions"));
+
+        Map<String, Object> confidence = (Map<String, Object>) result.get("confidence");
+        assertEquals("低", confidence.get("label"));
+        assertEquals(0.0, ((Number) confidence.get("score")).doubleValue());
+    }
+
+    @Test
+    public void testParseResponse_InvalidJsonThrowsReadableError() {
+        RuntimeException ex = assertThrows(RuntimeException.class, () -> {
+            aiService.parseResponse(openRouterResponse("not json"));
+        });
+
+        assertTrue(ex.getMessage().contains("AI 响应解析失败"));
     }
 
     @Test
