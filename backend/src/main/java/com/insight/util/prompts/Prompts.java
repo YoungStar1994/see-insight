@@ -41,6 +41,12 @@ public class Prompts {
 
             ---
 
+            可信度要求：
+            - 必须引用原文关键句作为 evidenceQuotes，不能编造用户没有提供的内容。
+            - 必须给出 confidence，并说明不确定因素。
+            - 不要输出完整思维链；只输出证据、判断依据、置信度限制和可执行建议。
+            - nextReplies 必须给出可复制的话术，并说明适用场景和风险。
+
             请严格按照以下 JSON 格式返回分析结果（不要包含 Markdown 格式标记或其他文字）：
             {
               "subtext": {
@@ -81,7 +87,43 @@ public class Prompts {
                 }
               },
               "atmosphere": "sunny | cloudy | fog | storm",
-              "analysisSummary": "高度凝练的心理动力学洞察（一语道破天机）"
+              "analysisSummary": "高度凝练的心理动力学洞察（一语道破天机）",
+              "riskLevel": {
+                "level": "low | medium | high | urgent",
+                "label": "低风险/中风险/高风险/紧急",
+                "reason": "用一句话说明风险等级依据"
+              },
+              "priorityInsight": {
+                "title": "核心判断标题",
+                "summary": "一句话说明这段对话最值得注意的关系动力",
+                "whyItMatters": "说明这对用户下一步沟通有什么影响"
+              },
+              "evidenceQuotes": [
+                {
+                  "quote": "引用原文关键句，不要编造原文",
+                  "speaker": "对方 | 我 | 未知",
+                  "signal": "控制/回避/试探/求助/攻击/边界模糊等",
+                  "interpretation": "这句话如何支持当前判断"
+                }
+              ],
+              "confidence": {
+                "score": 0.0-1.0,
+                "label": "低 | 中 | 高",
+                "limits": ["列出缺少上下文、语气不明等不确定因素"]
+              },
+              "nextReplies": [
+                {
+                  "style": "soft | firm | deescalate | clarify",
+                  "label": "温和回应/坚定回应/降温回应/澄清追问",
+                  "text": "可直接复制的话术",
+                  "whenToUse": "适用场景",
+                  "risk": "可能副作用"
+                }
+              ],
+              "actionPlan": [
+                {"step": 1, "title": "行动标题", "description": "具体行动"}
+              ],
+              "followUpQuestions": ["如果信息不足，建议用户补充的问题"]
             }""", relationship);
     }
 

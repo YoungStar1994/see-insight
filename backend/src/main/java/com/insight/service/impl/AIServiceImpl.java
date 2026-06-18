@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -391,7 +392,8 @@ public class AIServiceImpl implements AIService {
             }
 
             content = cleanJsonContent(content);
-            return objectMapper.readValue(content, new TypeReference<Map<String, Object>>() {});
+            Map<String, Object> parsed = objectMapper.readValue(content, new TypeReference<Map<String, Object>>() {});
+            return normalizeAnalysisResult(parsed);
 
         } catch (RuntimeException e) {
             throw e;
@@ -399,6 +401,92 @@ public class AIServiceImpl implements AIService {
             log.error("Parse Response Error: {}", e.getMessage(), e);
             throw new RuntimeException("AI 响应解析失败: " + e.getMessage(), e);
         }
+    }
+
+    private Map<String, Object> normalizeAnalysisResult(Map<String, Object> result) {
+        Map<String, Object> normalized = new LinkedHashMap<>(result);
+
+        normalized.putIfAbsent("riskLevel", Map.of(
+                "level", "medium",
+                "label", "中风险",
+                "reason", stringValue(result.get("analysisSummary"), "模型未返回风险依据，请结合上下文谨慎判断")
+        ));
+
+        normalized.putIfAbsent("priorityInsight", Map.of(
+                "title", "核心判断",
+                "summary", stringValue(result.get("analysisSummary"), "当前结果缺少核心判断摘要"),
+                "whyItMatters", "建议结合证据和上下文后再决定回应方式"
+        ));
+
+        normalized.putIfAbsent("evidenceQuotes", List.of());
+        normalized.putIfAbsent("nextReplies", buildFallbackReplies(result.get("strategies")));
+        normalized.putIfAbsent("actionPlan", List.of(
+                Map.of("step", 1, "title", "先确认事实", "description", "回看原文，区分事实、情绪和推测"),
+                Map.of("step", 2, "title", "选择回应强度", "description", "根据关系和风险等级选择温和、坚定或降温回应"),
+                Map.of("step", 3, "title", "保留边界", "description", "回应后观察对方是否尊重你的界限")
+        ));
+        normalized.putIfAbsent("followUpQuestions", List.of("这段对话前后发生了什么？", "你希望这次沟通达到什么结果？"));
+        normalized.putIfAbsent("confidence", Map.of(
+                "score", 0.0,
+                "label", "低",
+                "limits", List.of("模型未返回置信度信息", "需要更多上下文确认判断")
+        ));
+
+        return normalized;
+    }
+
+    private List<Map<String, Object>> buildFallbackReplies(Object strategies) {
+        if (!(strategies instanceof Map<?, ?> strategiesMap)) {
+            return List.of();
+        }
+
+        List<Map<String, Object>> replies = new ArrayList<>();
+        Object soft = strategiesMap.get("soft");
+        Object firm = strategiesMap.get("firm");
+
+        String softText = extractSuggestionText(soft);
+        if (!softText.isBlank()) {
+            replies.add(Map.of(
+                    "style", "soft",
+                    "label", "温和回应",
+                    "text", softText,
+                    "whenToUse", "希望维持连接并降低对抗时",
+                    "risk", "可能不足以阻止持续越界"
+            ));
+        }
+
+        String firmText = extractSuggestionText(firm);
+        if (!firmText.isBlank()) {
+            replies.add(Map.of(
+                    "style", "firm",
+                    "label", "坚定回应",
+                    "text", firmText,
+                    "whenToUse", "需要明确边界时",
+                    "risk", "可能让对方短暂不适或反击"
+            ));
+        }
+
+        return replies;
+    }
+
+    private String extractSuggestionText(Object value) {
+        if (value instanceof String text) {
+            return text;
+        }
+        if (value instanceof Map<?, ?> map) {
+            Object suggestion = map.get("suggestion");
+            if (suggestion instanceof String text) {
+                return text;
+            }
+        }
+        return "";
+    }
+
+    private String stringValue(Object value, String fallback) {
+        if (value instanceof String text && !text.isBlank()) {
+            return text;
+        }
+        return fallback;
     }
 
     /**
@@ -454,4 +542,3 @@ public class AIServiceImpl implements AIService {
         return trimmed.trim();
     }
 }
-
